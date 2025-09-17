@@ -86,6 +86,13 @@ class MiddleWayConfig:
     
     # Margin configuration
     margin_percentage: float = 0.25  # 25% of exposure (notional value)
+    
+    # Adjustment strike configuration
+    adjustment_strike_offset_pct: float = 0.00  # 0% = ATM, 0.05 = 5% OTM for adjustments
+    
+    # Leg-level stop loss configuration
+    enable_leg_stop_loss: bool = False  # Enable leg-level stop loss
+    leg_stop_loss_pct: float = 2.00  # 200% of premium = stop loss trigger
 
 
 @dataclass
@@ -124,6 +131,7 @@ class PositionState:
     realized_pnl: float = 0.0
     unrealized_pnl: float = 0.0
     total_commissions: float = 0.0  # Track commission costs for this position
+    cumulative_realized_pnl: float = 0.0  # Cumulative P&L across all adjustments
     
     # P&L tracking by leg
     call_pnl: float = 0.0  # Final P&L for call leg
@@ -495,6 +503,12 @@ class MiddleWayStrategy(Strategy):
                 signals.extend(leg_exit_signals)
                 # Don't return immediately - position may still exist with remaining legs
             
+            # Check leg-level stop losses
+            leg_stop_loss_signals = self._check_leg_stop_losses(position, current_date)
+            if leg_stop_loss_signals:
+                signals.extend(leg_stop_loss_signals)
+                # Don't return immediately - position may still exist with remaining legs
+            
             # Check position-level profit target only if we still have at least one leg
             if (position.call_quantity != 0 or position.put_quantity != 0):
                 current_pnl = self._calculate_position_pnl(position, current_date)
@@ -605,6 +619,134 @@ class MiddleWayStrategy(Strategy):
             self.logger.error(f"Error checking leg profit targets for {position.symbol}: {e}")
         
         return signals
+    
+    def _check_leg_stop_losses(self, position: PositionState, current_date: date) -> List[TradingSignal]:
+        """Check if individual legs have hit stop loss targets."""
+        signals = []
+        
+        if not self.strategy_config.enable_leg_stop_loss:
+            return signals
+        
+        try:
+            # Check CALL leg stop loss
+            if position.call_quantity != 0 and position.call_strike and position.call_premium:
+                call_pnl, call_loss_pct = self._calculate_leg_loss_pct(position, "call", current_date)
+                
+                if call_loss_pct >= self.strategy_config.leg_stop_loss_pct:
+                    # Generate buy signal to close only call leg
+                    call_exit = TradingSignal(
+                        symbol=position.symbol,
+                        strike=position.call_strike,
+                        expiry=position.expiry,
+                        option_type=OptionType.CALL,
+                        action=SignalAction.BUY,
+                        quantity=abs(position.call_quantity),
+                        reason=f"Call leg stop loss {call_loss_pct:.0%} hit limit {self.strategy_config.leg_stop_loss_pct:.0%}",
+                        metadata={'exit_type': 'leg_stop_loss', 'leg': 'call', 'loss_pct': call_loss_pct}
+                    )
+                    signals.append(call_exit)
+                    
+                    # Update position to remove call leg and store P&L
+                    position.call_pnl = call_pnl  # Store the P&L for this leg
+                    position.call_quantity = 0
+                    position.call_premium = None
+                    position.call_strike = None
+                    position.current_call_premium = None
+                    
+                    self.logger.warning(f"Call leg stop loss: {position.symbol} Call@{call_exit.strike}, "
+                                       f"Loss: ₹{call_pnl:,.0f} ({call_loss_pct:.0%})")
+            
+            # Check PUT leg stop loss
+            if position.put_quantity != 0 and position.put_strike and position.put_premium:
+                put_pnl, put_loss_pct = self._calculate_leg_loss_pct(position, "put", current_date)
+                
+                if put_loss_pct >= self.strategy_config.leg_stop_loss_pct:
+                    # Generate buy signal to close only put leg
+                    put_exit = TradingSignal(
+                        symbol=position.symbol,
+                        strike=position.put_strike,
+                        expiry=position.expiry,
+                        option_type=OptionType.PUT,
+                        action=SignalAction.BUY,
+                        quantity=abs(position.put_quantity),
+                        reason=f"Put leg stop loss {put_loss_pct:.0%} hit limit {self.strategy_config.leg_stop_loss_pct:.0%}",
+                        metadata={'exit_type': 'leg_stop_loss', 'leg': 'put', 'loss_pct': put_loss_pct}
+                    )
+                    signals.append(put_exit)
+                    
+                    # Update position to remove put leg and store P&L
+                    position.put_pnl = put_pnl  # Store the P&L for this leg
+                    position.put_quantity = 0
+                    position.put_premium = None
+                    position.put_strike = None
+                    position.current_put_premium = None
+                    
+                    self.logger.warning(f"Put leg stop loss: {position.symbol} Put@{put_exit.strike}, "
+                                       f"Loss: ₹{put_pnl:,.0f} ({put_loss_pct:.0%})")
+            
+            # If both legs are closed, remove position from tracking
+            if position.call_quantity == 0 and position.put_quantity == 0:
+                if position.symbol in self.positions:
+                    # Calculate final P&L by summing stored leg P&L
+                    final_pnl = position.call_pnl + position.put_pnl
+                    position.final_pnl = final_pnl
+                    position.realized_pnl = final_pnl
+                    
+                    # Add to completed positions and log summary
+                    self.completed_positions.append(position)
+                    self._log_position_summary(position, current_date)
+                    
+                    del self.positions[position.symbol]
+        
+        except Exception as e:
+            self.logger.error(f"Error checking leg stop losses for {position.symbol}: {e}")
+        
+        return signals
+    
+    def _calculate_leg_loss_pct(self, position: PositionState, leg: str, current_date: date) -> Tuple[float, float]:
+        """Calculate P&L and loss percentage for a specific leg.
+        
+        Returns:
+            Tuple[float, float]: (pnl_amount, loss_percentage_of_premium)
+        """
+        
+        if leg == "call" and position.call_quantity != 0 and position.call_strike:
+            current_price = self.data_manager.get_option_price(
+                position.symbol, position.call_strike, position.expiry, "call", current_date
+            )
+            if current_price and position.call_premium:
+                # For short positions, loss when current price > entry price
+                pnl_per_unit = position.call_premium - current_price
+                pnl = pnl_per_unit * abs(position.call_quantity)
+                pnl *= position.lot_size
+                
+                # Calculate loss percentage relative to premium paid
+                if pnl < 0:  # Only calculate loss percentage for actual losses
+                    loss_pct = abs(pnl_per_unit) / position.call_premium
+                else:
+                    loss_pct = 0.0  # No loss
+                
+                return pnl, loss_pct
+        
+        elif leg == "put" and position.put_quantity != 0 and position.put_strike:
+            current_price = self.data_manager.get_option_price(
+                position.symbol, position.put_strike, position.expiry, "put", current_date
+            )
+            if current_price and position.put_premium:
+                # For short positions, loss when current price > entry price
+                pnl_per_unit = position.put_premium - current_price
+                pnl = pnl_per_unit * abs(position.put_quantity)
+                pnl *= position.lot_size
+                
+                # Calculate loss percentage relative to premium paid
+                if pnl < 0:  # Only calculate loss percentage for actual losses
+                    loss_pct = abs(pnl_per_unit) / position.put_premium
+                else:
+                    loss_pct = 0.0  # No loss
+                
+                return pnl, loss_pct
+        
+        return 0.0, 0.0
     
     def _check_breakout_adjustments(self, position: PositionState, current_date: date) -> List[TradingSignal]:
         """Check for breakouts and generate adjustment signals or exit signals if max adjustments reached."""
@@ -769,7 +911,8 @@ class MiddleWayStrategy(Strategy):
                 self.logger.info(f"  ├─ New Position: {signal.option_type.value}@{atm_strike}")
             
             adjustment_pnl = self._calculate_position_pnl(position, current_date)
-            self.logger.info(f"  └─ Adjustment Complete | New P&L: ₹{adjustment_pnl:,.0f}")
+            cumulative_pnl = position.cumulative_realized_pnl + adjustment_pnl
+            self.logger.info(f"  └─ Adjustment Complete | Current P&L: ₹{adjustment_pnl:,.0f} | Cumulative P&L: ₹{cumulative_pnl:,.0f}")
             
         except Exception as e:
             self.logger.error(f"Error generating adjustment signals: {e}")
@@ -788,10 +931,25 @@ class MiddleWayStrategy(Strategy):
             if not atm_strike or not spot_price:
                 return signals
             
-            # Get put price
-            put_price = self.data_manager.get_option_price(position.symbol, atm_strike, position.expiry, "put", current_date)
+            # Calculate adjustment strike with configurable offset
+            # For bullish adjustment (short put), offset below ATM
+            offset_pct = self.strategy_config.adjustment_strike_offset_pct
+            if offset_pct > 0:
+                # Offset below ATM: ATM * (1 - offset_pct)
+                target_strike_level = atm_strike * (1 - offset_pct)
+                adjustment_strike = self.data_manager.find_closest_strike(
+                    position.symbol, target_strike_level, position.expiry, current_date
+                )
+                if not adjustment_strike:
+                    self.logger.warning(f"Could not find offset strike, using ATM: {atm_strike}")
+                    adjustment_strike = atm_strike
+            else:
+                adjustment_strike = atm_strike
+            
+            # Get put price for the adjustment strike
+            put_price = self.data_manager.get_option_price(position.symbol, adjustment_strike, position.expiry, "put", current_date)
             if not put_price:
-                put_price = max(10, (atm_strike - spot_price) * 0.1)  # Estimate
+                put_price = max(10, (adjustment_strike - spot_price) * 0.1)  # Estimate
             
             # Calculate quantity - use whichever leg was active
             if position.position_type == PositionType.BEARISH:
@@ -812,7 +970,7 @@ class MiddleWayStrategy(Strategy):
             
             # Update position state for bullish adjustment
             position.position_type = PositionType.BULLISH
-            position.put_strike = atm_strike
+            position.put_strike = adjustment_strike
             position.put_premium = put_price
             position.call_strike = None
             position.call_premium = None
@@ -830,16 +988,17 @@ class MiddleWayStrategy(Strategy):
             position.current_put_premium = put_price
             position.current_call_premium = None
             
-            # Generate sell signal for ATM put
+            # Generate sell signal for adjustment put
+            strike_description = f"ATM" if offset_pct == 0 else f"{offset_pct:.1%} OTM"
             put_signal = TradingSignal(
                 symbol=position.symbol,
-                strike=atm_strike,
+                strike=adjustment_strike,
                 expiry=position.expiry,
                 option_type=OptionType.PUT,
                 action=SignalAction.SELL,
                 quantity=quantity,
-                reason=f"Bullish adjustment: Sell ATM put at ₹{spot_price}",
-                metadata={'position_type': 'bullish_adjustment', 'adjustment_count': position.adjustment_count}
+                reason=f"Bullish adjustment: Sell {strike_description} put@{adjustment_strike} at ₹{spot_price}",
+                metadata={'position_type': 'bullish_adjustment', 'adjustment_count': position.adjustment_count, 'strike_offset_pct': offset_pct}
             )
             
             signals.append(put_signal)
@@ -861,10 +1020,25 @@ class MiddleWayStrategy(Strategy):
             if not atm_strike or not spot_price:
                 return signals
             
-            # Get call price
-            call_price = self.data_manager.get_option_price(position.symbol, atm_strike, position.expiry, "call", current_date)
+            # Calculate adjustment strike with configurable offset
+            # For bearish adjustment (short call), offset above ATM
+            offset_pct = self.strategy_config.adjustment_strike_offset_pct
+            if offset_pct > 0:
+                # Offset above ATM: ATM * (1 + offset_pct)
+                target_strike_level = atm_strike * (1 + offset_pct)
+                adjustment_strike = self.data_manager.find_closest_strike(
+                    position.symbol, target_strike_level, position.expiry, current_date
+                )
+                if not adjustment_strike:
+                    self.logger.warning(f"Could not find offset strike, using ATM: {atm_strike}")
+                    adjustment_strike = atm_strike
+            else:
+                adjustment_strike = atm_strike
+            
+            # Get call price for the adjustment strike
+            call_price = self.data_manager.get_option_price(position.symbol, adjustment_strike, position.expiry, "call", current_date)
             if not call_price:
-                call_price = max(10, (spot_price - atm_strike) * 0.1)  # Estimate
+                call_price = max(10, (spot_price - adjustment_strike) * 0.1)  # Estimate
             
             # Calculate quantity - use whichever leg was active
             if position.position_type == PositionType.BULLISH:
@@ -885,7 +1059,7 @@ class MiddleWayStrategy(Strategy):
             
             # Update position state for bearish adjustment
             position.position_type = PositionType.BEARISH
-            position.call_strike = atm_strike
+            position.call_strike = adjustment_strike
             position.call_premium = call_price
             position.put_strike = None
             position.put_premium = None
@@ -903,16 +1077,17 @@ class MiddleWayStrategy(Strategy):
             position.current_call_premium = call_price
             position.current_put_premium = None
             
-            # Generate sell signal for ATM call
+            # Generate sell signal for adjustment call
+            strike_description = f"ATM" if offset_pct == 0 else f"{offset_pct:.1%} OTM"
             call_signal = TradingSignal(
                 symbol=position.symbol,
-                strike=atm_strike,
+                strike=adjustment_strike,
                 expiry=position.expiry,
                 option_type=OptionType.CALL,
                 action=SignalAction.SELL,
                 quantity=quantity,
-                reason=f"Bearish adjustment: Sell ATM call at ₹{spot_price}",
-                metadata={'position_type': 'bearish_adjustment', 'adjustment_count': position.adjustment_count}
+                reason=f"Bearish adjustment: Sell {strike_description} call@{adjustment_strike} at ₹{spot_price}",
+                metadata={'position_type': 'bearish_adjustment', 'adjustment_count': position.adjustment_count, 'strike_offset_pct': offset_pct}
             )
             
             signals.append(call_signal)
@@ -980,12 +1155,19 @@ class MiddleWayStrategy(Strategy):
             position.realized_pnl = final_pnl
             position.unrealized_pnl = 0.0
             
+            # For adjustments, accumulate P&L instead of resetting
+            if is_adjustment:
+                position.cumulative_realized_pnl += final_pnl
+            else:
+                # For final exits, use total cumulative P&L
+                position.cumulative_realized_pnl += final_pnl
+                position.final_pnl = position.cumulative_realized_pnl
+            
             # Store leg P&L for detailed tracking
             if position.call_quantity != 0:
                 position.call_pnl = call_pnl
             if position.put_quantity != 0:
                 position.put_pnl = put_pnl
-            position.final_pnl = final_pnl
             
             # Remove position from tracking only if it's not an adjustment
             if not is_adjustment and position.symbol in self.positions:

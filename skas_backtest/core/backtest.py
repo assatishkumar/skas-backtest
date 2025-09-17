@@ -181,6 +181,12 @@ class Backtest:
                     as_of_date=current_date,
                 )
                 
+                # Get EOD stock price for logging
+                stock_price = self.data_manager.get_stock_price(
+                    symbol=signal.symbol,
+                    target_date=current_date
+                ) or 0.0
+                
                 # Apply slippage
                 execution_price = self._apply_slippage(market_price, signal.action)
                 
@@ -253,6 +259,7 @@ class Backtest:
                         "price": execution_price,
                         "market_price": market_price,
                         "slippage": slippage,
+                        "stock_price": stock_price,  # EOD stock price
                         "strategy_reason": signal.reason,
                     })
                 elif trade_result and not trade_result.success:

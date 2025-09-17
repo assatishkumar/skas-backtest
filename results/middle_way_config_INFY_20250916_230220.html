@@ -1,0 +1,3433 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Middle Way Strategy Backtest Report (2024-01-01 to 2024-12-26)</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- DataTables CSS -->
+    <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+    
+    <!-- Chart.js for additional charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Plotly.js for interactive charts -->
+    <script src="https://cdn.plot.ly/plotly-2.26.0.min.js"></script>
+    
+    <!-- Custom CSS -->
+    <style>
+        
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .metric-card {
+            transition: transform 0.2s;
+            border: none;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .metric-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        
+        .card {
+            border: none;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 1rem;
+        }
+        
+        .card-header {
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .table th {
+            border-top: none;
+            font-weight: 600;
+            background-color: #f8f9fa;
+        }
+        
+        .navbar-brand {
+            font-weight: 600;
+        }
+        
+        .text-success {
+            color: #28a745 !important;
+        }
+        
+        .text-danger {
+            color: #dc3545 !important;
+        }
+        
+        .text-warning {
+            color: #ffc107 !important;
+        }
+        
+        #tradeTable_wrapper {
+            font-size: 0.9rem;
+        }
+        
+        .dataTables_info, .dataTables_paginate {
+            font-size: 0.85rem;
+        }
+        
+        /* Trade row color coding - stronger selectors to override Bootstrap */
+        #tradeTable tbody tr.entry-row,
+        #tradeTable tbody tr.entry-row td {
+            background-color: #e8f5e8 !important;
+            border-color: #c3e6c3 !important;
+        }
+        
+        #tradeTable tbody tr.exit-row,
+        #tradeTable tbody tr.exit-row td {
+            background-color: #fff3e0 !important;
+            border-color: #ffe0b3 !important;
+        }
+        
+        #tradeTable tbody tr.entry-row:hover,
+        #tradeTable tbody tr.entry-row:hover td {
+            background-color: #d4edda !important;
+            border-color: #b8d4bb !important;
+        }
+        
+        #tradeTable tbody tr.exit-row:hover,
+        #tradeTable tbody tr.exit-row:hover td {
+            background-color: #ffe4b5 !important;
+            border-color: #ffd699 !important;
+        }
+        
+        /* Ensure text remains readable */
+        #tradeTable tbody tr.entry-row td,
+        #tradeTable tbody tr.exit-row td {
+            color: #333 !important;
+        }
+        
+        @media print {
+            .navbar, .card-header button, .dataTables_wrapper .dataTables_filter,
+            .dataTables_wrapper .dataTables_length, .dataTables_wrapper .dataTables_info,
+            .dataTables_wrapper .dataTables_paginate {
+                display: none !important;
+            }
+            
+            .card {
+                box-shadow: none !important;
+                border: 1px solid #dee2e6 !important;
+            }
+        }
+        
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <span class="navbar-brand">SKAS Backtest Report</span>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text">Generated: 2025-09-16 23:02:20</span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid py-4">
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <h1 class="display-6 text-center">Middle Way Strategy Backtest Report (2024-01-01 to 2024-12-26)</h1>
+                <p class="text-center text-muted">
+                    Period: 2024-01-01 to 2024-12-26 
+                    (360 days)
+                </p>
+            </div>
+        </div>
+
+        <!-- Performance Summary Cards -->
+        <div class="row mb-4">
+            <div class="col-lg-3 col-md-6 mb-3">
+                <div class="card metric-card h-100">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">Total Return</h5>
+                        <h3 class="text-success">
+                            +0.66%
+                        </h3>
+                        <p class="text-muted">₹1,329</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-3">
+                <div class="card metric-card h-100">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">Sharpe Ratio</h5>
+                        <h3 class="text-danger">
+                            -0.29
+                        </h3>
+                        <p class="text-muted">Risk-adjusted return</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-3">
+                <div class="card metric-card h-100">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">Max Drawdown</h5>
+                        <h3 class="text-danger">
+                            13.51%
+                        </h3>
+                        <p class="text-muted">Worst decline</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-3">
+                <div class="card metric-card h-100">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">Win Rate</h5>
+                        <h3 class="text-success">
+                            100.0%
+                        </h3>
+                        <p class="text-muted">48/48 trades</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="row mb-4">
+            <div class="col-lg-8 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Portfolio Performance</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="portfolioChart" style="height: 400px;"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Win/Loss Distribution</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="winRateChart" style="height: 400px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Daily Returns Distribution</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="returnsChart" style="height: 350px;"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Drawdown Analysis</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="drawdownChart" style="height: 350px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Monthly Performance -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Monthly Performance Breakdown</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-lg-8">
+                                <div id="monthlyHeatmap" style="height: 200px;"></div>
+                            </div>
+                            <div class="col-lg-4">
+                                <div class="table-responsive">
+                                    <table class="table table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>Month</th>
+                                                <th>Return</th>
+                                                <th>P&L</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            
+                <tr>
+                    <td>2024-01</td>
+                    <td class="text-success">+1.7%</td>
+                    <td class="text-success">₹3,431</td>
+                </tr>
+            
+                <tr>
+                    <td>2024-02</td>
+                    <td class="text-danger">-1.7%</td>
+                    <td class="text-danger">₹-3,440</td>
+                </tr>
+            
+                <tr>
+                    <td>2024-03</td>
+                    <td class="text-danger">-2.6%</td>
+                    <td class="text-danger">₹-5,170</td>
+                </tr>
+            
+                <tr>
+                    <td>2024-04</td>
+                    <td class="text-danger">-6.3%</td>
+                    <td class="text-danger">₹-12,143</td>
+                </tr>
+            
+                <tr>
+                    <td>2024-05</td>
+                    <td class="text-success">+2.0%</td>
+                    <td class="text-success">₹3,631</td>
+                </tr>
+            
+                <tr>
+                    <td>2024-06</td>
+                    <td class="text-danger">-1.6%</td>
+                    <td class="text-danger">₹-2,849</td>
+                </tr>
+            
+                <tr>
+                    <td>2024-07</td>
+                    <td class="text-danger">-1.1%</td>
+                    <td class="text-danger">₹-1,921</td>
+                </tr>
+            
+                <tr>
+                    <td>2024-08</td>
+                    <td class="text-danger">-2.7%</td>
+                    <td class="text-danger">₹-4,909</td>
+                </tr>
+            
+                <tr>
+                    <td>2024-09</td>
+                    <td class="text-success">+6.9%</td>
+                    <td class="text-success">₹12,185</td>
+                </tr>
+            
+                <tr>
+                    <td>2024-10</td>
+                    <td class="text-success">+5.3%</td>
+                    <td class="text-success">₹10,067</td>
+                </tr>
+            
+                <tr>
+                    <td>2024-11</td>
+                    <td class="text-success">+4.1%</td>
+                    <td class="text-success">₹8,126</td>
+                </tr>
+            
+                <tr>
+                    <td>2024-12</td>
+                    <td class="text-danger">-2.3%</td>
+                    <td class="text-danger">₹-4,590</td>
+                </tr>
+            
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Trade Log -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Trade Log</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table id="tradeTable" class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Symbol</th>
+                                        <th>Strike</th>
+                                        <th>Expiry</th>
+                                        <th>Type</th>
+                                        <th>Action</th>
+                                        <th>Quantity</th>
+                                        <th>Premium</th>
+                                        <th>Price</th>
+                                        <th>Value</th>
+                                        <th>Leg P&L</th>
+                                        <th>Position P&L</th>
+                                        <th>Reason</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Data populated by DataTables -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Risk Metrics and Strategy Config -->
+        <div class="row mb-4">
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Risk Metrics</h5>
+                    </div>
+                    <div class="card-body">
+                        
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Max Drawdown:</span>
+                    <strong>13.51%</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Volatility:</span>
+                    <strong>0.15</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Sharpe Ratio:</span>
+                    <strong>-0.29</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Profit Factor:</span>
+                    <strong>1.01</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Sortino Ratio:</span>
+                    <strong>0.01</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Var 95:</span>
+                    <strong>-1.51</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Max Consecutive Losses:</span>
+                    <strong>3</strong>
+                </div>
+            
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Strategy Configuration</h5>
+                    </div>
+                    <div class="card-body">
+                        
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Test Stock:</span>
+                    <strong>INFY</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Stock List:</span>
+                    <strong>INFY</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Total Capital:</span>
+                    <strong>5,000,000</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Capital Per Stock:</span>
+                    <strong>200,000</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Portfolio Stop Loss Pct:</span>
+                    <strong>2.0%</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Position Profit Target Pct:</span>
+                    <strong>80.0%</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Hedge Symbol:</span>
+                    <strong>NIFTY</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Hedge Otm Pct:</span>
+                    <strong>4.0%</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Max Adjustments Per Stock:</span>
+                    <strong>2</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Min Days Between Adjustments:</span>
+                    <strong>1</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Exit Days Before Expiry:</span>
+                    <strong>1</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Enable Leg Profit Booking:</span>
+                    <strong>1</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Leg Profit Target Pct:</span>
+                    <strong>80.0%</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Adjustment Trigger Buffer Pct:</span>
+                    <strong>1.0%</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Min Leg Premium Pct:</span>
+                    <strong>5.0%</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Skip Low Premium Legs:</span>
+                    <strong>1</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Lots Per Stock Position:</span>
+                    <strong>1</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Lots Per Hedge Position:</span>
+                    <strong>1</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Margin Percentage:</span>
+                    <strong>25.0%</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Adjustment Strike Offset Pct:</span>
+                    <strong>5.0%</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Enable Leg Stop Loss:</span>
+                    <strong>1</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Leg Stop Loss Pct:</span>
+                    <strong>2.00</strong>
+                </div>
+            
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- API Performance (Collapsible) -->
+        
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <button class="btn btn-link p-0" type="button" data-bs-toggle="collapse" 
+                                    data-bs-target="#apiPerformance" aria-expanded="false">
+                                API Performance Analysis
+                            </button>
+                        </h5>
+                    </div>
+                    <div class="collapse" id="apiPerformance">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-lg-6">
+                                    <div id="apiChart" style="height: 300px;"></div>
+                                </div>
+                                <div class="col-lg-6">
+                                    <div class="d-flex justify-content-between border-bottom py-2">
+                                        <span>Total API Time:</span>
+                                        <strong>28.23s (99.8% of runtime)</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between border-bottom py-2">
+                                        <span>Total API Calls:</span>
+                                        <strong>839</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between border-bottom py-2">
+                                        <span>Cache Hit Rate:</span>
+                                        <strong>76.9%</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+
+    <!-- jQuery (must be loaded first) -->
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- DataTables JS -->
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+    <!-- Custom JavaScript -->
+    <script>
+        // Chart data
+        const chartData = {
+  "portfolio_performance": {
+    "data": [
+      {
+        "x": [
+          "2024-01-01",
+          "2024-01-02",
+          "2024-01-03",
+          "2024-01-04",
+          "2024-01-05",
+          "2024-01-08",
+          "2024-01-09",
+          "2024-01-10",
+          "2024-01-11",
+          "2024-01-12",
+          "2024-01-15",
+          "2024-01-16",
+          "2024-01-17",
+          "2024-01-18",
+          "2024-01-19",
+          "2024-01-22",
+          "2024-01-23",
+          "2024-01-24",
+          "2024-01-25",
+          "2024-01-26",
+          "2024-01-29",
+          "2024-01-30",
+          "2024-01-31",
+          "2024-02-01",
+          "2024-02-02",
+          "2024-02-05",
+          "2024-02-06",
+          "2024-02-07",
+          "2024-02-08",
+          "2024-02-09",
+          "2024-02-12",
+          "2024-02-13",
+          "2024-02-14",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-02-19",
+          "2024-02-20",
+          "2024-02-21",
+          "2024-02-22",
+          "2024-02-23",
+          "2024-02-26",
+          "2024-02-27",
+          "2024-02-28",
+          "2024-02-29",
+          "2024-03-01",
+          "2024-03-04",
+          "2024-03-05",
+          "2024-03-06",
+          "2024-03-07",
+          "2024-03-08",
+          "2024-03-11",
+          "2024-03-12",
+          "2024-03-13",
+          "2024-03-14",
+          "2024-03-15",
+          "2024-03-18",
+          "2024-03-19",
+          "2024-03-20",
+          "2024-03-21",
+          "2024-03-22",
+          "2024-03-25",
+          "2024-03-26",
+          "2024-03-27",
+          "2024-03-28",
+          "2024-03-29",
+          "2024-04-01",
+          "2024-04-02",
+          "2024-04-03",
+          "2024-04-04",
+          "2024-04-05",
+          "2024-04-08",
+          "2024-04-09",
+          "2024-04-10",
+          "2024-04-11",
+          "2024-04-12",
+          "2024-04-15",
+          "2024-04-16",
+          "2024-04-17",
+          "2024-04-18",
+          "2024-04-19",
+          "2024-04-22",
+          "2024-04-23",
+          "2024-04-24",
+          "2024-04-25",
+          "2024-04-26",
+          "2024-04-29",
+          "2024-04-30",
+          "2024-05-01",
+          "2024-05-02",
+          "2024-05-03",
+          "2024-05-06",
+          "2024-05-07",
+          "2024-05-08",
+          "2024-05-09",
+          "2024-05-10",
+          "2024-05-13",
+          "2024-05-14",
+          "2024-05-15",
+          "2024-05-16",
+          "2024-05-17",
+          "2024-05-20",
+          "2024-05-21",
+          "2024-05-22",
+          "2024-05-23",
+          "2024-05-24",
+          "2024-05-27",
+          "2024-05-28",
+          "2024-05-29",
+          "2024-05-30",
+          "2024-05-31",
+          "2024-06-03",
+          "2024-06-04",
+          "2024-06-05",
+          "2024-06-06",
+          "2024-06-07",
+          "2024-06-10",
+          "2024-06-11",
+          "2024-06-12",
+          "2024-06-13",
+          "2024-06-14",
+          "2024-06-17",
+          "2024-06-18",
+          "2024-06-19",
+          "2024-06-20",
+          "2024-06-21",
+          "2024-06-24",
+          "2024-06-25",
+          "2024-06-26",
+          "2024-06-27",
+          "2024-06-28",
+          "2024-07-01",
+          "2024-07-02",
+          "2024-07-03",
+          "2024-07-04",
+          "2024-07-05",
+          "2024-07-08",
+          "2024-07-09",
+          "2024-07-10",
+          "2024-07-11",
+          "2024-07-12",
+          "2024-07-15",
+          "2024-07-16",
+          "2024-07-17",
+          "2024-07-18",
+          "2024-07-19",
+          "2024-07-22",
+          "2024-07-23",
+          "2024-07-24",
+          "2024-07-25",
+          "2024-07-26",
+          "2024-07-29",
+          "2024-07-30",
+          "2024-07-31",
+          "2024-08-01",
+          "2024-08-02",
+          "2024-08-05",
+          "2024-08-06",
+          "2024-08-07",
+          "2024-08-08",
+          "2024-08-09",
+          "2024-08-12",
+          "2024-08-13",
+          "2024-08-14",
+          "2024-08-15",
+          "2024-08-16",
+          "2024-08-19",
+          "2024-08-20",
+          "2024-08-21",
+          "2024-08-22",
+          "2024-08-23",
+          "2024-08-26",
+          "2024-08-27",
+          "2024-08-28",
+          "2024-08-29",
+          "2024-08-30",
+          "2024-09-02",
+          "2024-09-03",
+          "2024-09-04",
+          "2024-09-05",
+          "2024-09-06",
+          "2024-09-09",
+          "2024-09-10",
+          "2024-09-11",
+          "2024-09-12",
+          "2024-09-13",
+          "2024-09-16",
+          "2024-09-17",
+          "2024-09-18",
+          "2024-09-19",
+          "2024-09-20",
+          "2024-09-23",
+          "2024-09-24",
+          "2024-09-25",
+          "2024-09-26",
+          "2024-09-27",
+          "2024-09-30",
+          "2024-10-01",
+          "2024-10-02",
+          "2024-10-03",
+          "2024-10-04",
+          "2024-10-07",
+          "2024-10-08",
+          "2024-10-09",
+          "2024-10-10",
+          "2024-10-11",
+          "2024-10-14",
+          "2024-10-15",
+          "2024-10-16",
+          "2024-10-17",
+          "2024-10-18",
+          "2024-10-21",
+          "2024-10-22",
+          "2024-10-23",
+          "2024-10-24",
+          "2024-10-25",
+          "2024-10-28",
+          "2024-10-29",
+          "2024-10-30",
+          "2024-10-31",
+          "2024-11-01",
+          "2024-11-04",
+          "2024-11-05",
+          "2024-11-06",
+          "2024-11-07",
+          "2024-11-08",
+          "2024-11-11",
+          "2024-11-12",
+          "2024-11-13",
+          "2024-11-14",
+          "2024-11-15",
+          "2024-11-18",
+          "2024-11-19",
+          "2024-11-20",
+          "2024-11-21",
+          "2024-11-22",
+          "2024-11-25",
+          "2024-11-26",
+          "2024-11-27",
+          "2024-11-28",
+          "2024-11-29",
+          "2024-12-02",
+          "2024-12-03",
+          "2024-12-04",
+          "2024-12-05",
+          "2024-12-06",
+          "2024-12-09",
+          "2024-12-10",
+          "2024-12-11",
+          "2024-12-12",
+          "2024-12-13",
+          "2024-12-16",
+          "2024-12-17",
+          "2024-12-18",
+          "2024-12-19",
+          "2024-12-20",
+          "2024-12-23",
+          "2024-12-24",
+          "2024-12-25",
+          "2024-12-26"
+        ],
+        "y": [
+          199955.2567359128,
+          201345.83036492832,
+          201362.3511911105,
+          200032.8729673096,
+          198797.19736126368,
+          200436.18522928085,
+          200306.75315484343,
+          201486.2388534048,
+          203343.39460470848,
+          203343.39460470848,
+          203343.39460470848,
+          203343.39460470848,
+          203343.39460470848,
+          203343.39460470848,
+          203343.39460470848,
+          203343.39460470848,
+          203343.39460470848,
+          203343.39460470848,
+          203343.39460470848,
+          203343.39460470848,
+          203343.39460470848,
+          203343.39460470848,
+          203343.39460470848,
+          203296.37059645477,
+          200533.7963365852,
+          201079.14777485435,
+          194462.9822818906,
+          191422.9550503327,
+          197186.22989448262,
+          190379.86837397542,
+          197463.25086809014,
+          198017.38352716164,
+          196302.62371838922,
+          197590.4905769134,
+          196581.8806317755,
+          199760.86106829307,
+          199760.86106829307,
+          199760.86106829307,
+          199760.86106829307,
+          199760.86106829307,
+          199760.86106829307,
+          199760.86106829307,
+          199760.86106829307,
+          199760.86106829307,
+          199716.57474461783,
+          201562.27637836253,
+          198297.57184756783,
+          200030.3303105245,
+          200256.06691608124,
+          199397.3874277925,
+          198049.36662676782,
+          197689.42710795286,
+          197923.90835464114,
+          194458.63673333605,
+          194458.63673333605,
+          194458.63673333605,
+          194458.63673333605,
+          194458.63673333605,
+          194458.63673333605,
+          194458.63673333605,
+          194458.63673333605,
+          194458.63673333605,
+          194458.63673333605,
+          194458.63673333605,
+          194458.63673333605,
+          194435.6879692582,
+          193409.02511368864,
+          193454.02290330085,
+          194280.40826625723,
+          194351.62641773268,
+          193756.65659041176,
+          195956.82739559215,
+          197114.88458357507,
+          198168.06778824583,
+          196231.5026208508,
+          194747.9152780635,
+          182263.22858755075,
+          182263.22858755075,
+          182263.22858755075,
+          182263.22858755075,
+          182263.22858755075,
+          182263.22858755075,
+          182263.22858755075,
+          182263.22858755075,
+          182263.22858755075,
+          182263.22858755075,
+          182263.22858755075,
+          182221.28638589027,
+          182197.80918663365,
+          182439.03203626373,
+          183166.582309885,
+          183636.25044086887,
+          183704.36786272711,
+          183887.68736096044,
+          183927.26011726895,
+          184461.92265677717,
+          185811.79760486097,
+          185811.79760486097,
+          185811.79760486097,
+          185811.79760486097,
+          185811.79760486097,
+          185811.79760486097,
+          185811.79760486097,
+          185811.79760486097,
+          185811.79760486097,
+          185811.79760486097,
+          185811.79760486097,
+          185811.79760486097,
+          185811.79760486097,
+          185811.79760486097,
+          185768.58961388416,
+          184740.73836726905,
+          185588.3439858922,
+          181681.47669306627,
+          182875.4203407026,
+          182875.4203407026,
+          182875.4203407026,
+          182875.4203407026,
+          182875.4203407026,
+          182875.4203407026,
+          182875.4203407026,
+          182875.4203407026,
+          182875.4203407026,
+          182875.4203407026,
+          182875.4203407026,
+          182875.4203407026,
+          182875.4203407026,
+          182875.4203407026,
+          182875.4203407026,
+          182875.4203407026,
+          182849.91474479073,
+          178107.4124220295,
+          178904.10036265958,
+          180209.07711227977,
+          180859.03572348997,
+          180859.03572348997,
+          180859.03572348997,
+          180859.03572348997,
+          180859.03572348997,
+          180859.03572348997,
+          180859.03572348997,
+          180859.03572348997,
+          180859.03572348997,
+          180859.03572348997,
+          180859.03572348997,
+          180859.03572348997,
+          180859.03572348997,
+          180859.03572348997,
+          180859.03572348997,
+          180859.03572348997,
+          180859.03572348997,
+          180859.03572348997,
+          180859.03572348997,
+          180835.47493625912,
+          183177.86871986566,
+          185739.93535630225,
+          185946.9777421703,
+          183915.76905728833,
+          185796.2967036203,
+          185450.9254372007,
+          184698.99211653968,
+          185019.0044119273,
+          183550.9070396884,
+          184102.64910010787,
+          181347.50949391065,
+          182162.17782797606,
+          181989.29233982938,
+          182471.45335248153,
+          182187.06001005849,
+          185116.60831291188,
+          185697.43141910952,
+          183708.5981688915,
+          175900.20774715178,
+          175900.20774715178,
+          175900.20774715178,
+          175872.83825725073,
+          179475.19285154805,
+          182654.185502462,
+          183697.60301487346,
+          186723.45852632937,
+          188036.65080633527,
+          188036.65080633527,
+          188036.65080633527,
+          188036.65080633527,
+          188036.65080633527,
+          188036.65080633527,
+          188036.65080633527,
+          188036.65080633527,
+          188036.65080633527,
+          188036.65080633527,
+          188036.65080633527,
+          188036.65080633527,
+          188036.65080633527,
+          188036.65080633527,
+          188036.65080633527,
+          188036.65080633527,
+          187990.65596442108,
+          188666.24236826834,
+          188722.5596393371,
+          189805.469331562,
+          190311.34419649446,
+          189922.93082388994,
+          189973.7655086988,
+          192393.88645823233,
+          192102.3708922949,
+          191116.55059120423,
+          191375.564928593,
+          196548.6203241365,
+          190861.49890739357,
+          196596.92517343955,
+          198016.82813285032,
+          198016.82813285032,
+          198016.82813285032,
+          198016.82813285032,
+          198016.82813285032,
+          198016.82813285032,
+          198016.82813285032,
+          198016.82813285032,
+          198016.82813285032,
+          197970.44219225278,
+          199407.0635192438,
+          198798.2079163425,
+          202133.82308324135,
+          200810.88134341396,
+          203082.6512931062,
+          205497.1302399525,
+          206054.3725266731,
+          206054.3725266731,
+          206054.3725266731,
+          206054.3725266731,
+          206054.3725266731,
+          206054.3725266731,
+          206054.3725266731,
+          206054.3725266731,
+          206054.3725266731,
+          206054.3725266731,
+          206054.3725266731,
+          206054.3725266731,
+          206054.3725266731,
+          206054.3725266731,
+          206008.94362484795,
+          205645.9996317526,
+          208606.44183887547,
+          203519.2819790995,
+          205693.79918718606,
+          206963.7529371218,
+          203666.65901643256,
+          199515.70587697727,
+          200204.5872961466,
+          200731.75370453682,
+          201102.2851567799,
+          201167.1547806487,
+          201329.04417673036,
+          201329.04417673036,
+          201329.04417673036,
+          201329.04417673036,
+          201329.04417673036,
+          201329.04417673036,
+          201329.04417673036
+        ],
+        "type": "scatter",
+        "mode": "lines",
+        "name": "Portfolio Value",
+        "line": {
+          "color": "#2E86AB",
+          "width": 3
+        },
+        "hovertemplate": "Date: %{x}<br>Value: \u20b9%{y:,.0f}<br>Return: %{customdata:.2f}%<extra></extra>",
+        "customdata": [
+          -0.022371632043606954,
+          0.6729151824641595,
+          0.6811755955552508,
+          0.01643648365480476,
+          -0.6014013193681603,
+          0.21809261464042357,
+          0.15337657742171723,
+          0.7431194267023966,
+          1.6716973023542376,
+          1.6716973023542376,
+          1.6716973023542376,
+          1.6716973023542376,
+          1.6716973023542376,
+          1.6716973023542376,
+          1.6716973023542376,
+          1.6716973023542376,
+          1.6716973023542376,
+          1.6716973023542376,
+          1.6716973023542376,
+          1.6716973023542376,
+          1.6716973023542376,
+          1.6716973023542376,
+          1.6716973023542376,
+          1.648185298227385,
+          0.26689816829259505,
+          0.5395738874271774,
+          -2.7685088590546947,
+          -4.2885224748336475,
+          -1.4068850527586911,
+          -4.81006581301229,
+          -1.2683745659549313,
+          -0.9913082364191796,
+          -1.8486881408053886,
+          -1.204754711543297,
+          -1.7090596841122458,
+          -0.11956946585346305,
+          -0.11956946585346305,
+          -0.11956946585346305,
+          -0.11956946585346305,
+          -0.11956946585346305,
+          -0.11956946585346305,
+          -0.11956946585346305,
+          -0.11956946585346305,
+          -0.11956946585346305,
+          -0.1417126276910858,
+          0.7811381891812634,
+          -0.8512140762160854,
+          0.015165155262249756,
+          0.12803345804061975,
+          -0.30130628610374693,
+          -0.9753166866160901,
+          -1.1552864460235723,
+          -1.0380458226794291,
+          -2.7706816333319733,
+          -2.7706816333319733,
+          -2.7706816333319733,
+          -2.7706816333319733,
+          -2.7706816333319733,
+          -2.7706816333319733,
+          -2.7706816333319733,
+          -2.7706816333319733,
+          -2.7706816333319733,
+          -2.7706816333319733,
+          -2.7706816333319733,
+          -2.7706816333319733,
+          -2.7821560153708997,
+          -3.295487443155682,
+          -3.2729885483495744,
+          -2.8597958668713837,
+          -2.824186791133659,
+          -3.12167170479412,
+          -2.021586302203927,
+          -1.4425577082124654,
+          -0.9159661058770872,
+          -1.884248689574597,
+          -2.6260423609682477,
+          -8.868385706224624,
+          -8.868385706224624,
+          -8.868385706224624,
+          -8.868385706224624,
+          -8.868385706224624,
+          -8.868385706224624,
+          -8.868385706224624,
+          -8.868385706224624,
+          -8.868385706224624,
+          -8.868385706224624,
+          -8.868385706224624,
+          -8.889356807054865,
+          -8.901095406683176,
+          -8.780483981868136,
+          -8.416708845057496,
+          -8.181874779565565,
+          -8.147816068636443,
+          -8.056156319519783,
+          -8.036369941365527,
+          -7.7690386716114155,
+          -7.094101197569515,
+          -7.094101197569515,
+          -7.094101197569515,
+          -7.094101197569515,
+          -7.094101197569515,
+          -7.094101197569515,
+          -7.094101197569515,
+          -7.094101197569515,
+          -7.094101197569515,
+          -7.094101197569515,
+          -7.094101197569515,
+          -7.094101197569515,
+          -7.094101197569515,
+          -7.094101197569515,
+          -7.115705193057918,
+          -7.629630816365476,
+          -7.205828007053904,
+          -9.159261653466864,
+          -8.562289829648696,
+          -8.562289829648696,
+          -8.562289829648696,
+          -8.562289829648696,
+          -8.562289829648696,
+          -8.562289829648696,
+          -8.562289829648696,
+          -8.562289829648696,
+          -8.562289829648696,
+          -8.562289829648696,
+          -8.562289829648696,
+          -8.562289829648696,
+          -8.562289829648696,
+          -8.562289829648696,
+          -8.562289829648696,
+          -8.562289829648696,
+          -8.575042627604635,
+          -10.946293788985248,
+          -10.547949818670212,
+          -9.895461443860112,
+          -9.570482138255015,
+          -9.570482138255015,
+          -9.570482138255015,
+          -9.570482138255015,
+          -9.570482138255015,
+          -9.570482138255015,
+          -9.570482138255015,
+          -9.570482138255015,
+          -9.570482138255015,
+          -9.570482138255015,
+          -9.570482138255015,
+          -9.570482138255015,
+          -9.570482138255015,
+          -9.570482138255015,
+          -9.570482138255015,
+          -9.570482138255015,
+          -9.570482138255015,
+          -9.570482138255015,
+          -9.570482138255015,
+          -9.582262531870438,
+          -8.411065640067172,
+          -7.130032321848878,
+          -7.026511128914848,
+          -8.042115471355835,
+          -7.1018516481898555,
+          -7.274537281399651,
+          -7.650503941730159,
+          -7.490497794036346,
+          -8.224546480155798,
+          -7.948675449946066,
+          -9.326245253044675,
+          -8.918911086011969,
+          -9.00535383008531,
+          -8.764273323759234,
+          -8.906469994970758,
+          -7.4416958435440606,
+          -7.151284290445241,
+          -8.145700915554247,
+          -12.049896126424107,
+          -12.049896126424107,
+          -12.049896126424107,
+          -12.063580871374638,
+          -10.262403574225972,
+          -8.672907248768999,
+          -8.151198492563271,
+          -6.638270736835315,
+          -5.981674596832367,
+          -5.981674596832367,
+          -5.981674596832367,
+          -5.981674596832367,
+          -5.981674596832367,
+          -5.981674596832367,
+          -5.981674596832367,
+          -5.981674596832367,
+          -5.981674596832367,
+          -5.981674596832367,
+          -5.981674596832367,
+          -5.981674596832367,
+          -5.981674596832367,
+          -5.981674596832367,
+          -5.981674596832367,
+          -5.981674596832367,
+          -6.004672017789461,
+          -5.666878815865828,
+          -5.638720180331453,
+          -5.097265334219003,
+          -4.844327901752767,
+          -5.038534588055031,
+          -5.013117245650603,
+          -3.803056770883835,
+          -3.9488145538525568,
+          -4.4417247043978865,
+          -4.3122175357035015,
+          -1.7256898379317573,
+          -4.5692505463032145,
+          -1.7015374132802246,
+          -0.9915859335748392,
+          -0.9915859335748392,
+          -0.9915859335748392,
+          -0.9915859335748392,
+          -0.9915859335748392,
+          -0.9915859335748392,
+          -0.9915859335748392,
+          -0.9915859335748392,
+          -0.9915859335748392,
+          -1.0147789038736084,
+          -0.2964682403781044,
+          -0.6008960418287461,
+          1.066911541620677,
+          0.4054406717069796,
+          1.5413256465531013,
+          2.7485651199762504,
+          3.0271862633365525,
+          3.0271862633365525,
+          3.0271862633365525,
+          3.0271862633365525,
+          3.0271862633365525,
+          3.0271862633365525,
+          3.0271862633365525,
+          3.0271862633365525,
+          3.0271862633365525,
+          3.0271862633365525,
+          3.0271862633365525,
+          3.0271862633365525,
+          3.0271862633365525,
+          3.0271862633365525,
+          3.0044718124239735,
+          2.8229998158763046,
+          4.303220919437735,
+          1.759640989549749,
+          2.846899593593029,
+          3.481876468560906,
+          1.8333295082162804,
+          -0.24214706151136486,
+          0.1022936480733042,
+          0.3658768522684113,
+          0.5511425783899467,
+          0.5835773903243534,
+          0.6645220883651782,
+          0.6645220883651782,
+          0.6645220883651782,
+          0.6645220883651782,
+          0.6645220883651782,
+          0.6645220883651782,
+          0.6645220883651782
+        ]
+      }
+    ],
+    "layout": {
+      "title": {
+        "text": "Portfolio Performance Over Time",
+        "x": 0.5,
+        "font": {
+          "size": 18,
+          "color": "#2c3e50"
+        }
+      },
+      "xaxis": {
+        "title": "Date",
+        "gridcolor": "#f1f3f4",
+        "showgrid": true
+      },
+      "yaxis": {
+        "title": "Portfolio Value (\u20b9)",
+        "gridcolor": "#f1f3f4",
+        "showgrid": true,
+        "tickformat": ",.0f"
+      },
+      "plot_bgcolor": "white",
+      "paper_bgcolor": "white",
+      "hovermode": "x unified",
+      "showlegend": false,
+      "margin": {
+        "l": 70,
+        "r": 40,
+        "t": 60,
+        "b": 50
+      }
+    },
+    "config": {
+      "displayModeBar": true,
+      "modeBarButtonsToRemove": [
+        "lasso2d",
+        "select2d"
+      ],
+      "displaylogo": false,
+      "toImageButtonOptions": {
+        "format": "png",
+        "filename": "portfolio_performance",
+        "height": 500,
+        "width": 1000,
+        "scale": 1
+      }
+    }
+  },
+  "daily_returns": {
+    "data": [
+      {
+        "x": [
+          0.6954423963217549,
+          0.008205199060862256,
+          -0.660241706523923,
+          -0.6177362689021026,
+          0.8244522004194677,
+          -0.06457520346905277,
+          0.5888397070914486,
+          0.9217283333453397,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -0.023125417152158878,
+          -1.3588901030374578,
+          0.27194988985987933,
+          -3.2903289904390176,
+          -1.5632935358109057,
+          3.0107542967532375,
+          -3.4517428139629103,
+          3.7206573124635156,
+          0.2806257147268676,
+          -0.8659642796144729,
+          0.6560619690808123,
+          -0.5104546996128279,
+          1.6171278992249682,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -0.022169669993610253,
+          0.9241604689569805,
+          -1.6197001688283974,
+          0.8738172872276184,
+          0.11285118872037536,
+          -0.4287907485212794,
+          -0.67604737374648,
+          -0.18174232260650403,
+          0.11861091921736566,
+          -1.750810020937943,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -0.01180136015729305,
+          -0.528021818572677,
+          0.02326561006436023,
+          0.4271740388513079,
+          0.03665740262284167,
+          -0.30613061402537944,
+          1.1355330154315224,
+          0.5909756773337937,
+          0.5342991762878446,
+          -0.9772337132864184,
+          -0.756039332611047,
+          -6.410690801329999,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -0.023011883409240763,
+          -0.012883895027993031,
+          0.13239613072568712,
+          0.3987909086673236,
+          0.2564158401936467,
+          0.03709366843132056,
+          0.09979049511239513,
+          0.021520068513791735,
+          0.29069238522192453,
+          0.7317905661188728,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -0.023253631649744477,
+          -0.5532965765372322,
+          0.4588081795678933,
+          -2.105125359124338,
+          0.6571631128105437,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -0.013946978694212575,
+          -2.5936584818103348,
+          0.44730757119884057,
+          0.7294280829644784,
+          0.3606691858286659,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -0.013027155174527572,
+          1.2953176274910438,
+          1.398676954995448,
+          0.11146896625697789,
+          -1.0923590743692535,
+          1.0224939688266765,
+          -0.18588705617234025,
+          -0.40546215603309843,
+          0.17326152770000824,
+          -0.793484635216346,
+          0.3005934807503552,
+          -1.4965236077070676,
+          0.4492305057504975,
+          -0.09490745565742253,
+          0.26493922057337915,
+          -0.15585634749873956,
+          1.6079892296915421,
+          0.3137606676629767,
+          -1.0710074097521116,
+          -4.250421863521659,
+          0.0,
+          0.0,
+          -0.01555966888930893,
+          2.0482722801278275,
+          1.77127133862085,
+          0.5712529989614579,
+          1.6471937912063694,
+          0.7032818963240928,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -0.02446057282819991,
+          0.3593723317690367,
+          0.02985021080710304,
+          0.5738104094679564,
+          0.2665228071214276,
+          -0.20409365203342134,
+          0.02676595426804873,
+          1.2739237668175418,
+          -0.15152018149013902,
+          -0.5131744582389186,
+          0.13552690051570337,
+          2.703090855655299,
+          -2.8934934304621684,
+          3.005020027024319,
+          0.7222406750045041,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -0.023425251800524016,
+          0.725674656823716,
+          -0.30533301687305503,
+          1.6778899577920336,
+          -0.6544880612496917,
+          1.1312982316965314,
+          1.1889144303919519,
+          0.27116791658838846,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -0.02204704577151162,
+          -0.17617875549921225,
+          1.4395817144141398,
+          -2.438639868899739,
+          1.0684575863970869,
+          0.617400113641775,
+          -1.593077953940536,
+          -2.0381112743251606,
+          0.3452767871789053,
+          0.26331385085118786,
+          0.18459035274931423,
+          0.032257029709148455,
+          0.08047506376385183,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "type": "histogram",
+        "name": "Daily Returns",
+        "marker": {
+          "color": "#A23B72",
+          "opacity": 0.7
+        },
+        "nbinsx": 30,
+        "hovertemplate": "Return Range: %{x:.2f}%<br>Frequency: %{y}<extra></extra>"
+      }
+    ],
+    "layout": {
+      "title": {
+        "text": "Daily Returns Distribution",
+        "x": 0.5,
+        "font": {
+          "size": 18,
+          "color": "#2c3e50"
+        }
+      },
+      "xaxis": {
+        "title": "Daily Return (%)",
+        "gridcolor": "#f1f3f4",
+        "showgrid": true
+      },
+      "yaxis": {
+        "title": "Frequency",
+        "gridcolor": "#f1f3f4",
+        "showgrid": true
+      },
+      "plot_bgcolor": "white",
+      "paper_bgcolor": "white",
+      "showlegend": false,
+      "margin": {
+        "l": 70,
+        "r": 40,
+        "t": 60,
+        "b": 50
+      }
+    },
+    "config": {
+      "displayModeBar": true,
+      "modeBarButtonsToRemove": [
+        "lasso2d",
+        "select2d"
+      ],
+      "displaylogo": false
+    }
+  },
+  "drawdown": {
+    "data": [
+      {
+        "x": [
+          "2024-01-01",
+          "2024-01-02",
+          "2024-01-03",
+          "2024-01-04",
+          "2024-01-05",
+          "2024-01-08",
+          "2024-01-09",
+          "2024-01-10",
+          "2024-01-11",
+          "2024-01-12",
+          "2024-01-15",
+          "2024-01-16",
+          "2024-01-17",
+          "2024-01-18",
+          "2024-01-19",
+          "2024-01-22",
+          "2024-01-23",
+          "2024-01-24",
+          "2024-01-25",
+          "2024-01-26",
+          "2024-01-29",
+          "2024-01-30",
+          "2024-01-31",
+          "2024-02-01",
+          "2024-02-02",
+          "2024-02-05",
+          "2024-02-06",
+          "2024-02-07",
+          "2024-02-08",
+          "2024-02-09",
+          "2024-02-12",
+          "2024-02-13",
+          "2024-02-14",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-02-19",
+          "2024-02-20",
+          "2024-02-21",
+          "2024-02-22",
+          "2024-02-23",
+          "2024-02-26",
+          "2024-02-27",
+          "2024-02-28",
+          "2024-02-29",
+          "2024-03-01",
+          "2024-03-04",
+          "2024-03-05",
+          "2024-03-06",
+          "2024-03-07",
+          "2024-03-08",
+          "2024-03-11",
+          "2024-03-12",
+          "2024-03-13",
+          "2024-03-14",
+          "2024-03-15",
+          "2024-03-18",
+          "2024-03-19",
+          "2024-03-20",
+          "2024-03-21",
+          "2024-03-22",
+          "2024-03-25",
+          "2024-03-26",
+          "2024-03-27",
+          "2024-03-28",
+          "2024-03-29",
+          "2024-04-01",
+          "2024-04-02",
+          "2024-04-03",
+          "2024-04-04",
+          "2024-04-05",
+          "2024-04-08",
+          "2024-04-09",
+          "2024-04-10",
+          "2024-04-11",
+          "2024-04-12",
+          "2024-04-15",
+          "2024-04-16",
+          "2024-04-17",
+          "2024-04-18",
+          "2024-04-19",
+          "2024-04-22",
+          "2024-04-23",
+          "2024-04-24",
+          "2024-04-25",
+          "2024-04-26",
+          "2024-04-29",
+          "2024-04-30",
+          "2024-05-01",
+          "2024-05-02",
+          "2024-05-03",
+          "2024-05-06",
+          "2024-05-07",
+          "2024-05-08",
+          "2024-05-09",
+          "2024-05-10",
+          "2024-05-13",
+          "2024-05-14",
+          "2024-05-15",
+          "2024-05-16",
+          "2024-05-17",
+          "2024-05-20",
+          "2024-05-21",
+          "2024-05-22",
+          "2024-05-23",
+          "2024-05-24",
+          "2024-05-27",
+          "2024-05-28",
+          "2024-05-29",
+          "2024-05-30",
+          "2024-05-31",
+          "2024-06-03",
+          "2024-06-04",
+          "2024-06-05",
+          "2024-06-06",
+          "2024-06-07",
+          "2024-06-10",
+          "2024-06-11",
+          "2024-06-12",
+          "2024-06-13",
+          "2024-06-14",
+          "2024-06-17",
+          "2024-06-18",
+          "2024-06-19",
+          "2024-06-20",
+          "2024-06-21",
+          "2024-06-24",
+          "2024-06-25",
+          "2024-06-26",
+          "2024-06-27",
+          "2024-06-28",
+          "2024-07-01",
+          "2024-07-02",
+          "2024-07-03",
+          "2024-07-04",
+          "2024-07-05",
+          "2024-07-08",
+          "2024-07-09",
+          "2024-07-10",
+          "2024-07-11",
+          "2024-07-12",
+          "2024-07-15",
+          "2024-07-16",
+          "2024-07-17",
+          "2024-07-18",
+          "2024-07-19",
+          "2024-07-22",
+          "2024-07-23",
+          "2024-07-24",
+          "2024-07-25",
+          "2024-07-26",
+          "2024-07-29",
+          "2024-07-30",
+          "2024-07-31",
+          "2024-08-01",
+          "2024-08-02",
+          "2024-08-05",
+          "2024-08-06",
+          "2024-08-07",
+          "2024-08-08",
+          "2024-08-09",
+          "2024-08-12",
+          "2024-08-13",
+          "2024-08-14",
+          "2024-08-15",
+          "2024-08-16",
+          "2024-08-19",
+          "2024-08-20",
+          "2024-08-21",
+          "2024-08-22",
+          "2024-08-23",
+          "2024-08-26",
+          "2024-08-27",
+          "2024-08-28",
+          "2024-08-29",
+          "2024-08-30",
+          "2024-09-02",
+          "2024-09-03",
+          "2024-09-04",
+          "2024-09-05",
+          "2024-09-06",
+          "2024-09-09",
+          "2024-09-10",
+          "2024-09-11",
+          "2024-09-12",
+          "2024-09-13",
+          "2024-09-16",
+          "2024-09-17",
+          "2024-09-18",
+          "2024-09-19",
+          "2024-09-20",
+          "2024-09-23",
+          "2024-09-24",
+          "2024-09-25",
+          "2024-09-26",
+          "2024-09-27",
+          "2024-09-30",
+          "2024-10-01",
+          "2024-10-02",
+          "2024-10-03",
+          "2024-10-04",
+          "2024-10-07",
+          "2024-10-08",
+          "2024-10-09",
+          "2024-10-10",
+          "2024-10-11",
+          "2024-10-14",
+          "2024-10-15",
+          "2024-10-16",
+          "2024-10-17",
+          "2024-10-18",
+          "2024-10-21",
+          "2024-10-22",
+          "2024-10-23",
+          "2024-10-24",
+          "2024-10-25",
+          "2024-10-28",
+          "2024-10-29",
+          "2024-10-30",
+          "2024-10-31",
+          "2024-11-01",
+          "2024-11-04",
+          "2024-11-05",
+          "2024-11-06",
+          "2024-11-07",
+          "2024-11-08",
+          "2024-11-11",
+          "2024-11-12",
+          "2024-11-13",
+          "2024-11-14",
+          "2024-11-15",
+          "2024-11-18",
+          "2024-11-19",
+          "2024-11-20",
+          "2024-11-21",
+          "2024-11-22",
+          "2024-11-25",
+          "2024-11-26",
+          "2024-11-27",
+          "2024-11-28",
+          "2024-11-29",
+          "2024-12-02",
+          "2024-12-03",
+          "2024-12-04",
+          "2024-12-05",
+          "2024-12-06",
+          "2024-12-09",
+          "2024-12-10",
+          "2024-12-11",
+          "2024-12-12",
+          "2024-12-13",
+          "2024-12-16",
+          "2024-12-17",
+          "2024-12-18",
+          "2024-12-19",
+          "2024-12-20",
+          "2024-12-23",
+          "2024-12-24",
+          "2024-12-25",
+          "2024-12-26"
+        ],
+        "y": [
+          0.0,
+          0.0,
+          0.0,
+          -0.6602417065239276,
+          -1.2738994229424083,
+          -0.45994991434652144,
+          -0.5242281042225277,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -0.023125417152161987,
+          -1.3817012711846546,
+          -1.1135089164099612,
+          -4.367199800161218,
+          -5.862221183800258,
+          -3.027963963223464,
+          -6.375189248676428,
+          -2.891730881177186,
+          -2.6192201069035903,
+          -3.4625028759878003,
+          -2.829157071454663,
+          -3.3251702058368227,
+          -1.761814561707158,
+          -1.761814561707158,
+          -1.761814561707158,
+          -1.761814561707158,
+          -1.761814561707158,
+          -1.761814561707158,
+          -1.761814561707158,
+          -1.761814561707158,
+          -1.761814561707158,
+          -1.7835936432265438,
+          -0.8759164416470828,
+          -2.4814293903913263,
+          -1.6292952621472865,
+          -1.5182827524979994,
+          -1.9405632450401704,
+          -2.6034914919326675,
+          -2.7805021686328732,
+          -2.665189228596582,
+          -4.369336849443298,
+          -4.369336849443298,
+          -4.369336849443298,
+          -4.369336849443298,
+          -4.369336849443298,
+          -4.369336849443298,
+          -4.369336849443298,
+          -4.369336849443298,
+          -4.369336849443298,
+          -4.369336849443298,
+          -4.369336849443298,
+          -4.369336849443298,
+          -4.380622568422498,
+          -4.88551374404458,
+          -4.863384778557559,
+          -4.456985856889687,
+          -4.421962269517255,
+          -4.714555903294993,
+          -3.6325582266763683,
+          -3.063050084927216,
+          -2.5451167600124314,
+          -3.4974787342775047,
+          -4.2270757520077025,
+          -10.366781796938492,
+          -10.366781796938492,
+          -10.366781796938492,
+          -10.366781796938492,
+          -10.366781796938492,
+          -10.366781796938492,
+          -10.366781796938492,
+          -10.366781796938492,
+          -10.366781796938492,
+          -10.366781796938492,
+          -10.366781796938492,
+          -10.387408088607328,
+          -10.398953680881059,
+          -10.280325362464811,
+          -9.922531456724421,
+          -9.691558558934021,
+          -9.658059845100379,
+          -9.567907175725656,
+          -9.548446127391415,
+          -9.285510347968835,
+          -8.621670270592382,
+          -8.621670270592382,
+          -8.621670270592382,
+          -8.621670270592382,
+          -8.621670270592382,
+          -8.621670270592382,
+          -8.621670270592382,
+          -8.621670270592382,
+          -8.621670270592382,
+          -8.621670270592382,
+          -8.621670270592382,
+          -8.621670270592382,
+          -8.621670270592382,
+          -8.621670270592382,
+          -8.64291905079535,
+          -9.148394652111644,
+          -8.731560055506794,
+          -10.652875129655484,
+          -10.065718782650796,
+          -10.065718782650796,
+          -10.065718782650796,
+          -10.065718782650796,
+          -10.065718782650796,
+          -10.065718782650796,
+          -10.065718782650796,
+          -10.065718782650796,
+          -10.065718782650796,
+          -10.065718782650796,
+          -10.065718782650796,
+          -10.065718782650796,
+          -10.065718782650796,
+          -10.065718782650796,
+          -10.065718782650796,
+          -10.065718782650796,
+          -10.078261897690979,
+          -12.410524684972788,
+          -12.018730330315337,
+          -11.376970241595947,
+          -11.057334281709622,
+          -11.057334281709622,
+          -11.057334281709622,
+          -11.057334281709622,
+          -11.057334281709622,
+          -11.057334281709622,
+          -11.057334281709622,
+          -11.057334281709622,
+          -11.057334281709622,
+          -11.057334281709622,
+          -11.057334281709622,
+          -11.057334281709622,
+          -11.057334281709622,
+          -11.057334281709622,
+          -11.057334281709622,
+          -11.057334281709622,
+          -11.057334281709622,
+          -11.057334281709622,
+          -11.057334281709622,
+          -11.068920980789102,
+          -9.916981037935264,
+          -8.65701061134868,
+          -8.555191525328924,
+          -9.554097188741578,
+          -8.629293287445629,
+          -8.799139604357462,
+          -9.168924579238375,
+          -9.011549270338021,
+          -9.733528646699288,
+          -9.462193518507869,
+          -10.81711316640354,
+          -10.416476432838087,
+          -10.501497875743949,
+          -10.264381241791094,
+          -10.404239899593035,
+          -8.963549726918227,
+          -8.677913152724734,
+          -9.655979469599314,
+          -13.495981470607965,
+          -13.495981470607965,
+          -13.495981470607965,
+          -13.509441209467083,
+          -11.737879068832928,
+          -10.1745174179203,
+          -9.66138665483856,
+          -8.173334624755137,
+          -7.527534311172937,
+          -7.527534311172937,
+          -7.527534311172937,
+          -7.527534311172937,
+          -7.527534311172937,
+          -7.527534311172937,
+          -7.527534311172937,
+          -7.527534311172937,
+          -7.527534311172937,
+          -7.527534311172937,
+          -7.527534311172937,
+          -7.527534311172937,
+          -7.527534311172937,
+          -7.527534311172937,
+          -7.527534311172937,
+          -7.527534311172937,
+          -7.550153605988783,
+          -7.217914437285724,
+          -7.190218789154034,
+          -6.6576666035617595,
+          -6.408887996360935,
+          -6.599901514827855,
+          -6.5749020871810036,
+          -5.384737560697045,
+          -5.528098778062447,
+          -6.012904445346134,
+          -5.885526647856187,
+          -3.3415269248262347,
+          -6.138333493241428,
+          -3.3177716170145555,
+          -2.619493238131875,
+          -2.619493238131875,
+          -2.619493238131875,
+          -2.619493238131875,
+          -2.619493238131875,
+          -2.619493238131875,
+          -2.619493238131875,
+          -2.619493238131875,
+          -2.619493238131875,
+          -2.642304867045472,
+          -1.9358047469979327,
+          -2.2352271128362107,
+          -0.5948418063042967,
+          -1.245436698948408,
+          -0.12822807060398875,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -0.02204704577151245,
+          -0.19818695905986342,
+          0.0,
+          -2.438639868899744,
+          -1.3962381151868242,
+          -0.7874583772549306,
+          -2.367991505390963,
+          -4.357840477869686,
+          -4.027610302283153,
+          -3.774901707216185,
+          -3.59727945884417,
+          -3.5661828046387747,
+          -3.488577628760894,
+          -3.488577628760894,
+          -3.488577628760894,
+          -3.488577628760894,
+          -3.488577628760894,
+          -3.488577628760894,
+          -3.488577628760894
+        ],
+        "type": "scatter",
+        "mode": "lines",
+        "fill": "tonexty",
+        "fillcolor": "rgba(255, 82, 82, 0.3)",
+        "line": {
+          "color": "#FF5252",
+          "width": 2
+        },
+        "name": "Drawdown",
+        "hovertemplate": "Date: %{x}<br>Drawdown: %{y:.2f}%<extra></extra>"
+      }
+    ],
+    "layout": {
+      "title": {
+        "text": "Portfolio Drawdown Analysis",
+        "x": 0.5,
+        "font": {
+          "size": 18,
+          "color": "#2c3e50"
+        }
+      },
+      "xaxis": {
+        "title": "Date",
+        "gridcolor": "#f1f3f4",
+        "showgrid": true
+      },
+      "yaxis": {
+        "title": "Drawdown (%)",
+        "gridcolor": "#f1f3f4",
+        "showgrid": true,
+        "tickformat": ".2f"
+      },
+      "plot_bgcolor": "white",
+      "paper_bgcolor": "white",
+      "hovermode": "x unified",
+      "showlegend": false,
+      "margin": {
+        "l": 70,
+        "r": 40,
+        "t": 60,
+        "b": 50
+      }
+    },
+    "config": {
+      "displayModeBar": true,
+      "modeBarButtonsToRemove": [
+        "lasso2d",
+        "select2d"
+      ],
+      "displaylogo": false
+    }
+  },
+  "monthly_heatmap": {
+    "data": [
+      {
+        "z": [
+          [
+            1.6944480100718282,
+            -1.7390913166766344,
+            -2.632699873811285,
+            -6.260403894387953,
+            1.9704126176384624,
+            -1.557404983907637,
+            -1.088805003863136,
+            -2.72914769120767,
+            6.91625419230025,
+            5.333335381481294,
+            4.083402676127715,
+            -2.271697221378849
+          ]
+        ],
+        "x": [
+          "2024-01",
+          "2024-02",
+          "2024-03",
+          "2024-04",
+          "2024-05",
+          "2024-06",
+          "2024-07",
+          "2024-08",
+          "2024-09",
+          "2024-10",
+          "2024-11",
+          "2024-12"
+        ],
+        "y": [
+          "Monthly Return"
+        ],
+        "type": "heatmap",
+        "colorscale": [
+          [
+            0,
+            "#FF4444"
+          ],
+          [
+            0.5,
+            "#FFFFFF"
+          ],
+          [
+            1,
+            "#00AA44"
+          ]
+        ],
+        "showscale": true,
+        "hovertemplate": "Month: %{x}<br>Return: %{z:.2f}%<extra></extra>",
+        "colorbar": {
+          "title": "Return (%)",
+          "titleside": "right"
+        }
+      }
+    ],
+    "layout": {
+      "title": {
+        "text": "Monthly Performance Heatmap",
+        "x": 0.5,
+        "font": {
+          "size": 18,
+          "color": "#2c3e50"
+        }
+      },
+      "xaxis": {
+        "title": "Month",
+        "tickangle": -45
+      },
+      "yaxis": {
+        "title": "",
+        "showticklabels": false
+      },
+      "plot_bgcolor": "white",
+      "paper_bgcolor": "white",
+      "margin": {
+        "l": 70,
+        "r": 40,
+        "t": 60,
+        "b": 100
+      }
+    },
+    "config": {
+      "displayModeBar": true,
+      "modeBarButtonsToRemove": [
+        "lasso2d",
+        "select2d"
+      ],
+      "displaylogo": false
+    }
+  },
+  "win_rate_pie": {
+    "data": [
+      {
+        "values": [
+          48,
+          0
+        ],
+        "labels": [
+          "Winning Trades",
+          "Losing Trades"
+        ],
+        "type": "pie",
+        "marker": {
+          "colors": [
+            "#00AA44",
+            "#FF4444"
+          ]
+        },
+        "hovertemplate": "%{label}<br>Count: %{value}<br>Percentage: %{percent}<extra></extra>",
+        "textinfo": "percent+value",
+        "textposition": "inside"
+      }
+    ],
+    "layout": {
+      "title": {
+        "text": "Win Rate: 100.0%",
+        "x": 0.5,
+        "font": {
+          "size": 18,
+          "color": "#2c3e50"
+        }
+      },
+      "plot_bgcolor": "white",
+      "paper_bgcolor": "white",
+      "showlegend": true,
+      "legend": {
+        "orientation": "h",
+        "x": 0.5,
+        "xanchor": "center",
+        "y": -0.1
+      },
+      "margin": {
+        "l": 20,
+        "r": 20,
+        "t": 60,
+        "b": 80
+      }
+    },
+    "config": {
+      "displayModeBar": false
+    }
+  },
+  "api_performance": {
+    "data": [
+      {
+        "values": [
+          60,
+          28,
+          348,
+          126,
+          4,
+          12
+        ],
+        "labels": [
+          "get_lot_size",
+          "get_typical_strikes",
+          "option_calculator",
+          "nse_fetcher",
+          "get_atm_strike",
+          "get_monthly_expiry"
+        ],
+        "type": "pie",
+        "hovertemplate": "%{label}<br>Calls: %{value}<br>Percentage: %{percent}<extra></extra>",
+        "textinfo": "percent",
+        "textposition": "inside"
+      }
+    ],
+    "layout": {
+      "title": {
+        "text": "API Call Distribution",
+        "x": 0.5,
+        "font": {
+          "size": 16,
+          "color": "#2c3e50"
+        }
+      },
+      "plot_bgcolor": "white",
+      "paper_bgcolor": "white",
+      "showlegend": true,
+      "legend": {
+        "orientation": "v",
+        "x": 1.02,
+        "y": 0.5
+      },
+      "margin": {
+        "l": 20,
+        "r": 120,
+        "t": 60,
+        "b": 20
+      }
+    },
+    "config": {
+      "displayModeBar": false
+    }
+  }
+};
+        const tradeData = [
+  {
+    "date": "2024-01-01",
+    "symbol": "INFY",
+    "strike": 1600.0,
+    "expiry": "2024-01-25",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 26.38046200548803,
+    "value": 7914.138601646409,
+    "spot_price": 1551.35,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91593.0",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-01-01",
+    "symbol": "INFY",
+    "strike": 1425.0,
+    "expiry": "2024-01-25",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 5.241298575917019,
+    "value": 1572.3895727751058,
+    "spot_price": 1551.35,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b91433.15",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-01-03",
+    "symbol": "INFY",
+    "strike": 1425.0,
+    "expiry": "2024-01-25",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 16.146915850827575,
+    "value": 4844.074755248273,
+    "spot_price": 1490.0,
+    "leg_pnl": "\u20b9-2,726",
+    "position_pnl": "\u20b9-2,726",
+    "reason": "Put leg stop loss 208% hit limit 200%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-01-11",
+    "symbol": "INFY",
+    "strike": 1600.0,
+    "expiry": "2024-01-25",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 4.037626230217951,
+    "value": 1211.2878690653852,
+    "spot_price": 1494.2,
+    "leg_pnl": "\u20b95,586 (85% target)",
+    "position_pnl": "\u20b92,859",
+    "reason": "Call leg profit 85% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-02-01",
+    "symbol": "INFY",
+    "strike": 1700.0,
+    "expiry": "2024-02-29",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 41.87148512014333,
+    "value": 12561.445536043,
+    "spot_price": 1657.05,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91690.0",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-02-01",
+    "symbol": "INFY",
+    "strike": 1475.0,
+    "expiry": "2024-02-29",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 4.955236571263431,
+    "value": 1486.5709713790295,
+    "spot_price": 1657.05,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b91486.6",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-02-06",
+    "symbol": "INFY",
+    "strike": 1700.0,
+    "expiry": "2024-02-29",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 74.97259370810762,
+    "value": 22491.778112432286,
+    "spot_price": 1729.45,
+    "leg_pnl": "\u20b9-8,275",
+    "position_pnl": "\u20b9-8,275",
+    "reason": "Breakout adjustment: upside",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-02-06",
+    "symbol": "INFY",
+    "strike": 1475.0,
+    "expiry": "2024-02-29",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 1.049778479828485,
+    "value": 314.9335439485455,
+    "spot_price": 1729.45,
+    "leg_pnl": "\u20b9976",
+    "position_pnl": "\u20b9-7,299",
+    "reason": "Breakout adjustment: upside",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-02-06",
+    "symbol": "INFY",
+    "strike": 1650.0,
+    "expiry": "2024-02-29",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 21.932065180956418,
+    "value": 6579.619554286925,
+    "spot_price": 1729.45,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b9-7,299",
+    "reason": "Bullish adjustment: Sell 5.0% OTM put@1650 at \u20b91729.45",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-02-19",
+    "symbol": "INFY",
+    "strike": 1650.0,
+    "expiry": "2024-02-29",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 4.203700709260294,
+    "value": 1261.110212778088,
+    "spot_price": 1699.75,
+    "leg_pnl": "\u20b94,432 (81% target)",
+    "position_pnl": "\u20b9-2,867",
+    "reason": "Put leg profit 81% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-03-01",
+    "symbol": "INFY",
+    "strike": 1725.0,
+    "expiry": "2024-03-28",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 11.154103508978869,
+    "value": 3346.231052693661,
+    "spot_price": 1654.7,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91733.0",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-03-01",
+    "symbol": "INFY",
+    "strike": 1625.0,
+    "expiry": "2024-03-28",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 17.421387659489394,
+    "value": 5226.416297846818,
+    "spot_price": 1654.7,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b91635.5",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-03-05",
+    "symbol": "INFY",
+    "strike": 1725.0,
+    "expiry": "2024-03-28",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 1.1787679715915562,
+    "value": 353.63039147746684,
+    "spot_price": 1606.5,
+    "leg_pnl": "\u20b92,494 (89% target)",
+    "position_pnl": "\u20b92,494",
+    "reason": "Call leg profit 89% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-03-11",
+    "symbol": "INFY",
+    "strike": 1625.0,
+    "expiry": "2024-03-28",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 32.73584719558044,
+    "value": 9820.754158674132,
+    "spot_price": 1600.6,
+    "leg_pnl": "\u20b9-3,829",
+    "position_pnl": "\u20b9-1,335",
+    "reason": "Breakout adjustment: downside",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-03-11",
+    "symbol": "INFY",
+    "strike": 1675.0,
+    "expiry": "2024-03-28",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 2.5581730920879213,
+    "value": 767.4519276263763,
+    "spot_price": 1600.6,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b9-1,335",
+    "reason": "Bearish adjustment: Sell 5.0% OTM call@1675 at \u20b91600.6",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-03-14",
+    "symbol": "INFY",
+    "strike": 1675.0,
+    "expiry": "2024-03-28",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 14.453379380503556,
+    "value": 4336.013814151067,
+    "spot_price": 1653.3,
+    "leg_pnl": "\u20b9-2,974",
+    "position_pnl": "\u20b9-4,309",
+    "reason": "Call leg stop loss 465% hit limit 200%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-04-01",
+    "symbol": "INFY",
+    "strike": 1475.0,
+    "expiry": "2024-04-25",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 19.65842718559614,
+    "value": 5897.528155678841,
+    "spot_price": 1495.45,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b91481.55",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-04-16",
+    "symbol": "INFY",
+    "strike": 1475.0,
+    "expiry": "2024-04-25",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 60.13655684619788,
+    "value": 18040.967053859364,
+    "spot_price": 1414.45,
+    "leg_pnl": "\u20b9-10,120",
+    "position_pnl": "\u20b9-10,120",
+    "reason": "Put leg stop loss 206% hit limit 200%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-05-01",
+    "symbol": "INFY",
+    "strike": 1525.0,
+    "expiry": "2024-05-30",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 3.3922333563250997,
+    "value": 1017.6700068975299,
+    "spot_price": 1420.55,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91529.95",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-05-01",
+    "symbol": "INFY",
+    "strike": 1375.0,
+    "expiry": "2024-05-30",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 9.555777713451407,
+    "value": 2866.733314035422,
+    "spot_price": 1420.55,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b91378.75",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-05-14",
+    "symbol": "INFY",
+    "strike": 1525.0,
+    "expiry": "2024-05-30",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.03541693906112783,
+    "value": 10.62508171833835,
+    "spot_price": 1424.7,
+    "leg_pnl": "\u20b9839 (99% target)",
+    "position_pnl": "\u20b9839",
+    "reason": "Call leg profit 99% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-05-14",
+    "symbol": "INFY",
+    "strike": 1375.0,
+    "expiry": "2024-05-30",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.8104671254474313,
+    "value": 243.14013763422938,
+    "spot_price": 1424.7,
+    "leg_pnl": "\u20b92,186 (92% target)",
+    "position_pnl": "\u20b93,026",
+    "reason": "Put leg profit 92% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-06-03",
+    "symbol": "INFY",
+    "strike": 1475.0,
+    "expiry": "2024-06-27",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 4.065359099733065,
+    "value": 1219.6077299199196,
+    "spot_price": 1405.9,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91479.6",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-06-03",
+    "symbol": "INFY",
+    "strike": 1400.0,
+    "expiry": "2024-06-27",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 17.32124741226232,
+    "value": 5196.374223678696,
+    "spot_price": 1405.9,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b91400.0",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-06-06",
+    "symbol": "INFY",
+    "strike": 1475.0,
+    "expiry": "2024-06-27",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 30.034574521411077,
+    "value": 9010.372356423322,
+    "spot_price": 1472.25,
+    "leg_pnl": "\u20b9-6,492",
+    "position_pnl": "\u20b9-6,492",
+    "reason": "Call leg stop loss 638% hit limit 200%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-06-07",
+    "symbol": "INFY",
+    "strike": 1400.0,
+    "expiry": "2024-06-27",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.8471553695773228,
+    "value": 254.14661087319686,
+    "spot_price": 1533.6,
+    "leg_pnl": "\u20b94,119 (95% target)",
+    "position_pnl": "\u20b9-2,374",
+    "reason": "Put leg profit 95% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-07-01",
+    "symbol": "INFY",
+    "strike": 1600.0,
+    "expiry": "2024-07-25",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 36.703972745825915,
+    "value": 11011.191823747775,
+    "spot_price": 1590.8,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91588.5",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-07-02",
+    "symbol": "INFY",
+    "strike": 1600.0,
+    "expiry": "2024-07-25",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 52.34763543942309,
+    "value": 15704.290631826925,
+    "spot_price": 1621.05,
+    "leg_pnl": "\u20b9-3,911",
+    "position_pnl": "\u20b9-3,911",
+    "reason": "Breakout adjustment: upside",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-07-02",
+    "symbol": "INFY",
+    "strike": 1550.0,
+    "expiry": "2024-07-25",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 10.342462440868802,
+    "value": 3102.7387322606405,
+    "spot_price": 1621.05,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b9-3,911",
+    "reason": "Bullish adjustment: Sell 5.0% OTM put@1550 at \u20b91621.05",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-07-05",
+    "symbol": "INFY",
+    "strike": 1550.0,
+    "expiry": "2024-07-25",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 1.10316651940761,
+    "value": 330.94995582228296,
+    "spot_price": 1647.45,
+    "leg_pnl": "\u20b92,310 (89% target)",
+    "position_pnl": "\u20b9-1,601",
+    "reason": "Put leg profit 89% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-08-01",
+    "symbol": "INFY",
+    "strike": 1900.0,
+    "expiry": "2024-08-29",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 23.738581538887967,
+    "value": 7121.574461666391,
+    "spot_price": 1852.6,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91903.0",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-08-28",
+    "symbol": "INFY",
+    "strike": 1900.0,
+    "expiry": "2024-08-29",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 40.10275412551643,
+    "value": 12030.826237654928,
+    "spot_price": 1939.1,
+    "leg_pnl": "\u20b9-4,091",
+    "position_pnl": "\u20b9-4,091",
+    "reason": "Expiry exit T-1",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-09-02",
+    "symbol": "INFY",
+    "strike": 1950.0,
+    "expiry": "2024-09-26",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 49.1299326737409,
+    "value": 14738.97980212227,
+    "spot_price": 1964.5,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91951.0",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-09-09",
+    "symbol": "INFY",
+    "strike": 1950.0,
+    "expiry": "2024-09-26",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 8.512967692946022,
+    "value": 2553.8903078838066,
+    "spot_price": 1894.65,
+    "leg_pnl": "\u20b910,154 (83% target)",
+    "position_pnl": "\u20b910,154",
+    "reason": "Call leg profit 83% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-10-01",
+    "symbol": "INFY",
+    "strike": 1975.0,
+    "expiry": "2024-10-31",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 16.97707917612339,
+    "value": 5093.123752837017,
+    "spot_price": 1904.35,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91975.75",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-10-01",
+    "symbol": "INFY",
+    "strike": 1875.0,
+    "expiry": "2024-10-31",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 22.98853358524557,
+    "value": 6896.5600755736705,
+    "spot_price": 1904.35,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b91867.4",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-10-14",
+    "symbol": "INFY",
+    "strike": 1875.0,
+    "expiry": "2024-10-31",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 4.136795527594578,
+    "value": 1241.0386582783733,
+    "spot_price": 1958.9,
+    "leg_pnl": "\u20b94,713 (82% target)",
+    "position_pnl": "\u20b94,713",
+    "reason": "Put leg profit 82% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-10-21",
+    "symbol": "INFY",
+    "strike": 1975.0,
+    "expiry": "2024-10-31",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 2.271705755035597,
+    "value": 681.5117265106791,
+    "spot_price": 1852.75,
+    "leg_pnl": "\u20b93,676 (87% target)",
+    "position_pnl": "\u20b98,389",
+    "reason": "Call leg profit 87% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-11-01",
+    "symbol": "INFY",
+    "strike": 2000.0,
+    "expiry": "2024-11-28",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 2.1492479416045893,
+    "value": 644.7743824813768,
+    "spot_price": 1760.85,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91991.45",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-11-01",
+    "symbol": "INFY",
+    "strike": 1750.0,
+    "expiry": "2024-11-28",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 40.423689375499414,
+    "value": 12127.106812649825,
+    "spot_price": 1760.85,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b91746.5",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-11-06",
+    "symbol": "INFY",
+    "strike": 2000.0,
+    "expiry": "2024-11-28",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 7.42867128229368,
+    "value": 2228.6013846881037,
+    "spot_price": 1823.7,
+    "leg_pnl": "\u20b9-1,320",
+    "position_pnl": "\u20b9-1,320",
+    "reason": "Call leg stop loss 246% hit limit 200%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-11-12",
+    "symbol": "INFY",
+    "strike": 1750.0,
+    "expiry": "2024-11-28",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 8.056755539998067,
+    "value": 2417.02666199942,
+    "spot_price": 1868.8,
+    "leg_pnl": "\u20b98,092 (80% target)",
+    "position_pnl": "\u20b96,772",
+    "reason": "Put leg profit 80% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-12-02",
+    "symbol": "INFY",
+    "strike": 1950.0,
+    "expiry": "2024-12-26",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 29.48313061345063,
+    "value": 8844.93918403519,
+    "spot_price": 1879.8,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91941.4",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-12-02",
+    "symbol": "INFY",
+    "strike": 1725.0,
+    "expiry": "2024-12-26",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 6.709548220866117,
+    "value": 2012.8644662598351,
+    "spot_price": 1879.8,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b91718.0",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-12-05",
+    "symbol": "INFY",
+    "strike": 1725.0,
+    "expiry": "2024-12-26",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 1.1407763241303857,
+    "value": 342.2328972391157,
+    "spot_price": 1934.85,
+    "leg_pnl": "\u20b91,392 (83% target)",
+    "position_pnl": "\u20b91,392",
+    "reason": "Put leg profit 83% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-12-11",
+    "symbol": "INFY",
+    "strike": 1950.0,
+    "expiry": "2024-12-26",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 56.463449439181964,
+    "value": 16939.03483175459,
+    "spot_price": 1974.15,
+    "leg_pnl": "\u20b9-6,745",
+    "position_pnl": "\u20b9-5,353",
+    "reason": "Breakout adjustment: upside",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-12-11",
+    "symbol": "INFY",
+    "strike": 1875.0,
+    "expiry": "2024-12-26",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 7.553568716646212,
+    "value": 2266.0706149938637,
+    "spot_price": 1974.15,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b9-5,353",
+    "reason": "Bullish adjustment: Sell 5.0% OTM put@1875 at \u20b91974.15",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-12-18",
+    "symbol": "INFY",
+    "strike": 1875.0,
+    "expiry": "2024-12-26",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 1.441720190707244,
+    "value": 432.5160572121732,
+    "spot_price": 1979.15,
+    "leg_pnl": "\u20b91,528 (81% target)",
+    "position_pnl": "\u20b9-3,825",
+    "reason": "Put leg profit 81% hit target 80%",
+    "row_class": "exit-row"
+  }
+];
+        
+        
+        // Initialize charts when document is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize Plotly charts
+            if (chartData.portfolio_performance) {
+                Plotly.newPlot('portfolioChart', 
+                    chartData.portfolio_performance.data, 
+                    chartData.portfolio_performance.layout,
+                    chartData.portfolio_performance.config
+                );
+            }
+            
+            if (chartData.win_rate_pie) {
+                Plotly.newPlot('winRateChart', 
+                    chartData.win_rate_pie.data, 
+                    chartData.win_rate_pie.layout,
+                    chartData.win_rate_pie.config
+                );
+            }
+            
+            if (chartData.daily_returns) {
+                Plotly.newPlot('returnsChart', 
+                    chartData.daily_returns.data, 
+                    chartData.daily_returns.layout,
+                    chartData.daily_returns.config
+                );
+            }
+            
+            if (chartData.drawdown) {
+                Plotly.newPlot('drawdownChart', 
+                    chartData.drawdown.data, 
+                    chartData.drawdown.layout,
+                    chartData.drawdown.config
+                );
+            }
+            
+            if (chartData.monthly_heatmap) {
+                Plotly.newPlot('monthlyHeatmap', 
+                    chartData.monthly_heatmap.data, 
+                    chartData.monthly_heatmap.layout,
+                    chartData.monthly_heatmap.config
+                );
+            }
+            
+            if (chartData.api_performance) {
+                Plotly.newPlot('apiChart', 
+                    chartData.api_performance.data, 
+                    chartData.api_performance.layout,
+                    chartData.api_performance.config
+                );
+            }
+            
+            // Initialize DataTable
+            if (typeof $ !== 'undefined' && tradeData && tradeData.length > 0) {
+                $('#tradeTable').DataTable({
+                    data: tradeData,
+                    columns: [
+                        { data: 'date', title: 'Date' },
+                        { data: 'symbol', title: 'Symbol' },
+                        { data: 'strike', title: 'Strike' },
+                        { data: 'expiry', title: 'Expiry' },
+                        { data: 'option_type', title: 'Type' },
+                        { data: 'action', title: 'Action' },
+                        { data: 'quantity', title: 'Qty' },
+                        { data: 'price', title: 'Premium', render: function(data) { return '₹' + data.toFixed(2); } },
+                        { data: 'spot_price', title: 'Price', render: function(data) { return '₹' + data.toFixed(2); } },
+                        { data: 'value', title: 'Value', render: function(data) { return '₹' + data.toLocaleString(); } },
+                        { data: 'leg_pnl', title: 'Leg P&L', render: function(data) { 
+                            if (data === 'Open') return '<span class="text-muted">Open</span>';
+                            if (data === 'No Entry') return '<span class="text-warning">No Entry</span>';
+                            if (data.startsWith('₹-')) return '<span class="text-danger">' + data + '</span>';
+                            if (data.startsWith('₹')) return '<span class="text-success">' + data + '</span>';
+                            return data;
+                        }},
+                        { data: 'position_pnl', title: 'Position P&L', render: function(data) { 
+                            if (data === '₹0') return '<span class="text-muted">₹0</span>';
+                            if (data.startsWith('₹-')) return '<span class="text-danger">' + data + '</span>';
+                            return '<span class="text-success">' + data + '</span>';
+                        }},
+                        { data: 'reason', title: 'Reason', width: '200px' }
+                    ],
+                    pageLength: 25,
+                    responsive: true,
+                    order: [[0, 'desc']],
+                    rowCallback: function(row, data) {
+                        $(row).addClass(data.row_class);
+                    },
+                    dom: "<'row'<'col-sm-12 col-md-6'l><'col-sm-12 col-md-6'f>>" +
+                         "<'row'<'col-sm-12'tr>>" +
+                         "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+                    language: {
+                        search: "Search trades:",
+                        lengthMenu: "Show _MENU_ trades per page",
+                        info: "Showing _START_ to _END_ of _TOTAL_ trades",
+                        paginate: {
+                            first: "First",
+                            last: "Last",
+                            next: "Next",
+                            previous: "Previous"
+                        }
+                    }
+                });
+            }
+            
+            // Make charts responsive
+            window.addEventListener('resize', function() {
+                const chartIds = ['portfolioChart', 'winRateChart', 'returnsChart', 'drawdownChart', 'monthlyHeatmap', 'apiChart'];
+                chartIds.forEach(id => {
+                    const element = document.getElementById(id);
+                    if (element && element._fullLayout) {
+                        Plotly.Plots.resize(element);
+                    }
+                });
+            });
+        });
+        
+    </script>
+</body>
+</html>

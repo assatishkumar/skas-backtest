@@ -24,6 +24,8 @@ sys.path.insert(0, str(Path(__file__).parent))
 from skas_backtest.core.backtest import Backtest, BacktestConfig
 from skas_backtest.strategies.middle_way_strategy import MiddleWayStrategy, MiddleWayConfig
 from skas_backtest.data.data_manager import DataManager
+from skas_backtest.reporting.html_generator import HTMLReportGenerator
+from skas_backtest.config.config_loader import ConfigLoader, load_middle_way_config, ConfigValidationError
 
 # Available stocks for the Middle Way strategy
 AVAILABLE_STOCKS = [
@@ -286,6 +288,17 @@ def run_validation_backtest(
         
         results_file = results_dir / f"middle_way_{stocks_suffix}_{timestamp}.json"
         
+        # Generate HTML report
+        logger.info("Generating interactive HTML report...")
+        try:
+            html_generator = HTMLReportGenerator(results, strategy_config)
+            html_file = results_dir / f"middle_way_{stocks_suffix}_{timestamp}.html"
+            html_path = html_generator.generate_report(str(html_file))
+            logger.info(f"✓ Interactive HTML report saved to: {html_path}")
+        except Exception as e:
+            logger.error(f"Failed to generate HTML report: {e}")
+            logger.exception("HTML report generation error:")
+        
         logger.info(f"Results saved to: {results_file}")
         
     except Exception as e:
@@ -300,7 +313,13 @@ def parse_arguments() -> argparse.Namespace:
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
-  # Single stock for 3 months
+  # Use configuration file (recommended)
+  python run_middle_way_backtest.py --config middle_way_config.yaml
+  
+  # Override specific parameters with config file
+  python run_middle_way_backtest.py --config middle_way_config.yaml --stocks INFY --months 2
+
+  # Single stock for 3 months (legacy mode)
   python run_middle_way_backtest.py --stocks RELIANCE --start-date 2024-01-01 --months 3
 
   # Multiple stocks for specific period  
@@ -312,6 +331,14 @@ Examples:
   # All available stocks
   python run_middle_way_backtest.py --stocks ALL --start-date 2024-01-01 --months 6
         """
+    )
+    
+    # Configuration file option
+    parser.add_argument(
+        "--config", 
+        type=str, 
+        default=None,
+        help="YAML configuration file to load (e.g., 'middle_way_config.yaml')"
     )
     
     # Stock selection
@@ -367,14 +394,187 @@ Examples:
     
     return parser.parse_args()
 
+def run_config_backtest(
+    strategy_config: MiddleWayConfig,
+    backtest_config: BacktestConfig,
+    start_date: str,
+    end_date: str,
+    stocks: List[str],
+    log_level: str = "INFO",
+    output_dir: str = "results"
+) -> None:
+    """
+    Run backtest using configuration objects.
+    
+    Args:
+        strategy_config: Strategy configuration object
+        backtest_config: Backtest configuration object
+        start_date: Start date for backtest (YYYY-MM-DD)
+        end_date: End date for backtest (YYYY-MM-DD)
+        stocks: List of stock symbols to test
+        log_level: Logging level (DEBUG, INFO, WARNING, ERROR)
+        output_dir: Directory for results output
+    """
+    
+    logger = setup_logging(log_level)
+    logger.info("=" * 80)
+    logger.info("MIDDLE WAY STRATEGY CONFIG-BASED BACKTEST")
+    logger.info("=" * 80)
+    logger.info(f"Period: {start_date} to {end_date}")
+    logger.info(f"Stocks: {', '.join(stocks)} ({len(stocks)} stock{'s' if len(stocks) > 1 else ''})")
+    logger.info("=" * 80)
+    
+    try:
+        # Log enhanced configuration details
+        logger.info("Enhanced Configuration:")
+        logger.info(f"  Initial Capital: ₹{backtest_config.initial_capital:,}")
+        logger.info(f"  Capital per Stock: ₹{strategy_config.capital_per_stock:,}")
+        logger.info(f"  Portfolio Stop Loss: {strategy_config.portfolio_stop_loss_pct:.1%}")
+        logger.info(f"  Position Profit Target: {strategy_config.position_profit_target_pct:.1%}")
+        logger.info(f"  Leg Profit Target: {strategy_config.leg_profit_target_pct:.1%}")
+        logger.info(f"  Adjustment Strike Offset: {strategy_config.adjustment_strike_offset_pct:.1%}")
+        logger.info(f"  Adjustment Buffer: {strategy_config.adjustment_trigger_buffer_pct:.1%}")
+        logger.info(f"  Max Adjustments: {strategy_config.max_adjustments_per_stock}")
+        logger.info(f"  Leg Stop Loss: {'Enabled' if strategy_config.enable_leg_stop_loss else 'Disabled'}")
+        if strategy_config.enable_leg_stop_loss:
+            logger.info(f"  Leg Stop Loss Limit: {strategy_config.leg_stop_loss_pct:.0%}")
+        logger.info("")
+        
+        # Initialize components
+        logger.info("Initializing backtest components...")
+        
+        # Create strategy with loaded config
+        strategy = MiddleWayStrategy(strategy_config)
+        logger.info(f"✓ Strategy initialized: {strategy.name}")
+        
+        # Create data manager
+        data_manager = DataManager()
+        logger.info("✓ Data manager initialized")
+        
+        # Create backtest engine with loaded config
+        backtest = Backtest(
+            strategy=strategy,
+            config=backtest_config,
+            data_manager=data_manager
+        )
+        logger.info("✓ Backtest engine initialized")
+        logger.info("")
+        
+        # Progress callback
+        def progress_callback(progress: float, current_date: date):
+            if progress * 100 % 10 == 0:  # Log every 10%
+                logger.info(f"Progress: {progress:.1%} - {current_date}")
+        
+        # Run backtest
+        logger.info("Starting backtest execution...")
+        start_time = datetime.now()
+        
+        results = backtest.run(
+            start_date=start_date,
+            end_date=end_date,
+            symbols=stocks,
+            progress_callback=progress_callback
+        )
+        
+        end_time = datetime.now()
+        execution_time = end_time - start_time
+        
+        logger.info(f"✓ Backtest completed in {execution_time}")
+        logger.info("")
+        
+        # Display results using new formatted summary
+        logger.info("\n" + results.summary())
+        
+        # Save detailed results
+        results_dir = Path(output_dir)
+        results_dir.mkdir(exist_ok=True)
+        
+        timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+        stocks_suffix = "_".join(stocks[:3])  # Use first 3 stocks in filename
+        if len(stocks) > 3:
+            stocks_suffix += f"_plus{len(stocks)-3}"
+        
+        results_file = results_dir / f"middle_way_config_{stocks_suffix}_{timestamp}.json"
+        
+        # Generate HTML report
+        logger.info("Generating interactive HTML report...")
+        try:
+            html_generator = HTMLReportGenerator(results, strategy_config)
+            html_file = results_dir / f"middle_way_config_{stocks_suffix}_{timestamp}.html"
+            html_path = html_generator.generate_report(str(html_file))
+            logger.info(f"✓ Interactive HTML report saved to: {html_path}")
+        except Exception as e:
+            logger.error(f"Failed to generate HTML report: {e}")
+            logger.exception("HTML report generation error:")
+        
+        logger.info(f"Results saved to: {results_file}")
+        
+    except Exception as e:
+        logger.error(f"Backtest failed with error: {e}")
+        logger.exception("Full traceback:")
+        raise
+
 def main():
     """Main function to run the parametrized backtest."""
     
     try:
         args = parse_arguments()
         
-        # Handle scenario-based execution
-        if args.scenario:
+        # Handle config file-based execution
+        if args.config:
+            print(f"\n📁 Loading configuration from: {args.config}")
+            try:
+                strategy_config, backtest_config = load_middle_way_config(args.config)
+                
+                # Override config with command line arguments if provided
+                start_date = args.start_date if hasattr(args, 'start_date') else "2024-01-01"
+                
+                # Override stocks if provided via command line
+                if args.stocks and args.stocks.upper() != "RELIANCE":
+                    stocks = parse_stock_list(args.stocks)
+                    strategy_config.stock_list = stocks
+                    strategy_config.test_stock = stocks[0]
+                else:
+                    stocks = strategy_config.stock_list
+                
+                # Calculate end date
+                if hasattr(args, 'end_date') and args.end_date:
+                    end_date = args.end_date
+                elif hasattr(args, 'months'):
+                    end_date = calculate_end_date(start_date, args.months)
+                else:
+                    # Default to 1 month
+                    end_date = calculate_end_date(start_date, 1)
+                
+                print(f"📊 Running config-based backtest:")
+                print(f"   Period: {start_date} to {end_date}")
+                print(f"   Stocks: {', '.join(stocks)} ({len(stocks)} stock{'s' if len(stocks) > 1 else ''})")
+                print(f"   Strategy Config: {strategy_config.test_stock}")
+                print(f"   Adjustment Offset: {strategy_config.adjustment_strike_offset_pct:.1%}")
+                print(f"   Leg Stop Loss: {'Enabled' if strategy_config.enable_leg_stop_loss else 'Disabled'}")
+                if strategy_config.enable_leg_stop_loss:
+                    print(f"   Leg Stop Loss %: {strategy_config.leg_stop_loss_pct:.0%}")
+                print(f"   Log Level: {args.log_level}")
+                
+                run_config_backtest(
+                    strategy_config=strategy_config,
+                    backtest_config=backtest_config,
+                    start_date=start_date,
+                    end_date=end_date,
+                    stocks=stocks,
+                    log_level=args.log_level,
+                    output_dir=args.output_dir
+                )
+                
+            except ConfigValidationError as e:
+                print(f"❌ Configuration validation failed: {e}")
+                return 1
+            except FileNotFoundError as e:
+                print(f"❌ Configuration file not found: {e}")
+                return 1
+        
+        # Handle scenario-based execution (legacy mode)
+        elif args.scenario:
             stocks_list = None
             if args.stocks and args.stocks.upper() != "RELIANCE":
                 stocks_list = parse_stock_list(args.stocks)
@@ -394,7 +594,7 @@ def main():
             )
             
         else:
-            # Handle custom parameters
+            # Handle custom parameters (legacy mode)
             stocks = parse_stock_list(args.stocks)
             
             # Calculate end date
