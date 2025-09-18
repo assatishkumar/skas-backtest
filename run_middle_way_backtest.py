@@ -22,6 +22,7 @@ from typing import List, Optional, Dict, Any
 sys.path.insert(0, str(Path(__file__).parent))
 
 from skas_backtest.core.backtest import Backtest, BacktestConfig
+from skas_backtest.core.parallel_backtest import ParallelBacktest, ParallelConfig
 from skas_backtest.strategies.middle_way_strategy import MiddleWayStrategy, MiddleWayConfig
 from skas_backtest.data.data_manager import DataManager
 from skas_backtest.reporting.html_generator import HTMLReportGenerator
@@ -243,13 +244,22 @@ def run_validation_backtest(
         data_manager = DataManager()
         logger.info("✓ Data manager initialized")
         
-        # Create backtest engine
-        backtest = Backtest(
-            strategy=strategy,
-            config=backtest_config,
-            data_manager=data_manager
-        )
-        logger.info("✓ Backtest engine initialized")
+        # Create backtest engine with parallel processing if configured and multiple stocks
+        if len(stocks) > 1 and parallel_config.enabled:
+            backtest = ParallelBacktest(
+                strategy=strategy,
+                config=backtest_config,
+                data_manager=data_manager,
+                parallel_config=parallel_config
+            )
+            logger.info(f"✓ Parallel backtest engine initialized (workers: {parallel_config.max_workers}, batch_size: {parallel_config.batch_size})")
+        else:
+            backtest = Backtest(
+                strategy=strategy,
+                config=backtest_config,
+                data_manager=data_manager
+            )
+            logger.info("✓ Sequential backtest engine initialized")
         logger.info("")
         
         # Progress callback
@@ -392,11 +402,33 @@ Examples:
         help="Directory for results output (default: results)"
     )
     
+    # Parallel processing options
+    parser.add_argument(
+        "--parallel",
+        action="store_true",
+        help="Enable parallel processing for multiple stocks"
+    )
+    
+    parser.add_argument(
+        "--workers",
+        type=int,
+        default=8,
+        help="Number of parallel workers (default: 8)"
+    )
+    
+    parser.add_argument(
+        "--batch-size",
+        type=int,
+        default=5,
+        help="Number of stocks to process in each batch (default: 5)"
+    )
+    
     return parser.parse_args()
 
 def run_config_backtest(
     strategy_config: MiddleWayConfig,
     backtest_config: BacktestConfig,
+    parallel_config: ParallelConfig,
     start_date: str,
     end_date: str,
     stocks: List[str],
@@ -409,6 +441,7 @@ def run_config_backtest(
     Args:
         strategy_config: Strategy configuration object
         backtest_config: Backtest configuration object
+        parallel_config: Parallel processing configuration object
         start_date: Start date for backtest (YYYY-MM-DD)
         end_date: End date for backtest (YYYY-MM-DD)
         stocks: List of stock symbols to test
@@ -524,7 +557,7 @@ def main():
         if args.config:
             print(f"\n📁 Loading configuration from: {args.config}")
             try:
-                strategy_config, backtest_config = load_middle_way_config(args.config)
+                strategy_config, backtest_config, parallel_config = load_middle_way_config(args.config)
                 
                 # Override config with command line arguments if provided
                 start_date = args.start_date if hasattr(args, 'start_date') else "2024-01-01"
@@ -559,6 +592,7 @@ def main():
                 run_config_backtest(
                     strategy_config=strategy_config,
                     backtest_config=backtest_config,
+                    parallel_config=parallel_config,
                     start_date=start_date,
                     end_date=end_date,
                     stocks=stocks,

@@ -93,6 +93,13 @@ logging:
   file_output: true
   detailed_position_logging: true
 
+# Parallel processing configuration
+parallel:
+  enabled: true  # Enable parallel processing for multiple stocks
+  max_workers: 8  # Maximum number of parallel workers
+  batch_size: 5  # Number of stocks to process in each batch
+  enable_progress_tracking: true  # Track progress during parallel processing
+
 # Output configuration
 output:
   results_directory: "results"

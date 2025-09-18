@@ -13,6 +13,7 @@ import logging
 
 from ..strategies.middle_way_strategy import MiddleWayConfig
 from ..core.backtest import BacktestConfig
+from ..core.parallel_backtest import ParallelConfig
 
 
 class ConfigValidationError(Exception):
@@ -287,6 +288,28 @@ class ConfigLoader:
         self.logger.info(f"Saved configuration to: {config_path}")
         return str(config_path)
     
+    def create_parallel_config(self, config_data: Dict[str, Any]) -> ParallelConfig:
+        """
+        Create ParallelConfig object from configuration data
+        
+        Args:
+            config_data: Configuration dictionary
+            
+        Returns:
+            ParallelConfig object
+        """
+        parallel_data = config_data.get('parallel', {})
+        
+        config = ParallelConfig(
+            enabled=parallel_data.get('enabled', True),
+            max_workers=parallel_data.get('max_workers', 4),
+            batch_size=parallel_data.get('batch_size', 5),
+            enable_progress_tracking=parallel_data.get('enable_progress_tracking', True)
+        )
+        
+        self.logger.info(f"Created parallel config - Workers: {config.max_workers}, Batch: {config.batch_size}")
+        return config
+    
     def list_available_configs(self) -> List[str]:
         """
         List all available YAML config files
@@ -304,7 +327,7 @@ class ConfigLoader:
         return sorted(config_files)
 
 
-def load_middle_way_config(config_file: str = "middle_way_config.yaml") -> tuple[MiddleWayConfig, BacktestConfig]:
+def load_middle_way_config(config_file: str = "middle_way_config.yaml") -> tuple[MiddleWayConfig, BacktestConfig, ParallelConfig]:
     """
     Convenience function to load Middle Way strategy configuration
     
@@ -312,7 +335,7 @@ def load_middle_way_config(config_file: str = "middle_way_config.yaml") -> tuple
         config_file: Name of config file to load (can be relative path)
         
     Returns:
-        Tuple of (MiddleWayConfig, BacktestConfig)
+        Tuple of (MiddleWayConfig, BacktestConfig, ParallelConfig)
         
     Raises:
         ConfigValidationError: If configuration is invalid
@@ -338,4 +361,7 @@ def load_middle_way_config(config_file: str = "middle_way_config.yaml") -> tuple
     num_stocks = len(strategy_config.stock_list)
     backtest_config = loader.create_backtest_config(config_data, num_stocks)
     
-    return strategy_config, backtest_config
+    # Create parallel config
+    parallel_config = loader.create_parallel_config(config_data)
+    
+    return strategy_config, backtest_config, parallel_config

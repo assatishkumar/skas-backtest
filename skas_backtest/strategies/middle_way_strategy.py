@@ -179,7 +179,7 @@ class MiddleWayStrategy(Strategy):
         
         # Strategy state
         self.current_month = None
-        self.entry_this_month = False
+        self.entries_this_month = {}  # Track entries per stock
         
         # Performance tracking
         self.monthly_pnl = {}
@@ -192,14 +192,13 @@ class MiddleWayStrategy(Strategy):
     
     def get_symbols(self) -> List[str]:
         """Return symbols this strategy trades."""
-        # For now, return single test stock
-        # Later will return self.strategy_config.stock_list
-        return [self.strategy_config.test_stock]
+        # Return full stock list for multi-stock trading
+        return self.strategy_config.stock_list
     
     def on_initialize(self) -> None:
         """Strategy-specific initialization."""
         self.logger.info(f"Initializing Middle Way Strategy")
-        self.logger.info(f"Trading symbol: {self.strategy_config.test_stock}")
+        self.logger.info(f"Trading symbols: {', '.join(self.strategy_config.stock_list)}")
         self.logger.info(f"Capital per stock: ₹{self.strategy_config.capital_per_stock}")
     
     def generate_signals(self, current_date: date, symbols: List[str]) -> StrategyResult:
@@ -222,7 +221,7 @@ class MiddleWayStrategy(Strategy):
             if self.current_month != current_month_key:
                 self._on_new_month(current_date)
                 self.current_month = current_month_key
-                self.entry_this_month = False
+                self.entries_this_month = {}  # Reset entries for all stocks
             
             # Generate signals for each symbol
             for symbol in symbols:
@@ -258,7 +257,7 @@ class MiddleWayStrategy(Strategy):
             self._log_monthly_summary(current_date)
         
         # Reset monthly tracking
-        self.entry_this_month = False
+        self.entries_this_month = {}  # Reset entries for all stocks
     
     def _generate_symbol_signals(self, symbol: str, current_date: date) -> List[TradingSignal]:
         """Generate signals for a specific symbol."""
@@ -266,10 +265,10 @@ class MiddleWayStrategy(Strategy):
         
         try:
             # Check if we should enter new positions
-            if not self.entry_this_month and self._should_enter_new_position(symbol, current_date):
+            if symbol not in self.entries_this_month and self._should_enter_new_position(symbol, current_date):
                 entry_signals = self._generate_entry_signals(symbol, current_date)
                 signals.extend(entry_signals)
-                self.entry_this_month = True
+                self.entries_this_month[symbol] = True
             
             # Update existing positions with current market prices
             if symbol in self.positions:
