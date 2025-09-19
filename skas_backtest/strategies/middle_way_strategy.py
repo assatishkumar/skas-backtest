@@ -93,6 +93,12 @@ class MiddleWayConfig:
     # Leg-level stop loss configuration
     enable_leg_stop_loss: bool = False  # Enable leg-level stop loss
     leg_stop_loss_pct: float = 2.00  # 200% of premium = stop loss trigger
+    
+    # HEDGE: NIFTY hedge configuration
+    enable_hedge: bool = True  # Enable NIFTY hedge strategy
+    hedge_rebalance_frequency: str = "monthly"  # Frequency of hedge rebalancing
+    hedge_exit_days_before_expiry: int = 1  # Exit hedge T-1 before expiry
+    hedge_stop_loss_pct: float = 0.80  # Exit hedge at 80% loss to prevent excessive drag
 
 
 @dataclass
@@ -1259,12 +1265,259 @@ class MiddleWayStrategy(Strategy):
         return signals
     
     def _generate_hedge_signals(self, current_date: date) -> List[TradingSignal]:
-        """Generate hedge signals for NIFTY positions."""
+        """
+        Generate hedge signals for NIFTY positions.
+        
+        Strategy: Monthly long strangle on NIFTY (4% OTM call and put)
+        - Entry: First 3 trading days of each month
+        - Exit: T-1 before monthly expiry or at 80% loss
+        """
         signals = []
         
-        # TODO: Implement NIFTY hedge logic
-        # For now, skip hedge implementation
+        try:
+            # Check if hedge is enabled
+            if not hasattr(self.strategy_config, 'hedge_symbol') or not self.strategy_config.hedge_symbol:
+                return signals
+                
+            # Entry logic: Enter hedge if no current hedge position and we're in first 3 trading days
+            if not self.hedge_position:
+                if self._should_enter_hedge_position(current_date):
+                    hedge_entry_signals = self._create_hedge_entry_signals(current_date)
+                    signals.extend(hedge_entry_signals)
+                    self.logger.info(f"🛡️  Hedge Entry: NIFTY long strangle on {current_date}")
+                    
+            # Exit logic: Check if we should exit existing hedge position
+            elif self._should_exit_hedge_position(current_date):
+                hedge_exit_signals = self._create_hedge_exit_signals(current_date)
+                signals.extend(hedge_exit_signals)
+                self.logger.info(f"🛡️  Hedge Exit: Closing NIFTY hedge on {current_date}")
+                
+        except Exception as e:
+            self.logger.error(f"Error generating hedge signals: {e}")
+            
+        return signals
+    
+    def _should_enter_hedge_position(self, current_date: date) -> bool:
+        """Check if we should enter a new hedge position."""
+        try:
+            # Only enter on first few trading days of the month
+            month_start = date(current_date.year, current_date.month, 1)
+            trading_dates = self.data_manager.get_trading_dates(month_start, current_date)
+            
+            # Enter hedge only in first 3 trading days of month
+            if len(trading_dates) > 3:
+                return False
+                
+            # Ensure we have NIFTY data
+            spot_price = self.data_manager.get_stock_price(self.strategy_config.hedge_symbol, current_date)
+            if not spot_price:
+                self.logger.warning(f"No NIFTY spot price available for {current_date}")
+                return False
+                
+            return True
+            
+        except Exception as e:
+            self.logger.error(f"Error checking hedge entry condition: {e}")
+            return False
+            
+    def _should_exit_hedge_position(self, current_date: date) -> bool:
+        """Check if we should exit existing hedge position."""
+        try:
+            if not self.hedge_position:
+                return False
+                
+            # Exit T-1 before expiry
+            expiry_date = self.hedge_position.expiry
+            days_to_expiry = (expiry_date - current_date).days
+            
+            if days_to_expiry <= self.strategy_config.exit_days_before_expiry:
+                self.logger.info(f"Hedge exit: {days_to_expiry} days to expiry")
+                return True
+                
+            # Exit if hedge loss exceeds 80% (hedge should be protection, not drag)
+            hedge_pnl = self._calculate_position_pnl(self.hedge_position, current_date)
+            initial_premium = 0
+            if self.hedge_position.call_premium:
+                initial_premium += self.hedge_position.call_premium * abs(self.hedge_position.call_quantity)
+            if self.hedge_position.put_premium:
+                initial_premium += self.hedge_position.put_premium * abs(self.hedge_position.put_quantity)
+            initial_premium *= self.hedge_position.lot_size
+            
+            if initial_premium > 0 and hedge_pnl < -0.8 * initial_premium:
+                self.logger.info(f"Hedge exit: 80% loss threshold reached (P&L: ₹{hedge_pnl:,.0f})")
+                return True
+                
+            return False
+            
+        except Exception as e:
+            self.logger.error(f"Error checking hedge exit condition: {e}")
+            return False
+            
+    def _create_hedge_entry_signals(self, current_date: date) -> List[TradingSignal]:
+        """Create signals to enter NIFTY hedge position."""
+        signals = []
         
+        try:
+            symbol = self.strategy_config.hedge_symbol
+            spot_price = self.data_manager.get_stock_price(symbol, current_date)
+            
+            if not spot_price:
+                self.logger.warning(f"Cannot get spot price for {symbol}")
+                return signals
+                
+            # Get monthly expiry for hedge
+            expiry = self.data_manager.get_monthly_expiry(current_date.year, current_date.month)
+            if not expiry:
+                self.logger.warning(f"Cannot get expiry for {current_date}")
+                return signals
+                
+            # Calculate 4% OTM strikes
+            otm_pct = self.strategy_config.hedge_otm_pct
+            call_strike = self.data_manager.find_closest_strike(symbol, spot_price * (1 + otm_pct), expiry, current_date)
+            put_strike = self.data_manager.find_closest_strike(symbol, spot_price * (1 - otm_pct), expiry, current_date)
+            
+            if not call_strike or not put_strike:
+                self.logger.warning(f"Cannot find hedge strikes for {symbol}")
+                return signals
+                
+            # Get option prices
+            call_price = self.data_manager.get_option_price(symbol, call_strike, expiry, "call", current_date)
+            put_price = self.data_manager.get_option_price(symbol, put_strike, expiry, "put", current_date)
+            
+            if not call_price or not put_price:
+                self.logger.warning(f"Cannot get hedge option prices for {symbol}")
+                return signals
+                
+            # Create hedge position state
+            lot_size = self.data_manager.get_lot_size(symbol, current_date)
+            lots = self.strategy_config.lots_per_hedge_position
+            
+            self.hedge_position = PositionState(
+                symbol=symbol,
+                entry_date=current_date,
+                expiry=expiry,
+                position_type=PositionType.HEDGE,
+                call_strike=call_strike,
+                put_strike=put_strike,
+                call_premium=call_price,
+                put_premium=put_price,
+                call_quantity=lots,  # Positive for long positions
+                put_quantity=lots,   # Positive for long positions
+                lot_size=lot_size,
+                entry_spot_price=spot_price,
+                current_spot_price=spot_price
+            )
+            
+            # Create BUY signals for hedge (long positions)
+            call_signal = TradingSignal(
+                symbol=symbol,
+                strike=call_strike,
+                expiry=expiry,
+                option_type=OptionType.CALL,
+                action=SignalAction.BUY,  # Long hedge
+                quantity=lots,
+                reason=f"NIFTY hedge entry: Buy {otm_pct:.1%} OTM call@{call_strike} at ₹{spot_price:.1f}",
+                metadata={"position_type": "hedge_entry", "hedge_leg": "call"}
+            )
+            
+            put_signal = TradingSignal(
+                symbol=symbol,
+                strike=put_strike,
+                expiry=expiry,
+                option_type=OptionType.PUT,
+                action=SignalAction.BUY,  # Long hedge
+                quantity=lots,
+                reason=f"NIFTY hedge entry: Buy {otm_pct:.1%} OTM put@{put_strike} at ₹{spot_price:.1f}",
+                metadata={"position_type": "hedge_entry", "hedge_leg": "put"}
+            )
+            
+            signals.extend([call_signal, put_signal])
+            
+            # Log hedge entry details
+            total_premium = (call_price + put_price) * lots * lot_size
+            self.logger.info(f"🛡️  Hedge Entry Details:")
+            self.logger.info(f"  ├─ Symbol: {symbol} | Spot: ₹{spot_price:.1f} | Expiry: {expiry}")
+            self.logger.info(f"  ├─ Call: BUY {call_strike} @ ₹{call_price:.2f}")
+            self.logger.info(f"  ├─ Put: BUY {put_strike} @ ₹{put_price:.2f}")
+            self.logger.info(f"  └─ Total Premium: ₹{total_premium:,.0f} | Lots: {lots}")
+            
+        except Exception as e:
+            self.logger.error(f"Error creating hedge entry signals: {e}")
+            
+        return signals
+        
+    def _create_hedge_exit_signals(self, current_date: date) -> List[TradingSignal]:
+        """Create signals to exit NIFTY hedge position."""
+        signals = []
+        
+        try:
+            if not self.hedge_position:
+                return signals
+                
+            position = self.hedge_position
+            
+            # Create SELL signals to close long hedge positions
+            if position.call_quantity > 0 and position.call_strike:
+                call_signal = TradingSignal(
+                    symbol=position.symbol,
+                    strike=position.call_strike,
+                    expiry=position.expiry,
+                    option_type=OptionType.CALL,
+                    action=SignalAction.SELL,  # Sell to close long
+                    quantity=position.call_quantity,
+                    reason=f"NIFTY hedge exit: Close call@{position.call_strike}",
+                    metadata={"position_type": "hedge_exit", "hedge_leg": "call"}
+                )
+                signals.append(call_signal)
+                
+            if position.put_quantity > 0 and position.put_strike:
+                put_signal = TradingSignal(
+                    symbol=position.symbol,
+                    strike=position.put_strike,
+                    expiry=position.expiry,
+                    option_type=OptionType.PUT,
+                    action=SignalAction.SELL,  # Sell to close long
+                    quantity=position.put_quantity,
+                    reason=f"NIFTY hedge exit: Close put@{position.put_strike}",
+                    metadata={"position_type": "hedge_exit", "hedge_leg": "put"}
+                )
+                signals.append(put_signal)
+                
+            # Calculate final hedge P&L for logging
+            final_pnl = self._calculate_position_pnl(position, current_date)
+            days_held = (current_date - position.entry_date).days
+            
+            # Log hedge exit details
+            current_call_price = self.data_manager.get_option_price(
+                position.symbol, position.call_strike, position.expiry, "call", current_date
+            ) if position.call_strike else 0
+            
+            current_put_price = self.data_manager.get_option_price(
+                position.symbol, position.put_strike, position.expiry, "put", current_date
+            ) if position.put_strike else 0
+            
+            self.logger.info(f"🛡️  Hedge Exit Details:")
+            if position.call_strike:
+                call_pnl = (current_call_price - position.call_premium) * position.call_quantity * position.lot_size
+                self.logger.info(f"  ├─ Call: SELL {position.call_strike} @ ₹{current_call_price:.2f} | "
+                               f"Entry: ₹{position.call_premium:.2f} | P&L: ₹{call_pnl:,.0f}")
+            if position.put_strike:
+                put_pnl = (current_put_price - position.put_premium) * position.put_quantity * position.lot_size
+                self.logger.info(f"  ├─ Put: SELL {position.put_strike} @ ₹{current_put_price:.2f} | "
+                               f"Entry: ₹{position.put_premium:.2f} | P&L: ₹{put_pnl:,.0f}")
+            
+            self.logger.info(f"  └─ Total Hedge P&L: ₹{final_pnl:,.0f} | Days Held: {days_held}")
+            
+            # Add to completed positions for tracking
+            position.final_pnl = final_pnl
+            self.completed_positions.append(position)
+            
+            # Clear hedge position
+            self.hedge_position = None
+            
+        except Exception as e:
+            self.logger.error(f"Error creating hedge exit signals: {e}")
+            
         return signals
     
     def _calculate_position_pnl(self, position: PositionState, current_date: date) -> float:

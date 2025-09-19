@@ -225,7 +225,13 @@ class ConfigLoader:
             
             # NEW: Leg-level stop loss configuration
             enable_leg_stop_loss=strategy_data.get('enable_leg_stop_loss', False),
-            leg_stop_loss_pct=strategy_data.get('leg_stop_loss_pct', 2.00)
+            leg_stop_loss_pct=strategy_data.get('leg_stop_loss_pct', 2.00),
+            
+            # HEDGE: NIFTY hedge configuration
+            enable_hedge=strategy_data.get('enable_hedge', True),
+            hedge_rebalance_frequency=strategy_data.get('hedge_rebalance_frequency', 'monthly'),
+            hedge_exit_days_before_expiry=strategy_data.get('hedge_exit_days_before_expiry', 1),
+            hedge_stop_loss_pct=strategy_data.get('hedge_stop_loss_pct', 0.80)
         )
         
         self.logger.info(f"Created strategy config for {config.test_stock}")

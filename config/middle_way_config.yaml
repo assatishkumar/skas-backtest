@@ -77,6 +77,12 @@ strategy:
   enable_leg_stop_loss: true  # Enable leg-level stop loss
   leg_stop_loss_pct: 3.00  # 200% of premium = stop loss trigger
 
+  # HEDGE: NIFTY hedge configuration
+  enable_hedge: true  # Enable NIFTY hedge strategy
+  hedge_rebalance_frequency: "monthly"  # Frequency of hedge rebalancing
+  hedge_exit_days_before_expiry: 1  # Exit hedge T-1 before expiry
+  hedge_stop_loss_pct: 0.80  # Exit hedge at 80% loss to prevent excessive drag
+
 # Backtest configuration
 backtest:
   initial_capital: 200000  # Will be calculated based on number of stocks

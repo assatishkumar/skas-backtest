@@ -411,6 +411,8 @@ class HTMLReportGenerator:
         try:
             stock_monthly_pnl = {}
             stock_stats = {}
+            hedge_monthly_pnl = {}
+            hedge_stats = {'total_pnl': 0, 'total_trades': 0, 'winning_trades': 0, 'total_commissions': 0}
             months = set()
             
             # Initialize data structures
@@ -420,25 +422,41 @@ class HTMLReportGenerator:
                 month_key = trade_date.to_period('M')
                 months.add(str(month_key))
                 
-                if symbol not in stock_monthly_pnl:
-                    stock_monthly_pnl[symbol] = {}
-                    stock_stats[symbol] = {
-                        'total_pnl': 0,
-                        'total_trades': 0,
-                        'winning_trades': 0,
-                        'total_commissions': 0,
-                        'best_month': {'month': '', 'pnl': float('-inf')},
-                        'worst_month': {'month': '', 'pnl': float('inf')}
-                    }
+                # Check if this is a hedge trade
+                reason = str(trade.get('strategy_reason', ''))
+                is_hedge_trade = 'hedge' in reason.lower() or symbol == 'NIFTY'
                 
-                if str(month_key) not in stock_monthly_pnl[symbol]:
-                    stock_monthly_pnl[symbol][str(month_key)] = {
-                        'pnl': 0,
-                        'trades': 0,
-                        'winning_trades': 0,
-                        'commissions': 0,
-                        'gross_pnl': 0  # P&L before commissions
-                    }
+                if is_hedge_trade:
+                    # Handle hedge trades separately
+                    if str(month_key) not in hedge_monthly_pnl:
+                        hedge_monthly_pnl[str(month_key)] = {
+                            'pnl': 0,
+                            'trades': 0,
+                            'winning_trades': 0,
+                            'commissions': 0,
+                            'gross_pnl': 0
+                        }
+                else:
+                    # Handle stock trades
+                    if symbol not in stock_monthly_pnl:
+                        stock_monthly_pnl[symbol] = {}
+                        stock_stats[symbol] = {
+                            'total_pnl': 0,
+                            'total_trades': 0,
+                            'winning_trades': 0,
+                            'total_commissions': 0,
+                            'best_month': {'month': '', 'pnl': float('-inf')},
+                            'worst_month': {'month': '', 'pnl': float('inf')}
+                        }
+                    
+                    if str(month_key) not in stock_monthly_pnl[symbol]:
+                        stock_monthly_pnl[symbol][str(month_key)] = {
+                            'pnl': 0,
+                            'trades': 0,
+                            'winning_trades': 0,
+                            'commissions': 0,
+                            'gross_pnl': 0  # P&L before commissions
+                        }
             
             # Process each trade and calculate P&L by stock and month
             for _, trade in self.results.trades.iterrows():
@@ -451,24 +469,47 @@ class HTMLReportGenerator:
                 commission = float(trade.get('commission', 0))
                 gross_pnl = net_cash_flow + commission  # Add back commission to get gross P&L
                 
-                # Update monthly data
-                month_data = stock_monthly_pnl[symbol][month_key]
-                month_data['pnl'] += net_cash_flow
-                month_data['gross_pnl'] += gross_pnl
-                month_data['commissions'] += commission
-                month_data['trades'] += 1
+                # Check if this is a hedge trade
+                reason = str(trade.get('strategy_reason', ''))
+                is_hedge_trade = 'hedge' in reason.lower() or symbol == 'NIFTY'
                 
-                if net_cash_flow > 0:
-                    month_data['winning_trades'] += 1
-                
-                # Update stock totals
-                stats = stock_stats[symbol]
-                stats['total_pnl'] += net_cash_flow
-                stats['total_commissions'] += commission
-                stats['total_trades'] += 1
-                
-                if net_cash_flow > 0:
-                    stats['winning_trades'] += 1
+                if is_hedge_trade:
+                    # Update hedge monthly data
+                    month_data = hedge_monthly_pnl[month_key]
+                    month_data['pnl'] += net_cash_flow
+                    month_data['gross_pnl'] += gross_pnl
+                    month_data['commissions'] += commission
+                    month_data['trades'] += 1
+                    
+                    if net_cash_flow > 0:
+                        month_data['winning_trades'] += 1
+                    
+                    # Update hedge totals
+                    hedge_stats['total_pnl'] += net_cash_flow
+                    hedge_stats['total_commissions'] += commission
+                    hedge_stats['total_trades'] += 1
+                    
+                    if net_cash_flow > 0:
+                        hedge_stats['winning_trades'] += 1
+                else:
+                    # Update stock monthly data
+                    month_data = stock_monthly_pnl[symbol][month_key]
+                    month_data['pnl'] += net_cash_flow
+                    month_data['gross_pnl'] += gross_pnl
+                    month_data['commissions'] += commission
+                    month_data['trades'] += 1
+                    
+                    if net_cash_flow > 0:
+                        month_data['winning_trades'] += 1
+                    
+                    # Update stock totals
+                    stats = stock_stats[symbol]
+                    stats['total_pnl'] += net_cash_flow
+                    stats['total_commissions'] += commission
+                    stats['total_trades'] += 1
+                    
+                    if net_cash_flow > 0:
+                        stats['winning_trades'] += 1
             
             # Calculate monthly totals and find best/worst months for each stock
             for symbol in stock_monthly_pnl:
@@ -504,9 +545,14 @@ class HTMLReportGenerator:
             best_stock = sorted_stocks[0] if sorted_stocks else None
             worst_stock = sorted_stocks[-1] if sorted_stocks else None
             
+            # Calculate hedge win rate
+            hedge_stats['win_rate'] = (hedge_stats['winning_trades'] / hedge_stats['total_trades'] * 100) if hedge_stats['total_trades'] > 0 else 0
+            
             return {
                 'stock_monthly_pnl': stock_monthly_pnl,
                 'stock_stats': stock_stats,
+                'hedge_monthly_pnl': hedge_monthly_pnl,
+                'hedge_stats': hedge_stats,
                 'months': sorted_months,
                 'matrix_data': matrix_data,
                 'symbols': sorted(stock_monthly_pnl.keys()),
@@ -750,6 +796,136 @@ class HTMLReportGenerator:
             
         except Exception as e:
             return f"<p>Error generating detailed breakdown: {e}</p>"
+    
+    def _generate_hedge_performance_section(self, stock_data: Dict[str, Any]) -> str:
+        """Generate hedge performance analysis section"""
+        if not stock_data.get('hedge_stats') or stock_data['hedge_stats']['total_trades'] == 0:
+            return ""
+        
+        try:
+            hedge_stats = stock_data['hedge_stats']
+            hedge_monthly_pnl = stock_data.get('hedge_monthly_pnl', {})
+            months = stock_data.get('months', [])
+            
+            # Generate monthly hedge summary table
+            hedge_table_rows = []
+            total_hedge_cost = 0
+            
+            for month in months:
+                month_data = hedge_monthly_pnl.get(month, {})
+                month_pnl = month_data.get('pnl', 0)
+                month_trades = month_data.get('trades', 0)
+                month_commissions = month_data.get('commissions', 0)
+                
+                total_hedge_cost += abs(month_pnl) if month_pnl < 0 else 0
+                
+                if month_trades > 0:
+                    pnl_class = "text-success" if month_pnl >= 0 else "text-danger"
+                    protection_cost = abs(month_pnl) if month_pnl < 0 else 0
+                    
+                    hedge_table_rows.append(f"""
+                        <tr>
+                            <td>{month}</td>
+                            <td class="{pnl_class}">₹{month_pnl:,.0f}</td>
+                            <td>{month_trades}</td>
+                            <td>₹{protection_cost:,.0f}</td>
+                            <td>₹{month_commissions:,.0f}</td>
+                        </tr>
+                    """)
+            
+            hedge_table = f"""
+                <table class="table table-sm table-hover">
+                    <thead>
+                        <tr>
+                            <th>Month</th>
+                            <th>Hedge P&L</th>
+                            <th>Trades</th>
+                            <th>Protection Cost</th>
+                            <th>Commissions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {"".join(hedge_table_rows)}
+                    </tbody>
+                </table>
+            """
+            
+            # Calculate hedge performance metrics
+            avg_monthly_cost = total_hedge_cost / len(months) if months else 0
+            win_rate = hedge_stats['win_rate']
+            protection_efficiency = abs(hedge_stats['total_pnl'] / self.results.initial_capital * 100) if self.results.initial_capital > 0 else 0
+            
+            hedge_section = f"""
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">🛡️ Hedge Performance Analysis</h5>
+                        </div>
+                        <div class="card-body">
+                            <!-- Hedge Summary Cards -->
+                            <div class="row mb-4">
+                                <div class="col-lg-3 col-md-6 mb-3">
+                                    <div class="card metric-card bg-secondary text-white">
+                                        <div class="card-body text-center">
+                                            <h6 class="card-title">Total Hedge Cost</h6>
+                                            <h4 class="mb-1">₹{abs(hedge_stats['total_pnl']):,.0f}</h4>
+                                            <small>{protection_efficiency:.2f}% of Capital</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-lg-3 col-md-6 mb-3">
+                                    <div class="card metric-card bg-info text-white">
+                                        <div class="card-body text-center">
+                                            <h6 class="card-title">Avg Monthly Cost</h6>
+                                            <h4 class="mb-1">₹{avg_monthly_cost:,.0f}</h4>
+                                            <small>Portfolio Protection</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-lg-3 col-md-6 mb-3">
+                                    <div class="card metric-card bg-warning text-white">
+                                        <div class="card-body text-center">
+                                            <h6 class="card-title">Total Hedge Trades</h6>
+                                            <h4 class="mb-1">{hedge_stats['total_trades']}</h4>
+                                            <small>Win Rate: {win_rate:.1f}%</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-lg-3 col-md-6 mb-3">
+                                    <div class="card metric-card bg-dark text-white">
+                                        <div class="card-body text-center">
+                                            <h6 class="card-title">Total Commissions</h6>
+                                            <h4 class="mb-1">₹{hedge_stats['total_commissions']:,.0f}</h4>
+                                            <small>Transaction Costs</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Hedge Monthly Performance Table -->
+                            <div class="row">
+                                <div class="col-12">
+                                    <h6 class="mb-3">Monthly Hedge Performance</h6>
+                                    <div class="table-responsive">
+                                        {hedge_table}
+                                    </div>
+                                    <small class="text-muted">
+                                        <strong>Note:</strong> Hedge costs represent portfolio protection premiums. 
+                                        Negative P&L indicates successful insurance cost for portfolio stability.
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            """
+            
+            return hedge_section
+            
+        except Exception as e:
+            return f"<p>Error generating hedge performance section: {e}</p>"
     
     def _prepare_strategy_config(self) -> Dict[str, Any]:
         """Prepare strategy configuration data"""
@@ -1066,6 +1242,9 @@ class HTMLReportGenerator:
                 </div>
             </div>
         </div>
+
+        <!-- Hedge Performance Analysis -->
+        {self._generate_hedge_performance_section(data['stock_monthly_data'])}
 
         <!-- Trade Log -->
         <div class="row mb-4">
