@@ -28,14 +28,7 @@ from skas_backtest.data.data_manager import DataManager
 from skas_backtest.reporting.html_generator import HTMLReportGenerator
 from skas_backtest.config.config_loader import ConfigLoader, load_middle_way_config, ConfigValidationError
 
-# Available stocks for the Middle Way strategy
-AVAILABLE_STOCKS = [
-    "HDFCBANK", "ICICIBANK", "RELIANCE", "INFY", "BHARTIARTL",
-    "LT", "ITC", "TCS", "SBIN", "AXISBANK", "KOTAKBANK", "M&M",
-    "HINDUNILVR", "BAJFINANCE", "ZOMATO", "MARUTI", "SUNPHARMA",
-    "NTPC", "HCLTECH", "ULTRACEMCO", "TITAN", "TATAMOTORS",
-    "BEL", "TATASTEEL", "POWERGRID"
-]
+# Stock validation is now config-driven - no hardcoded lists
 
 def calculate_end_date(start_date: str, months: int) -> str:
     """Calculate end date from start date plus number of months."""
@@ -44,17 +37,27 @@ def calculate_end_date(start_date: str, months: int) -> str:
     end_dt = start_dt + timedelta(days=months * 30)
     return end_dt.strftime("%Y-%m-%d")
 
-def parse_stock_list(stocks_str: str) -> List[str]:
-    """Parse comma-separated stock string and validate against available stocks."""
+def parse_stock_list(stocks_str: str, available_stocks: List[str] = None) -> List[str]:
+    """Parse comma-separated stock string and optionally validate against available stocks."""
     if stocks_str.upper() == "ALL":
-        return AVAILABLE_STOCKS.copy()
+        if available_stocks:
+            return available_stocks.copy()
+        else:
+            # Load default config to get stock list when no config provided
+            try:
+                strategy_config, _, _ = load_middle_way_config("config/middle_way_config.yaml")
+                return strategy_config.stock_list.copy()
+            except Exception:
+                # Fallback to a minimal default if config not available
+                return ["RELIANCE"]
     
     stocks = [stock.strip().upper() for stock in stocks_str.split(",")]
     
-    # Validate stocks
-    invalid_stocks = [stock for stock in stocks if stock not in AVAILABLE_STOCKS]
-    if invalid_stocks:
-        raise ValueError(f"Invalid stocks: {invalid_stocks}. Available stocks: {AVAILABLE_STOCKS}")
+    # Only validate if available_stocks provided (config-driven mode)
+    if available_stocks:
+        invalid_stocks = [stock for stock in stocks if stock not in available_stocks]
+        if invalid_stocks:
+            raise ValueError(f"Invalid stocks: {invalid_stocks}. Available stocks: {available_stocks}")
     
     return stocks
 
@@ -564,7 +567,7 @@ def main():
                 
                 # Override stocks if provided via command line
                 if args.stocks and args.stocks.upper() != "RELIANCE":
-                    stocks = parse_stock_list(args.stocks)
+                    stocks = parse_stock_list(args.stocks, strategy_config.stock_list)
                     strategy_config.stock_list = stocks
                     strategy_config.test_stock = stocks[0]
                 else:
@@ -611,7 +614,7 @@ def main():
         elif args.scenario:
             stocks_list = None
             if args.stocks and args.stocks.upper() != "RELIANCE":
-                stocks_list = parse_stock_list(args.stocks)
+                stocks_list = parse_stock_list(args.stocks)  # No validation in legacy mode
             
             scenario = get_predefined_scenario(args.scenario, stocks_list)
             
@@ -629,7 +632,7 @@ def main():
             
         else:
             # Handle custom parameters (legacy mode)
-            stocks = parse_stock_list(args.stocks)
+            stocks = parse_stock_list(args.stocks)  # No validation in legacy mode
             
             # Calculate end date
             if args.end_date:
