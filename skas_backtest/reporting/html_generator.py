@@ -122,14 +122,18 @@ class HTMLReportGenerator:
             'duration_days': duration_days
         }
         
-        # Charts data
-        charts = self.chart_builder.get_all_charts()
-        
         # Trade log data
         trade_log_data = self._prepare_trade_log_data()
         
         # Monthly breakdown
         monthly_data = self._prepare_monthly_breakdown()
+        
+        # Stock-wise monthly breakdown
+        stock_monthly_data = self._prepare_stock_monthly_breakdown()
+        
+        # Charts data (pass stock monthly data for stock performance heatmap)
+        charts = self.chart_builder.get_all_charts()
+        charts['stock_performance_heatmap'] = self._build_stock_performance_heatmap(stock_monthly_data)
         
         # Strategy configuration
         strategy_data = self._prepare_strategy_config()
@@ -146,6 +150,7 @@ class HTMLReportGenerator:
             'charts': charts,
             'trade_log_data': trade_log_data,
             'monthly_data': monthly_data,
+            'stock_monthly_data': stock_monthly_data,
             'strategy_config': strategy_data,
             'risk_metrics': risk_metrics,
             'api_performance': api_performance,
@@ -211,6 +216,8 @@ class HTMLReportGenerator:
             strike = float(trade.get('strike', 0))
             price = float(trade.get('price', 0.0))
             quantity = int(trade.get('quantity', 0))
+            lot_size = int(trade.get('lot_size', 250))  # Get actual lot size, fallback to 250
+            commission = float(trade.get('commission', 0.0))  # Get commission from trade data
             
             # Check for new position start (symbol change or Middle Way entry)
             # Exclude adjustment trades from being treated as new positions
@@ -258,7 +265,7 @@ class HTMLReportGenerator:
                     
                     # For options: SELL high, BUY low = profit
                     # P&L = (Entry Price - Exit Price) * Quantity * Lot Size
-                    leg_pnl_value = (entry_price - price) * quantity * 250  # Assuming 250 lot size
+                    leg_pnl_value = (entry_price - price) * quantity * lot_size
                     leg_pnl = f"₹{leg_pnl_value:,.0f}"
                     
                     # Update cumulative position P&L
@@ -299,6 +306,8 @@ class HTMLReportGenerator:
                 'price': price,
                 'value': price * float(trade.get('actual_quantity', quantity)),
                 'spot_price': spot_price,
+                'lot_size': lot_size,
+                'commission': commission,
                 'leg_pnl': leg_pnl,
                 'position_pnl': position_pnl,
                 'reason': reason,
@@ -345,7 +354,258 @@ class HTMLReportGenerator:
             
             prev_realized_pnl = realized_pnl
         
+        # Add validation information for debugging P&L discrepancies
+        self._add_pnl_validation_info(monthly_breakdown)
+        
         return monthly_breakdown
+    
+    def _add_pnl_validation_info(self, monthly_breakdown: List[Dict[str, Any]]) -> None:
+        """Add validation information to help debug P&L discrepancies."""
+        try:
+            # Calculate trade-level P&L sums by month for comparison
+            trade_pnl_by_month = {}
+            commission_by_month = {}
+            
+            for _, trade in self.results.trades.iterrows():
+                trade_date = pd.to_datetime(trade['date']).to_period('M')
+                month_str = str(trade_date)
+                
+                if month_str not in trade_pnl_by_month:
+                    trade_pnl_by_month[month_str] = 0
+                    commission_by_month[month_str] = 0
+                
+                # Sum net cash flows (which include P&L and commissions)
+                net_cash_flow = float(trade.get('net_cash_flow', 0))
+                commission = float(trade.get('commission', 0))
+                
+                trade_pnl_by_month[month_str] += net_cash_flow
+                commission_by_month[month_str] += commission
+            
+            # Add validation info to each month
+            for month_data in monthly_breakdown:
+                month_key = month_data['month']
+                trade_level_pnl = trade_pnl_by_month.get(month_key, 0)
+                monthly_commissions = commission_by_month.get(month_key, 0)
+                
+                # Add debug information
+                month_data['debug_info'] = {
+                    'trade_level_net_cash': trade_level_pnl,
+                    'monthly_commissions': monthly_commissions,
+                    'portfolio_pnl': month_data['monthly_pnl'],
+                    'difference': abs(month_data['monthly_pnl'] - trade_level_pnl)
+                }
+                
+                # Log significant discrepancies
+                if abs(month_data['monthly_pnl'] - trade_level_pnl) > 1000:
+                    print(f"⚠️  P&L DISCREPANCY WARNING for {month_key}:")
+                    print(f"   Portfolio P&L: ₹{month_data['monthly_pnl']:,.0f}")
+                    print(f"   Trade Net Cash: ₹{trade_level_pnl:,.0f}")
+                    print(f"   Difference: ₹{abs(month_data['monthly_pnl'] - trade_level_pnl):,.0f}")
+                    print(f"   Monthly Commissions: ₹{monthly_commissions:,.0f}")
+                    
+        except Exception as e:
+            print(f"Warning: Could not validate P&L reconciliation: {e}")
+    
+    def _prepare_stock_monthly_breakdown(self) -> Dict[str, Any]:
+        """Prepare stock-wise monthly P&L breakdown"""
+        try:
+            stock_monthly_pnl = {}
+            stock_stats = {}
+            months = set()
+            
+            # Initialize data structures
+            for _, trade in self.results.trades.iterrows():
+                symbol = str(trade.get('symbol', ''))
+                trade_date = pd.to_datetime(trade['date'])
+                month_key = trade_date.to_period('M')
+                months.add(str(month_key))
+                
+                if symbol not in stock_monthly_pnl:
+                    stock_monthly_pnl[symbol] = {}
+                    stock_stats[symbol] = {
+                        'total_pnl': 0,
+                        'total_trades': 0,
+                        'winning_trades': 0,
+                        'total_commissions': 0,
+                        'best_month': {'month': '', 'pnl': float('-inf')},
+                        'worst_month': {'month': '', 'pnl': float('inf')}
+                    }
+                
+                if str(month_key) not in stock_monthly_pnl[symbol]:
+                    stock_monthly_pnl[symbol][str(month_key)] = {
+                        'pnl': 0,
+                        'trades': 0,
+                        'winning_trades': 0,
+                        'commissions': 0,
+                        'gross_pnl': 0  # P&L before commissions
+                    }
+            
+            # Process each trade and calculate P&L by stock and month
+            for _, trade in self.results.trades.iterrows():
+                symbol = str(trade.get('symbol', ''))
+                trade_date = pd.to_datetime(trade['date'])
+                month_key = str(trade_date.to_period('M'))
+                
+                # Get trade financials
+                net_cash_flow = float(trade.get('net_cash_flow', 0))
+                commission = float(trade.get('commission', 0))
+                gross_pnl = net_cash_flow + commission  # Add back commission to get gross P&L
+                
+                # Update monthly data
+                month_data = stock_monthly_pnl[symbol][month_key]
+                month_data['pnl'] += net_cash_flow
+                month_data['gross_pnl'] += gross_pnl
+                month_data['commissions'] += commission
+                month_data['trades'] += 1
+                
+                if net_cash_flow > 0:
+                    month_data['winning_trades'] += 1
+                
+                # Update stock totals
+                stats = stock_stats[symbol]
+                stats['total_pnl'] += net_cash_flow
+                stats['total_commissions'] += commission
+                stats['total_trades'] += 1
+                
+                if net_cash_flow > 0:
+                    stats['winning_trades'] += 1
+            
+            # Calculate monthly totals and find best/worst months for each stock
+            for symbol in stock_monthly_pnl:
+                stats = stock_stats[symbol]
+                
+                for month_key, month_data in stock_monthly_pnl[symbol].items():
+                    month_pnl = month_data['pnl']
+                    
+                    # Update best/worst months
+                    if month_pnl > stats['best_month']['pnl']:
+                        stats['best_month'] = {'month': month_key, 'pnl': month_pnl}
+                    
+                    if month_pnl < stats['worst_month']['pnl']:
+                        stats['worst_month'] = {'month': month_key, 'pnl': month_pnl}
+                
+                # Calculate win rate
+                stats['win_rate'] = (stats['winning_trades'] / stats['total_trades'] * 100) if stats['total_trades'] > 0 else 0
+            
+            # Sort months chronologically
+            sorted_months = sorted(list(months))
+            
+            # Prepare matrix data for heatmap
+            matrix_data = []
+            for symbol in sorted(stock_monthly_pnl.keys()):
+                row_data = []
+                for month in sorted_months:
+                    pnl = stock_monthly_pnl[symbol].get(month, {}).get('pnl', 0)
+                    row_data.append(pnl)
+                matrix_data.append(row_data)
+            
+            # Find overall best and worst performing stocks
+            sorted_stocks = sorted(stock_stats.items(), key=lambda x: x[1]['total_pnl'], reverse=True)
+            best_stock = sorted_stocks[0] if sorted_stocks else None
+            worst_stock = sorted_stocks[-1] if sorted_stocks else None
+            
+            return {
+                'stock_monthly_pnl': stock_monthly_pnl,
+                'stock_stats': stock_stats,
+                'months': sorted_months,
+                'matrix_data': matrix_data,
+                'symbols': sorted(stock_monthly_pnl.keys()),
+                'best_performer': best_stock,
+                'worst_performer': worst_stock,
+                'total_stocks': len(stock_monthly_pnl)
+            }
+            
+        except Exception as e:
+            print(f"Error preparing stock monthly breakdown: {e}")
+            return {}
+    
+    def _build_stock_performance_heatmap(self, stock_data: Dict[str, Any]) -> Dict[str, Any]:
+        """Build stock-wise monthly performance heatmap"""
+        
+        if not stock_data or not stock_data.get('matrix_data'):
+            return self._empty_chart("No stock performance data available")
+        
+        try:
+            symbols = stock_data['symbols']
+            months = stock_data['months']
+            matrix_data = stock_data['matrix_data']
+            
+            # Create custom colorscale (red for losses, green for gains)
+            colorscale = [
+                [0, '#FF4444'],      # Red for losses
+                [0.5, '#FFFFFF'],    # White for break-even  
+                [1, '#00AA44']       # Green for gains
+            ]
+            
+            chart_config = {
+                "data": [
+                    {
+                        "z": matrix_data,
+                        "x": months,
+                        "y": symbols,
+                        "type": "heatmap",
+                        "colorscale": colorscale,
+                        "showscale": True,
+                        "hovertemplate": "Stock: %{y}<br>Month: %{x}<br>P&L: ₹%{z:,.0f}<extra></extra>",
+                        "colorbar": {
+                            "title": "P&L (₹)",
+                            "titleside": "right"
+                        }
+                    }
+                ],
+                "layout": {
+                    "title": {
+                        "text": "Stock-wise Monthly Performance",
+                        "x": 0.5,
+                        "font": {"size": 18, "color": "#2c3e50"}
+                    },
+                    "xaxis": {
+                        "title": "Month",
+                        "tickangle": -45
+                    },
+                    "yaxis": {
+                        "title": "Stock",
+                        "automargin": True
+                    },
+                    "height": max(400, len(symbols) * 40),  # Dynamic height based on number of stocks
+                    "margin": {"l": 80, "r": 50, "b": 100, "t": 80}
+                },
+                "config": {
+                    "displayModeBar": True,
+                    "modeBarButtonsToRemove": ["lasso2d", "select2d"],
+                    "responsive": True
+                }
+            }
+            
+            return chart_config
+            
+        except Exception as e:
+            print(f"Error building stock performance heatmap: {e}")
+            return self._empty_chart("Error creating stock performance heatmap")
+    
+    def _empty_chart(self, message: str) -> Dict[str, Any]:
+        """Return empty chart configuration with message"""
+        return {
+            "data": [],
+            "layout": {
+                "title": {"text": message, "x": 0.5},
+                "xaxis": {"visible": False},
+                "yaxis": {"visible": False},
+                "annotations": [
+                    {
+                        "text": message,
+                        "xref": "paper",
+                        "yref": "paper",
+                        "x": 0.5,
+                        "y": 0.5,
+                        "xanchor": "center",
+                        "yanchor": "center",
+                        "showarrow": False,
+                        "font": {"size": 16, "color": "#666"}
+                    }
+                ]
+            }
+        }
     
     def _prepare_strategy_config(self) -> Dict[str, Any]:
         """Prepare strategy configuration data"""
@@ -608,12 +868,45 @@ class HTMLReportGenerator:
                                                 <th>Month</th>
                                                 <th>Return</th>
                                                 <th>P&L</th>
+                                                <th>Cumulative P&L</th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             {self._generate_monthly_table_rows(data['monthly_data'])}
                                         </tbody>
                                     </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stock-wise Performance Analysis -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Stock-wise Performance Analysis</h5>
+                    </div>
+                    <div class="card-body">
+                        <!-- Summary Cards Row -->
+                        <div class="row mb-4">
+                            {self._generate_stock_performance_summary_cards(data['stock_monthly_data'])}
+                        </div>
+                        
+                        <div class="row">
+                            <!-- Heatmap -->
+                            <div class="col-lg-8">
+                                <div id="stockPerformanceHeatmap" style="height: 400px;"></div>
+                            </div>
+                            
+                            <!-- Performance Table -->
+                            <div class="col-lg-4">
+                                <div class="table-responsive">
+                                    <h6 class="mb-3">Stock Performance Summary</h6>
+                                    {self._generate_stock_performance_table(data['stock_monthly_data'])}
                                 </div>
                             </div>
                         </div>
@@ -644,6 +937,8 @@ class HTMLReportGenerator:
                                         <th>Premium</th>
                                         <th>Price</th>
                                         <th>Value</th>
+                                        <th>Lot Size</th>
+                                        <th>Commission</th>
                                         <th>Leg P&L</th>
                                         <th>Position P&L</th>
                                         <th>Reason</th>
@@ -714,19 +1009,174 @@ class HTMLReportGenerator:
     def _generate_monthly_table_rows(self, monthly_data: List[Dict[str, Any]]) -> str:
         """Generate HTML table rows for monthly data"""
         if not monthly_data:
-            return "<tr><td colspan='3'>No monthly data available</td></tr>"
+            return "<tr><td colspan='4'>No monthly data available</td></tr>"
         
         rows = []
+        cumulative_pnl = 0
         for month in monthly_data:
             return_class = "text-success" if month['monthly_return_pct'] >= 0 else "text-danger"
+            cumulative_pnl += month['monthly_pnl']
+            cumulative_class = "text-success" if cumulative_pnl >= 0 else "text-danger"
+            
             rows.append(f"""
                 <tr>
                     <td>{month['month']}</td>
                     <td class="{return_class}">{month['monthly_return_pct']:+.1f}%</td>
                     <td class="{return_class}">₹{month['monthly_pnl']:,.0f}</td>
+                    <td class="{cumulative_class}"><strong>₹{cumulative_pnl:,.0f}</strong></td>
                 </tr>
             """)
         return "".join(rows)
+    
+    def _generate_stock_performance_table(self, stock_data: Dict[str, Any]) -> str:
+        """Generate HTML table for stock performance summary"""
+        if not stock_data or not stock_data.get('stock_stats'):
+            return "<p>No stock performance data available</p>"
+        
+        try:
+            stock_stats = stock_data['stock_stats']
+            rows = []
+            
+            # Sort stocks by total P&L (best to worst)
+            sorted_stocks = sorted(stock_stats.items(), key=lambda x: x[1]['total_pnl'], reverse=True)
+            
+            for symbol, stats in sorted_stocks:
+                total_pnl = stats['total_pnl']
+                win_rate = stats['win_rate']
+                total_trades = stats['total_trades']
+                best_month = stats['best_month']
+                worst_month = stats['worst_month']
+                
+                # Determine row class based on P&L
+                pnl_class = "text-success" if total_pnl >= 0 else "text-danger"
+                
+                rows.append(f"""
+                    <tr>
+                        <td><strong>{symbol}</strong></td>
+                        <td class="{pnl_class}">₹{total_pnl:,.0f}</td>
+                        <td>{win_rate:.1f}%</td>
+                        <td>{total_trades}</td>
+                        <td>
+                            <small class="text-success">+₹{best_month['pnl']:,.0f}</small><br>
+                            <small class="text-muted">({best_month['month']})</small>
+                        </td>
+                        <td>
+                            <small class="text-danger">₹{worst_month['pnl']:,.0f}</small><br>
+                            <small class="text-muted">({worst_month['month']})</small>
+                        </td>
+                    </tr>
+                """)
+            
+            table_html = f"""
+                <table class="table table-sm table-hover">
+                    <thead>
+                        <tr>
+                            <th>Stock</th>
+                            <th>Total P&L</th>
+                            <th>Win Rate</th>
+                            <th>Trades</th>
+                            <th>Best Month</th>
+                            <th>Worst Month</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {"".join(rows)}
+                    </tbody>
+                </table>
+            """
+            
+            return table_html
+            
+        except Exception as e:
+            return f"<p>Error generating stock performance table: {e}</p>"
+    
+    def _generate_stock_performance_summary_cards(self, stock_data: Dict[str, Any]) -> str:
+        """Generate summary cards for stock performance"""
+        if not stock_data or not stock_data.get('stock_stats'):
+            return "<div class='col-12'><p>No stock performance data available</p></div>"
+        
+        try:
+            best_performer = stock_data.get('best_performer')
+            worst_performer = stock_data.get('worst_performer')
+            total_stocks = stock_data.get('total_stocks', 0)
+            stock_stats = stock_data['stock_stats']
+            
+            # Calculate most active stock (most trades)
+            most_active = max(stock_stats.items(), key=lambda x: x[1]['total_trades']) if stock_stats else None
+            
+            # Calculate most consistent stock (lowest P&L variance - simplified as best win rate)
+            most_consistent = max(stock_stats.items(), key=lambda x: x[1]['win_rate']) if stock_stats else None
+            
+            cards_html = ""
+            
+            # Best Performer Card
+            if best_performer:
+                symbol, stats = best_performer
+                cards_html += f"""
+                    <div class="col-lg-3 col-md-6 mb-3">
+                        <div class="card metric-card bg-success text-white">
+                            <div class="card-body text-center">
+                                <h6 class="card-title">🏆 Best Performer</h6>
+                                <h4 class="mb-1">{symbol}</h4>
+                                <p class="mb-0">₹{stats['total_pnl']:,.0f}</p>
+                                <small>Win Rate: {stats['win_rate']:.1f}%</small>
+                            </div>
+                        </div>
+                    </div>
+                """
+            
+            # Worst Performer Card
+            if worst_performer:
+                symbol, stats = worst_performer
+                cards_html += f"""
+                    <div class="col-lg-3 col-md-6 mb-3">
+                        <div class="card metric-card bg-danger text-white">
+                            <div class="card-body text-center">
+                                <h6 class="card-title">📉 Worst Performer</h6>
+                                <h4 class="mb-1">{symbol}</h4>
+                                <p class="mb-0">₹{stats['total_pnl']:,.0f}</p>
+                                <small>Win Rate: {stats['win_rate']:.1f}%</small>
+                            </div>
+                        </div>
+                    </div>
+                """
+            
+            # Most Active Stock Card
+            if most_active:
+                symbol, stats = most_active
+                cards_html += f"""
+                    <div class="col-lg-3 col-md-6 mb-3">
+                        <div class="card metric-card bg-info text-white">
+                            <div class="card-body text-center">
+                                <h6 class="card-title">🔄 Most Active</h6>
+                                <h4 class="mb-1">{symbol}</h4>
+                                <p class="mb-0">{stats['total_trades']} trades</p>
+                                <small>P&L: ₹{stats['total_pnl']:,.0f}</small>
+                            </div>
+                        </div>
+                    </div>
+                """
+            
+            # Most Consistent Stock Card
+            if most_consistent:
+                symbol, stats = most_consistent
+                cards_html += f"""
+                    <div class="col-lg-3 col-md-6 mb-3">
+                        <div class="card metric-card bg-primary text-white">
+                            <div class="card-body text-center">
+                                <h6 class="card-title">📊 Most Consistent</h6>
+                                <h4 class="mb-1">{symbol}</h4>
+                                <p class="mb-0">{stats['win_rate']:.1f}% Win Rate</p>
+                                <small>P&L: ₹{stats['total_pnl']:,.0f}</small>
+                            </div>
+                        </div>
+                    </div>
+                """
+            
+            return cards_html
+            
+        except Exception as e:
+            return f"<div class='col-12'><p>Error generating summary cards: {e}</p></div>"
     
     def _generate_risk_metrics_html(self, risk_metrics: Dict[str, Any]) -> str:
         """Generate HTML for risk metrics"""
@@ -967,6 +1417,14 @@ class HTMLReportGenerator:
                 );
             }
             
+            if (chartData.stock_performance_heatmap) {
+                Plotly.newPlot('stockPerformanceHeatmap', 
+                    chartData.stock_performance_heatmap.data, 
+                    chartData.stock_performance_heatmap.layout,
+                    chartData.stock_performance_heatmap.config
+                );
+            }
+            
             if (chartData.api_performance) {
                 Plotly.newPlot('apiChart', 
                     chartData.api_performance.data, 
@@ -977,7 +1435,7 @@ class HTMLReportGenerator:
             
             // Initialize DataTable
             if (typeof $ !== 'undefined' && tradeData && tradeData.length > 0) {
-                $('#tradeTable').DataTable({
+                var table = $('#tradeTable').DataTable({
                     data: tradeData,
                     columns: [
                         { data: 'date', title: 'Date' },
@@ -990,6 +1448,8 @@ class HTMLReportGenerator:
                         { data: 'price', title: 'Premium', render: function(data) { return '₹' + data.toFixed(2); } },
                         { data: 'spot_price', title: 'Price', render: function(data) { return '₹' + data.toFixed(2); } },
                         { data: 'value', title: 'Value', render: function(data) { return '₹' + data.toLocaleString(); } },
+                        { data: 'lot_size', title: 'Lot Size' },
+                        { data: 'commission', title: 'Commission', render: function(data) { return '₹' + data.toFixed(0); } },
                         { data: 'leg_pnl', title: 'Leg P&L', render: function(data) { 
                             if (data === 'Open') return '<span class="text-muted">Open</span>';
                             if (data === 'No Entry') return '<span class="text-warning">No Entry</span>';
@@ -1023,13 +1483,68 @@ class HTMLReportGenerator:
                             next: "Next",
                             previous: "Previous"
                         }
+                    },
+                    initComplete: function () {
+                        // Add column filters
+                        this.api().columns([1, 4, 5]).every(function () {
+                            var column = this;
+                            var title = column.header().textContent;
+                            
+                            // Create filter dropdown for Symbol, Type, and Action columns
+                            if (title === 'Symbol' || title === 'Type' || title === 'Action') {
+                                var select = $('<select class="form-control form-control-sm"><option value="">All ' + title + 's</option></select>')
+                                    .appendTo($(column.header()))
+                                    .on('change', function () {
+                                        var val = $.fn.dataTable.util.escapeRegex($(this).val());
+                                        column.search(val ? '^' + val + '$' : '', true, false).draw();
+                                    });
+                                
+                                column.data().unique().sort().each(function (d, j) {
+                                    if (d) {
+                                        select.append('<option value="' + d + '">' + d + '</option>');
+                                    }
+                                });
+                            }
+                        });
+                        
+                        // Add month filter
+                        var monthColumn = this.api().column(0);  // Date column
+                        var monthSelect = $('<select class="form-control form-control-sm ml-2"><option value="">All Months</option></select>')
+                            .appendTo($('#tradeTable_wrapper .dataTables_filter'))
+                            .on('change', function () {
+                                var val = $(this).val();
+                                if (val) {
+                                    monthColumn.search(val).draw();
+                                } else {
+                                    monthColumn.search('').draw();
+                                }
+                            });
+                        
+                        // Extract unique months from date data
+                        var months = {};
+                        monthColumn.data().each(function (d) {
+                            if (d) {
+                                var month = d.substring(0, 7); // YYYY-MM format
+                                months[month] = true;
+                            }
+                        });
+                        
+                        Object.keys(months).sort().forEach(function(month) {
+                            monthSelect.append('<option value="' + month + '">' + month + '</option>');
+                        });
+                        
+                        // Style the filters
+                        $('#tradeTable thead select').css({
+                            'width': '100%',
+                            'margin-top': '5px'
+                        });
                     }
                 });
             }
             
             // Make charts responsive
             window.addEventListener('resize', function() {
-                const chartIds = ['portfolioChart', 'winRateChart', 'returnsChart', 'drawdownChart', 'monthlyHeatmap', 'apiChart'];
+                const chartIds = ['portfolioChart', 'winRateChart', 'returnsChart', 'drawdownChart', 'monthlyHeatmap', 'stockPerformanceHeatmap', 'apiChart'];
                 chartIds.forEach(id => {
                     const element = document.getElementById(id);
                     if (element && element._fullLayout) {

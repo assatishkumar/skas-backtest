@@ -334,6 +334,62 @@ class MiddleWayStrategy(Strategy):
                 self.logger.error(f"Cannot find strikes for {symbol}")
                 return signals
             
+            # Ensure call strike is ATM or OTM (never ITM when selling)
+            if call_strike < spot_price:
+                self.logger.warning(f"Call strike {call_strike} is ITM (spot: {spot_price}), finding ATM/OTM strike")
+                # Find the nearest strike >= spot_price (ATM or OTM)
+                atm_strike = self.data_manager.get_atm_strike(symbol, expiry, current_date)
+                if atm_strike and atm_strike >= spot_price:
+                    call_strike = atm_strike
+                    self.logger.info(f"Adjusted call strike to ATM: {call_strike}")
+                else:
+                    # Fallback: use get_typical_strikes to find available strikes
+                    from nse_options.utils import get_typical_strikes
+                    try:
+                        strikes = get_typical_strikes(symbol, spot_price)
+                        if strikes:
+                            otm_strikes = [s for s in strikes if s >= spot_price]
+                            if otm_strikes:
+                                call_strike = min(otm_strikes)
+                                self.logger.info(f"Adjusted call strike to OTM: {call_strike}")
+                            else:
+                                self.logger.error(f"No ATM/OTM call strikes available for {symbol}")
+                                return signals
+                        else:
+                            self.logger.error(f"No strikes data available for {symbol}")
+                            return signals
+                    except Exception as e:
+                        self.logger.error(f"Failed to get strikes for {symbol}: {e}")
+                        return signals
+            
+            # Ensure put strike is ATM or OTM (never ITM when selling)
+            if put_strike > spot_price:
+                self.logger.warning(f"Put strike {put_strike} is ITM (spot: {spot_price}), finding ATM/OTM strike")
+                # Find the nearest strike <= spot_price (ATM or OTM)
+                atm_strike = self.data_manager.get_atm_strike(symbol, expiry, current_date)
+                if atm_strike and atm_strike <= spot_price:
+                    put_strike = atm_strike
+                    self.logger.info(f"Adjusted put strike to ATM: {put_strike}")
+                else:
+                    # Fallback: use get_typical_strikes to find available strikes
+                    from nse_options.utils import get_typical_strikes
+                    try:
+                        strikes = get_typical_strikes(symbol, spot_price)
+                        if strikes:
+                            otm_strikes = [s for s in strikes if s <= spot_price]
+                            if otm_strikes:
+                                put_strike = max(otm_strikes)
+                                self.logger.info(f"Adjusted put strike to OTM: {put_strike}")
+                            else:
+                                self.logger.error(f"No ATM/OTM put strikes available for {symbol}")
+                                return signals
+                        else:
+                            self.logger.error(f"No strikes data available for {symbol}")
+                            return signals
+                    except Exception as e:
+                        self.logger.error(f"Failed to get strikes for {symbol}: {e}")
+                        return signals
+            
             # Get option prices
             call_price = self.data_manager.get_option_price(symbol, call_strike, expiry, "call", current_date)
             put_price = self.data_manager.get_option_price(symbol, put_strike, expiry, "put", current_date)
