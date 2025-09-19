@@ -1,0 +1,6889 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Middle Way Strategy Backtest Report (2024-01-01 to 2024-12-26)</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- DataTables CSS -->
+    <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+    
+    <!-- Chart.js for additional charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Plotly.js for interactive charts -->
+    <script src="https://cdn.plot.ly/plotly-2.26.0.min.js"></script>
+    
+    <!-- Custom CSS -->
+    <style>
+        
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .metric-card {
+            transition: transform 0.2s;
+            border: none;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .metric-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        
+        .card {
+            border: none;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 1rem;
+        }
+        
+        .card-header {
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .table th {
+            border-top: none;
+            font-weight: 600;
+            background-color: #f8f9fa;
+        }
+        
+        .navbar-brand {
+            font-weight: 600;
+        }
+        
+        .text-success {
+            color: #28a745 !important;
+        }
+        
+        .text-danger {
+            color: #dc3545 !important;
+        }
+        
+        .text-warning {
+            color: #ffc107 !important;
+        }
+        
+        #tradeTable_wrapper {
+            font-size: 0.9rem;
+        }
+        
+        .dataTables_info, .dataTables_paginate {
+            font-size: 0.85rem;
+        }
+        
+        /* Trade row color coding - stronger selectors to override Bootstrap */
+        #tradeTable tbody tr.entry-row,
+        #tradeTable tbody tr.entry-row td {
+            background-color: #e8f5e8 !important;
+            border-color: #c3e6c3 !important;
+        }
+        
+        #tradeTable tbody tr.exit-row,
+        #tradeTable tbody tr.exit-row td {
+            background-color: #fff3e0 !important;
+            border-color: #ffe0b3 !important;
+        }
+        
+        #tradeTable tbody tr.entry-row:hover,
+        #tradeTable tbody tr.entry-row:hover td {
+            background-color: #d4edda !important;
+            border-color: #b8d4bb !important;
+        }
+        
+        #tradeTable tbody tr.exit-row:hover,
+        #tradeTable tbody tr.exit-row:hover td {
+            background-color: #ffe4b5 !important;
+            border-color: #ffd699 !important;
+        }
+        
+        /* Ensure text remains readable */
+        #tradeTable tbody tr.entry-row td,
+        #tradeTable tbody tr.exit-row td {
+            color: #333 !important;
+        }
+        
+        @media print {
+            .navbar, .card-header button, .dataTables_wrapper .dataTables_filter,
+            .dataTables_wrapper .dataTables_length, .dataTables_wrapper .dataTables_info,
+            .dataTables_wrapper .dataTables_paginate {
+                display: none !important;
+            }
+            
+            .card {
+                box-shadow: none !important;
+                border: 1px solid #dee2e6 !important;
+            }
+        }
+        
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <span class="navbar-brand">SKAS Backtest Report</span>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text">Generated: 2025-09-18 14:29:16</span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid py-4">
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <h1 class="display-6 text-center">Middle Way Strategy Backtest Report (2024-01-01 to 2024-12-26)</h1>
+                <p class="text-center text-muted">
+                    Period: 2024-01-01 to 2024-12-26 
+                    (360 days)
+                </p>
+            </div>
+        </div>
+
+        <!-- Performance Summary Cards -->
+        <div class="row mb-4">
+            <div class="col-lg-3 col-md-6 mb-3">
+                <div class="card metric-card h-100">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">Total Return</h5>
+                        <h3 class="text-success">
+                            +15.71%
+                        </h3>
+                        <p class="text-muted">₹31,427</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-3">
+                <div class="card metric-card h-100">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">Sharpe Ratio</h5>
+                        <h3 class="text-warning">
+                            0.48
+                        </h3>
+                        <p class="text-muted">Risk-adjusted return</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-3">
+                <div class="card metric-card h-100">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">Max Drawdown</h5>
+                        <h3 class="text-danger">
+                            41.29%
+                        </h3>
+                        <p class="text-muted">Worst decline</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-3">
+                <div class="card metric-card h-100">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">Win Rate</h5>
+                        <h3 class="text-success">
+                            100.0%
+                        </h3>
+                        <p class="text-muted">264/264 trades</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="row mb-4">
+            <div class="col-lg-8 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Portfolio Performance</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="portfolioChart" style="height: 400px;"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Win/Loss Distribution</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="winRateChart" style="height: 400px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Daily Returns Distribution</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="returnsChart" style="height: 350px;"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Drawdown Analysis</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="drawdownChart" style="height: 350px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Monthly Performance -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Monthly Performance Breakdown</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-lg-8">
+                                <div id="monthlyHeatmap" style="height: 200px;"></div>
+                            </div>
+                            <div class="col-lg-4">
+                                <div class="table-responsive">
+                                    <table class="table table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>Month</th>
+                                                <th>Return</th>
+                                                <th>P&L</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            
+                <tr>
+                    <td>2024-01</td>
+                    <td class="text-success">+11.6%</td>
+                    <td class="text-success">₹23,396</td>
+                </tr>
+            
+                <tr>
+                    <td>2024-02</td>
+                    <td class="text-danger">-17.6%</td>
+                    <td class="text-danger">₹-38,739</td>
+                </tr>
+            
+                <tr>
+                    <td>2024-03</td>
+                    <td class="text-success">+20.1%</td>
+                    <td class="text-success">₹37,040</td>
+                </tr>
+            
+                <tr>
+                    <td>2024-04</td>
+                    <td class="text-success">+0.2%</td>
+                    <td class="text-success">₹771</td>
+                </tr>
+            
+                <tr>
+                    <td>2024-05</td>
+                    <td class="text-success">+11.5%</td>
+                    <td class="text-success">₹25,580</td>
+                </tr>
+            
+                <tr>
+                    <td>2024-06</td>
+                    <td class="text-danger">-33.1%</td>
+                    <td class="text-danger">₹-80,867</td>
+                </tr>
+            
+                <tr>
+                    <td>2024-07</td>
+                    <td class="text-danger">-9.0%</td>
+                    <td class="text-danger">₹-14,267</td>
+                </tr>
+            
+                <tr>
+                    <td>2024-08</td>
+                    <td class="text-success">+6.3%</td>
+                    <td class="text-success">₹9,693</td>
+                </tr>
+            
+                <tr>
+                    <td>2024-09</td>
+                    <td class="text-success">+4.3%</td>
+                    <td class="text-success">₹7,010</td>
+                </tr>
+            
+                <tr>
+                    <td>2024-10</td>
+                    <td class="text-success">+3.8%</td>
+                    <td class="text-success">₹6,579</td>
+                </tr>
+            
+                <tr>
+                    <td>2024-11</td>
+                    <td class="text-success">+79.5%</td>
+                    <td class="text-success">₹136,087</td>
+                </tr>
+            
+                <tr>
+                    <td>2024-12</td>
+                    <td class="text-danger">-24.4%</td>
+                    <td class="text-danger">₹-74,321</td>
+                </tr>
+            
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Trade Log -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Trade Log</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table id="tradeTable" class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Symbol</th>
+                                        <th>Strike</th>
+                                        <th>Expiry</th>
+                                        <th>Type</th>
+                                        <th>Action</th>
+                                        <th>Quantity</th>
+                                        <th>Premium</th>
+                                        <th>Price</th>
+                                        <th>Value</th>
+                                        <th>Leg P&L</th>
+                                        <th>Position P&L</th>
+                                        <th>Reason</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Data populated by DataTables -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Risk Metrics and Strategy Config -->
+        <div class="row mb-4">
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Risk Metrics</h5>
+                    </div>
+                    <div class="card-body">
+                        
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Max Drawdown:</span>
+                    <strong>41.29%</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Volatility:</span>
+                    <strong>0.71</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Sharpe Ratio:</span>
+                    <strong>0.48</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Profit Factor:</span>
+                    <strong>1.16</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Sortino Ratio:</span>
+                    <strong>0.03</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Var 95:</span>
+                    <strong>-6.51</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Max Consecutive Losses:</span>
+                    <strong>6</strong>
+                </div>
+            
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Strategy Configuration</h5>
+                    </div>
+                    <div class="card-body">
+                        
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Test Stock:</span>
+                    <strong>RELIANCE</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Stock List:</span>
+                    <strong>RELIANCE, INFY, TCS, HDFCBANK, ICICIBANK</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Total Capital:</span>
+                    <strong>5,000,000</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Capital Per Stock:</span>
+                    <strong>200,000</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Portfolio Stop Loss Pct:</span>
+                    <strong>2.0%</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Position Profit Target Pct:</span>
+                    <strong>80.0%</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Hedge Symbol:</span>
+                    <strong>NIFTY</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Hedge Otm Pct:</span>
+                    <strong>4.0%</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Max Adjustments Per Stock:</span>
+                    <strong>2</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Min Days Between Adjustments:</span>
+                    <strong>1</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Exit Days Before Expiry:</span>
+                    <strong>1</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Enable Leg Profit Booking:</span>
+                    <strong>1</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Leg Profit Target Pct:</span>
+                    <strong>80.0%</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Adjustment Trigger Buffer Pct:</span>
+                    <strong>1.0%</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Min Leg Premium Pct:</span>
+                    <strong>5.0%</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Skip Low Premium Legs:</span>
+                    <strong>1</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Lots Per Stock Position:</span>
+                    <strong>1</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Lots Per Hedge Position:</span>
+                    <strong>1</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Margin Percentage:</span>
+                    <strong>25.0%</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Adjustment Strike Offset Pct:</span>
+                    <strong>5.0%</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Enable Leg Stop Loss:</span>
+                    <strong>1</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Leg Stop Loss Pct:</span>
+                    <strong>3.00</strong>
+                </div>
+            
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- API Performance (Collapsible) -->
+        
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <button class="btn btn-link p-0" type="button" data-bs-toggle="collapse" 
+                                    data-bs-target="#apiPerformance" aria-expanded="false">
+                                API Performance Analysis
+                            </button>
+                        </h5>
+                    </div>
+                    <div class="collapse" id="apiPerformance">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-lg-6">
+                                    <div id="apiChart" style="height: 300px;"></div>
+                                </div>
+                                <div class="col-lg-6">
+                                    <div class="d-flex justify-content-between border-bottom py-2">
+                                        <span>Total API Time:</span>
+                                        <strong>332.17s (99.9% of runtime)</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between border-bottom py-2">
+                                        <span>Total API Calls:</span>
+                                        <strong>4422</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between border-bottom py-2">
+                                        <span>Cache Hit Rate:</span>
+                                        <strong>79.9%</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+
+    <!-- jQuery (must be loaded first) -->
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- DataTables JS -->
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+    <!-- Custom JavaScript -->
+    <script>
+        // Chart data
+        const chartData = {
+  "portfolio_performance": {
+    "data": [
+      {
+        "x": [
+          "2024-01-01",
+          "2024-01-02",
+          "2024-01-03",
+          "2024-01-04",
+          "2024-01-05",
+          "2024-01-08",
+          "2024-01-09",
+          "2024-01-10",
+          "2024-01-11",
+          "2024-01-12",
+          "2024-01-15",
+          "2024-01-16",
+          "2024-01-17",
+          "2024-01-18",
+          "2024-01-19",
+          "2024-01-22",
+          "2024-01-23",
+          "2024-01-24",
+          "2024-01-25",
+          "2024-01-26",
+          "2024-01-29",
+          "2024-01-30",
+          "2024-01-31",
+          "2024-02-01",
+          "2024-02-02",
+          "2024-02-05",
+          "2024-02-06",
+          "2024-02-07",
+          "2024-02-08",
+          "2024-02-09",
+          "2024-02-12",
+          "2024-02-13",
+          "2024-02-14",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-02-19",
+          "2024-02-20",
+          "2024-02-21",
+          "2024-02-22",
+          "2024-02-23",
+          "2024-02-26",
+          "2024-02-27",
+          "2024-02-28",
+          "2024-02-29",
+          "2024-03-01",
+          "2024-03-04",
+          "2024-03-05",
+          "2024-03-06",
+          "2024-03-07",
+          "2024-03-08",
+          "2024-03-11",
+          "2024-03-12",
+          "2024-03-13",
+          "2024-03-14",
+          "2024-03-15",
+          "2024-03-18",
+          "2024-03-19",
+          "2024-03-20",
+          "2024-03-21",
+          "2024-03-22",
+          "2024-03-25",
+          "2024-03-26",
+          "2024-03-27",
+          "2024-03-28",
+          "2024-03-29",
+          "2024-04-01",
+          "2024-04-02",
+          "2024-04-03",
+          "2024-04-04",
+          "2024-04-05",
+          "2024-04-08",
+          "2024-04-09",
+          "2024-04-10",
+          "2024-04-11",
+          "2024-04-12",
+          "2024-04-15",
+          "2024-04-16",
+          "2024-04-17",
+          "2024-04-18",
+          "2024-04-19",
+          "2024-04-22",
+          "2024-04-23",
+          "2024-04-24",
+          "2024-04-25",
+          "2024-04-26",
+          "2024-04-29",
+          "2024-04-30",
+          "2024-05-01",
+          "2024-05-02",
+          "2024-05-03",
+          "2024-05-06",
+          "2024-05-07",
+          "2024-05-08",
+          "2024-05-09",
+          "2024-05-10",
+          "2024-05-13",
+          "2024-05-14",
+          "2024-05-15",
+          "2024-05-16",
+          "2024-05-17",
+          "2024-05-20",
+          "2024-05-21",
+          "2024-05-22",
+          "2024-05-23",
+          "2024-05-24",
+          "2024-05-27",
+          "2024-05-28",
+          "2024-05-29",
+          "2024-05-30",
+          "2024-05-31",
+          "2024-06-03",
+          "2024-06-04",
+          "2024-06-05",
+          "2024-06-06",
+          "2024-06-07",
+          "2024-06-10",
+          "2024-06-11",
+          "2024-06-12",
+          "2024-06-13",
+          "2024-06-14",
+          "2024-06-17",
+          "2024-06-18",
+          "2024-06-19",
+          "2024-06-20",
+          "2024-06-21",
+          "2024-06-24",
+          "2024-06-25",
+          "2024-06-26",
+          "2024-06-27",
+          "2024-06-28",
+          "2024-07-01",
+          "2024-07-02",
+          "2024-07-03",
+          "2024-07-04",
+          "2024-07-05",
+          "2024-07-08",
+          "2024-07-09",
+          "2024-07-10",
+          "2024-07-11",
+          "2024-07-12",
+          "2024-07-15",
+          "2024-07-16",
+          "2024-07-17",
+          "2024-07-18",
+          "2024-07-19",
+          "2024-07-22",
+          "2024-07-23",
+          "2024-07-24",
+          "2024-07-25",
+          "2024-07-26",
+          "2024-07-29",
+          "2024-07-30",
+          "2024-07-31",
+          "2024-08-01",
+          "2024-08-02",
+          "2024-08-05",
+          "2024-08-06",
+          "2024-08-07",
+          "2024-08-08",
+          "2024-08-09",
+          "2024-08-12",
+          "2024-08-13",
+          "2024-08-14",
+          "2024-08-15",
+          "2024-08-16",
+          "2024-08-19",
+          "2024-08-20",
+          "2024-08-21",
+          "2024-08-22",
+          "2024-08-23",
+          "2024-08-26",
+          "2024-08-27",
+          "2024-08-28",
+          "2024-08-29",
+          "2024-08-30",
+          "2024-09-02",
+          "2024-09-03",
+          "2024-09-04",
+          "2024-09-05",
+          "2024-09-06",
+          "2024-09-09",
+          "2024-09-10",
+          "2024-09-11",
+          "2024-09-12",
+          "2024-09-13",
+          "2024-09-16",
+          "2024-09-17",
+          "2024-09-18",
+          "2024-09-19",
+          "2024-09-20",
+          "2024-09-23",
+          "2024-09-24",
+          "2024-09-25",
+          "2024-09-26",
+          "2024-09-27",
+          "2024-09-30",
+          "2024-10-01",
+          "2024-10-02",
+          "2024-10-03",
+          "2024-10-04",
+          "2024-10-07",
+          "2024-10-08",
+          "2024-10-09",
+          "2024-10-10",
+          "2024-10-11",
+          "2024-10-14",
+          "2024-10-15",
+          "2024-10-16",
+          "2024-10-17",
+          "2024-10-18",
+          "2024-10-21",
+          "2024-10-22",
+          "2024-10-23",
+          "2024-10-24",
+          "2024-10-25",
+          "2024-10-28",
+          "2024-10-29",
+          "2024-10-30",
+          "2024-10-31",
+          "2024-11-01",
+          "2024-11-04",
+          "2024-11-05",
+          "2024-11-06",
+          "2024-11-07",
+          "2024-11-08",
+          "2024-11-11",
+          "2024-11-12",
+          "2024-11-13",
+          "2024-11-14",
+          "2024-11-15",
+          "2024-11-18",
+          "2024-11-19",
+          "2024-11-20",
+          "2024-11-21",
+          "2024-11-22",
+          "2024-11-25",
+          "2024-11-26",
+          "2024-11-27",
+          "2024-11-28",
+          "2024-11-29",
+          "2024-12-02",
+          "2024-12-03",
+          "2024-12-04",
+          "2024-12-05",
+          "2024-12-06",
+          "2024-12-09",
+          "2024-12-10",
+          "2024-12-11",
+          "2024-12-12",
+          "2024-12-13",
+          "2024-12-16",
+          "2024-12-17",
+          "2024-12-18",
+          "2024-12-19",
+          "2024-12-20",
+          "2024-12-23",
+          "2024-12-24",
+          "2024-12-25",
+          "2024-12-26"
+        ],
+        "y": [
+          199817.96177578688,
+          202875.77178474874,
+          211555.04471788832,
+          208169.80416889337,
+          208591.29832101744,
+          219042.78635892822,
+          222646.28696986832,
+          214659.1720483549,
+          217420.58464382114,
+          213546.10294959464,
+          213493.77169754964,
+          218507.05405972895,
+          217448.96949652012,
+          216528.54410168403,
+          212428.33715840318,
+          223003.5502400922,
+          223003.5502400922,
+          223003.5502400922,
+          223003.5502400922,
+          223003.5502400922,
+          223003.5502400922,
+          223003.5502400922,
+          223003.5502400922,
+          222756.93255518438,
+          209559.38331820973,
+          212232.80227984433,
+          172723.78768218835,
+          168182.1751571483,
+          164148.05359580435,
+          165117.01555137738,
+          168921.61245476807,
+          178246.2662747141,
+          178658.08952554097,
+          186927.6443505355,
+          183287.7691476805,
+          186340.30075100096,
+          187686.45400541305,
+          189349.48273545544,
+          182129.46773804948,
+          181844.55595480662,
+          183071.9409036039,
+          183619.15844546584,
+          183619.15844546584,
+          183619.15844546584,
+          183296.30339226223,
+          198400.98260375345,
+          200491.94546558202,
+          206132.5252785724,
+          206302.49004651187,
+          201896.92365917383,
+          212793.21139308688,
+          199001.89536740366,
+          203457.73125575396,
+          193296.34282664864,
+          192275.08227078835,
+          209267.01522748184,
+          218449.99826164512,
+          220121.335151251,
+          220121.335151251,
+          220121.335151251,
+          220121.335151251,
+          220121.335151251,
+          220121.335151251,
+          220121.335151251,
+          220121.335151251,
+          219931.96301444276,
+          217362.94194980117,
+          225004.3694337539,
+          210387.37314633903,
+          214985.70892214816,
+          212746.6711110982,
+          217879.6460191589,
+          223309.64357774495,
+          226471.80790988548,
+          227405.61552547076,
+          227761.61684538517,
+          214070.74087342457,
+          215003.63547633588,
+          214475.31074193577,
+          210534.46614828994,
+          218367.80681492778,
+          220431.97115770742,
+          220431.97115770742,
+          220431.97115770742,
+          220431.97115770742,
+          220431.97115770742,
+          220431.97115770742,
+          220192.67112127543,
+          232046.82592339063,
+          228668.42956756757,
+          233004.2785119555,
+          238887.00083855365,
+          241877.29140083585,
+          237465.10926204288,
+          236183.75884127532,
+          240207.2797173453,
+          244100.6336754727,
+          244358.34121041073,
+          244466.86369930612,
+          245503.52240547925,
+          245503.52240547925,
+          245503.52240547925,
+          245503.52240547925,
+          245503.52240547925,
+          245503.52240547925,
+          245503.52240547925,
+          245503.52240547925,
+          245503.52240547925,
+          245503.52240547925,
+          245503.52240547925,
+          245228.95762717922,
+          184220.79730320806,
+          171053.62283126585,
+          166419.79827553855,
+          169722.71314602782,
+          163249.98090819363,
+          170498.86944432853,
+          170844.9919515945,
+          176612.46015778586,
+          184681.85892637598,
+          182919.4508906364,
+          179561.27149929575,
+          177971.6336945241,
+          172891.1930092375,
+          185144.71948953898,
+          182629.7473566824,
+          162729.73356865047,
+          164094.7522878003,
+          164094.7522878003,
+          164094.7522878003,
+          163878.74592452112,
+          208890.7991464992,
+          201374.52652374483,
+          177672.52344244963,
+          171012.07392135507,
+          169962.1320985673,
+          158723.41556428562,
+          155174.96913296872,
+          156449.02156318293,
+          159438.91131059916,
+          161001.52103513374,
+          160891.8067918864,
+          161662.60138766558,
+          162798.86515694682,
+          160716.5974622295,
+          149178.49007265634,
+          149178.49007265634,
+          149178.49007265634,
+          149178.49007265634,
+          149178.49007265634,
+          149178.49007265634,
+          149178.49007265634,
+          149178.49007265634,
+          148960.03887881507,
+          169367.0973544584,
+          145719.82340533886,
+          144774.17403560306,
+          145879.33131940104,
+          155009.41445163087,
+          157934.67548067286,
+          161526.94878817734,
+          150416.48663412803,
+          151003.24008035136,
+          152469.9440024458,
+          153347.58697332582,
+          157666.14193206816,
+          158601.0121012948,
+          158082.8351180314,
+          159686.28321696524,
+          162685.22234462938,
+          166311.170716115,
+          166202.68351861645,
+          158394.2930968767,
+          158394.2930968767,
+          158394.2930968767,
+          158235.55432672094,
+          148208.63855544824,
+          154899.21221023635,
+          160372.61678223862,
+          161760.3007667909,
+          166238.89214809713,
+          168853.05592992122,
+          173734.2191479341,
+          166856.30478687055,
+          171183.69570276287,
+          173611.24401950728,
+          174485.74773056668,
+          165027.40293805875,
+          165009.66830233642,
+          165009.66830233642,
+          165009.66830233642,
+          165009.66830233642,
+          165009.66830233642,
+          165009.66830233642,
+          165009.66830233642,
+          165009.66830233642,
+          164772.42080893242,
+          167872.23730313586,
+          144127.0228562518,
+          152385.63695183292,
+          162443.9866954601,
+          160688.21141780663,
+          166011.3343924351,
+          167844.49747927746,
+          144687.24899843146,
+          150980.20855579156,
+          158672.7761644162,
+          163044.49718149035,
+          154366.14730826445,
+          169022.26290313894,
+          171027.4899908274,
+          171027.4899908274,
+          171027.4899908274,
+          171027.4899908274,
+          171027.4899908274,
+          171027.4899908274,
+          171027.4899908274,
+          171027.4899908274,
+          171027.4899908274,
+          170734.74572262322,
+          190291.54941697177,
+          180583.55184209795,
+          180353.34472684612,
+          193479.2859651252,
+          202329.6514621787,
+          219070.87983691308,
+          232850.11449152412,
+          241090.49528038723,
+          243822.40979137522,
+          247606.17205332656,
+          259190.6725250985,
+          263633.1138685696,
+          267349.107189985,
+          274185.92746338074,
+          277603.4587459664,
+          306483.25873751205,
+          306483.25873751205,
+          306483.25873751205,
+          306483.25873751205,
+          306483.25873751205,
+          306241.3616390242,
+          301353.1251484043,
+          291133.20169432927,
+          252150.63308939288,
+          263492.61572167586,
+          276744.58519585244,
+          268856.6844666515,
+          271136.9754745795,
+          272450.01502675004,
+          260529.74562793947,
+          261763.27643574384,
+          255077.2923347368,
+          256953.3795292372,
+          248226.50224675954,
+          230641.20740762615,
+          231427.3100410553,
+          231427.3100410553,
+          231427.3100410553,
+          231427.3100410553
+        ],
+        "type": "scatter",
+        "mode": "lines",
+        "name": "Portfolio Value",
+        "line": {
+          "color": "#2E86AB",
+          "width": 3
+        },
+        "hovertemplate": "Date: %{x}<br>Value: \u20b9%{y:,.0f}<br>Return: %{customdata:.2f}%<extra></extra>",
+        "customdata": [
+          -0.09101911210655816,
+          1.4378858923743683,
+          5.777522358944159,
+          4.0849020844466875,
+          4.295649160508722,
+          9.521393179464111,
+          11.32314348493416,
+          7.329586024177449,
+          8.710292321910572,
+          6.773051474797322,
+          6.746885848774823,
+          9.253527029864475,
+          8.72448474826006,
+          8.264272050842017,
+          6.214168579201592,
+          11.501775120046107,
+          11.501775120046107,
+          11.501775120046107,
+          11.501775120046107,
+          11.501775120046107,
+          11.501775120046107,
+          11.501775120046107,
+          11.501775120046107,
+          11.378466277592189,
+          4.779691659104865,
+          6.116401139922163,
+          -13.638106158905822,
+          -15.908912421425846,
+          -17.925973202097826,
+          -17.44149222431131,
+          -15.539193772615967,
+          -10.876866862642958,
+          -10.670955237229515,
+          -6.536177824732251,
+          -8.356115426159755,
+          -6.829849624499519,
+          -6.1567729972934755,
+          -5.325258632272279,
+          -8.935266130975258,
+          -9.077722022596689,
+          -8.464029548198043,
+          -8.190420777267079,
+          -8.190420777267079,
+          -8.190420777267079,
+          -8.351848303868886,
+          -0.7995086981232744,
+          0.24597273279100773,
+          3.0662626392862,
+          3.1512450232559353,
+          0.948461829586915,
+          6.396605696543441,
+          -0.4990523162981699,
+          1.7288656278769778,
+          -3.351828586675678,
+          -3.8624588646058258,
+          4.63350761374092,
+          9.224999130822559,
+          10.0606675756255,
+          10.0606675756255,
+          10.0606675756255,
+          10.0606675756255,
+          10.0606675756255,
+          10.0606675756255,
+          10.0606675756255,
+          10.0606675756255,
+          9.965981507221382,
+          8.681470974900584,
+          12.502184716876947,
+          5.193686573169514,
+          7.492854461074079,
+          6.373335555549099,
+          8.939823009579458,
+          11.654821788872475,
+          13.23590395494274,
+          13.702807762735377,
+          13.880808422692587,
+          7.0353704367122845,
+          7.501817738167942,
+          7.237655370967884,
+          5.267233074144969,
+          9.183903407463891,
+          10.21598557885371,
+          10.21598557885371,
+          10.21598557885371,
+          10.21598557885371,
+          10.21598557885371,
+          10.21598557885371,
+          10.096335560637716,
+          16.023412961695314,
+          14.334214783783782,
+          16.502139255977745,
+          19.443500419276823,
+          20.938645700417922,
+          18.732554631021443,
+          18.091879420637664,
+          20.103639858672643,
+          22.050316837736347,
+          22.179170605205364,
+          22.233431849653062,
+          22.751761202739623,
+          22.751761202739623,
+          22.751761202739623,
+          22.751761202739623,
+          22.751761202739623,
+          22.751761202739623,
+          22.751761202739623,
+          22.751761202739623,
+          22.751761202739623,
+          22.751761202739623,
+          22.751761202739623,
+          22.61447881358961,
+          -7.889601348395969,
+          -14.473188584367074,
+          -16.790100862230727,
+          -15.13864342698609,
+          -18.375009545903186,
+          -14.750565277835733,
+          -14.577504024202748,
+          -11.693769921107073,
+          -7.6590705368120116,
+          -8.540274554681805,
+          -10.219364250352125,
+          -11.014183152737953,
+          -13.554403495381251,
+          -7.427640255230508,
+          -8.685126321658798,
+          -18.635133215674767,
+          -17.952623856099848,
+          -17.952623856099848,
+          -17.952623856099848,
+          -18.06062703773944,
+          4.445399573249597,
+          0.6872632618724165,
+          -11.163738278775185,
+          -14.493963039322466,
+          -15.018933950716354,
+          -20.63829221785719,
+          -22.41251543351564,
+          -21.775489218408534,
+          -20.28054434470042,
+          -19.49923948243313,
+          -19.554096604056802,
+          -19.168699306167213,
+          -18.60056742152659,
+          -19.641701268885257,
+          -25.410754963671835,
+          -25.410754963671835,
+          -25.410754963671835,
+          -25.410754963671835,
+          -25.410754963671835,
+          -25.410754963671835,
+          -25.410754963671835,
+          -25.410754963671835,
+          -25.519980560592465,
+          -15.316451322770794,
+          -27.14008829733057,
+          -27.612912982198466,
+          -27.06033434029948,
+          -22.495292774184563,
+          -21.03266225966357,
+          -19.236525605911332,
+          -24.791756682935986,
+          -24.49837995982432,
+          -23.765027998777104,
+          -23.32620651333709,
+          -21.16692903396592,
+          -20.699493949352604,
+          -20.958582440984305,
+          -20.15685839151738,
+          -18.657388827685313,
+          -16.844414641942492,
+          -16.898658240691773,
+          -20.80285345156165,
+          -20.80285345156165,
+          -20.80285345156165,
+          -20.882222836639528,
+          -25.895680722275884,
+          -22.550393894881825,
+          -19.81369160888069,
+          -19.11984961660455,
+          -16.880553925951432,
+          -15.57347203503939,
+          -13.132890426032946,
+          -16.571847606564727,
+          -14.408152148618566,
+          -13.194377990246359,
+          -12.757126134716659,
+          -17.48629853097063,
+          -17.495165848831792,
+          -17.495165848831792,
+          -17.495165848831792,
+          -17.495165848831792,
+          -17.495165848831792,
+          -17.495165848831792,
+          -17.495165848831792,
+          -17.495165848831792,
+          -17.613789595533788,
+          -16.063881348432073,
+          -27.936488571874097,
+          -23.807181524083543,
+          -18.778006652269948,
+          -19.655894291096686,
+          -16.994332803782456,
+          -16.07775126036127,
+          -27.656375500784268,
+          -24.509895722104222,
+          -20.6636119177919,
+          -18.47775140925482,
+          -22.816926345867774,
+          -15.488868548430531,
+          -14.486255004586301,
+          -14.486255004586301,
+          -14.486255004586301,
+          -14.486255004586301,
+          -14.486255004586301,
+          -14.486255004586301,
+          -14.486255004586301,
+          -14.486255004586301,
+          -14.486255004586301,
+          -14.63262713868839,
+          -4.854225291514115,
+          -9.708224078951025,
+          -9.823327636576941,
+          -3.2603570174374035,
+          1.1648257310893533,
+          9.535439918456541,
+          16.42505724576206,
+          20.545247640193615,
+          21.91120489568761,
+          23.80308602666328,
+          29.595336262549242,
+          31.8165569342848,
+          33.674553594992496,
+          37.09296373169037,
+          38.80172937298318,
+          53.24162936875603,
+          53.24162936875603,
+          53.24162936875603,
+          53.24162936875603,
+          53.24162936875603,
+          53.12068081951211,
+          50.67656257420213,
+          45.566600847164636,
+          26.07531654469644,
+          31.74630786083793,
+          38.37229259792622,
+          34.428342233325765,
+          35.56848773728974,
+          36.225007513375026,
+          30.264872813969735,
+          30.88163821787192,
+          27.538646167368398,
+          28.476689764618595,
+          24.11325112337977,
+          15.320603703813074,
+          15.713655020527645,
+          15.713655020527645,
+          15.713655020527645,
+          15.713655020527645
+        ]
+      }
+    ],
+    "layout": {
+      "title": {
+        "text": "Portfolio Performance Over Time",
+        "x": 0.5,
+        "font": {
+          "size": 18,
+          "color": "#2c3e50"
+        }
+      },
+      "xaxis": {
+        "title": "Date",
+        "gridcolor": "#f1f3f4",
+        "showgrid": true
+      },
+      "yaxis": {
+        "title": "Portfolio Value (\u20b9)",
+        "gridcolor": "#f1f3f4",
+        "showgrid": true,
+        "tickformat": ",.0f"
+      },
+      "plot_bgcolor": "white",
+      "paper_bgcolor": "white",
+      "hovermode": "x unified",
+      "showlegend": false,
+      "margin": {
+        "l": 70,
+        "r": 40,
+        "t": 60,
+        "b": 50
+      }
+    },
+    "config": {
+      "displayModeBar": true,
+      "modeBarButtonsToRemove": [
+        "lasso2d",
+        "select2d"
+      ],
+      "displaylogo": false,
+      "toImageButtonOptions": {
+        "format": "png",
+        "filename": "portfolio_performance",
+        "height": 500,
+        "width": 1000,
+        "scale": 1
+      }
+    }
+  },
+  "daily_returns": {
+    "data": [
+      {
+        "x": [
+          1.5302978680129753,
+          4.278121954527081,
+          -1.6001700897793292,
+          0.20247612462664932,
+          5.010510084570341,
+          1.6451126607909927,
+          -3.5873559942162236,
+          1.2864172395318008,
+          -1.7820215599979594,
+          -0.024505833317567394,
+          2.3482101245002385,
+          -0.484233595003114,
+          -0.4232834016032472,
+          -1.8936103599141885,
+          4.978249711479554,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -0.11058912947453647,
+          -5.924641305475498,
+          1.275733359825315,
+          -18.615885090920337,
+          -2.6294076722058746,
+          -2.3986617830186185,
+          0.5902975602494642,
+          2.3041822132540135,
+          5.5201070392593365,
+          0.2310417263900355,
+          4.628704385542148,
+          -1.9472107592761079,
+          1.6654311509792796,
+          0.7224165942561589,
+          0.8860675315409017,
+          -3.813062963310654,
+          -0.15643365501547546,
+          0.674963813105478,
+          0.2989084723529878,
+          0.0,
+          0.0,
+          -0.17582863135684468,
+          8.240580378299578,
+          1.053907513152108,
+          2.8133697839540783,
+          0.08245412397183127,
+          -2.135488711912681,
+          5.3969558012222585,
+          -6.481088346473096,
+          2.239092185591396,
+          -4.994348637620494,
+          -0.5283393058171715,
+          8.837303698439246,
+          4.38816553300625,
+          0.765088991945917,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -0.08603079600535413,
+          -1.1680980924418383,
+          3.515515301461769,
+          -6.496316637850185,
+          2.185651974755465,
+          -1.041482162826357,
+          2.4127169093894896,
+          2.49220046837626,
+          1.4160446819394101,
+          0.41232841482716776,
+          0.15654904523434432,
+          -6.011054962458662,
+          0.4357880012490378,
+          -0.24572827953798226,
+          -1.8374350781976911,
+          3.72069277299254,
+          0.945269530745918,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -0.10855958651333486,
+          5.383537400110061,
+          -1.4559114706177545,
+          1.8961292350620607,
+          2.524727169890273,
+          1.2517594309382707,
+          -1.8241407092165374,
+          -0.5395952376959889,
+          1.7035552723055458,
+          1.6208309601227544,
+          0.10557429985234013,
+          0.044411207064931624,
+          0.42404876083665943,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -0.1118374089340124,
+          -24.878040878321418,
+          -7.147496191904123,
+          -2.708989426256292,
+          1.9846886636773142,
+          -3.8137100909205413,
+          4.440361031473228,
+          0.2030057491841486,
+          3.3758485632551904,
+          4.568986107424644,
+          -0.9542940741365302,
+          -1.8358787843444913,
+          -0.8852899021590477,
+          -2.8546350785355057,
+          7.087420861076943,
+          -1.3583817782060414,
+          -10.896370430369428,
+          0.8388256338992761,
+          0.0,
+          0.0,
+          -0.131635143883424,
+          27.46668151995111,
+          -3.598182712433906,
+          -11.770109899426828,
+          -3.748722307786645,
+          -0.6139577157988407,
+          -6.612482672177777,
+          -2.2356162250551592,
+          0.8210424898634772,
+          1.9110952037553863,
+          0.9800679844649052,
+          -0.06814484890699246,
+          0.47907635021851025,
+          0.7028612428155112,
+          -1.2790431264431246,
+          -7.1791635535867755,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -0.14643612074023427,
+          13.699686593291837,
+          -13.962141595678156,
+          -0.6489503951053743,
+          0.7633663194142493,
+          6.258654361555593,
+          1.8871505575261516,
+          2.2745310974752186,
+          -6.878395362138178,
+          0.3900858605018209,
+          0.9713062589345567,
+          0.5756170349652256,
+          2.8161870975469183,
+          0.5929428841034534,
+          -0.3267173244345112,
+          1.0143087943334628,
+          1.878019243261786,
+          2.22881237719581,
+          -0.06523145560903831,
+          -4.698113325507847,
+          0.0,
+          0.0,
+          -0.10021748072619463,
+          -6.3367021488542115,
+          4.514293984479867,
+          3.5335264097880126,
+          0.8652873616426193,
+          2.768659158073028,
+          1.5725344099954741,
+          2.8907757642471887,
+          -3.9588714271694747,
+          2.5934836093965963,
+          1.418095518255158,
+          0.5037137519509516,
+          -5.420697630337756,
+          -0.010746479315915103,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -0.14377793485973456,
+          1.8812714403206643,
+          -14.144813239133791,
+          5.730094143287778,
+          6.600589100668652,
+          -1.0808496598554318,
+          3.3127028595693053,
+          1.1042397156503458,
+          -13.796846979571109,
+          4.349353243580101,
+          5.09508344319316,
+          2.755180266427182,
+          -5.3226879920797,
+          9.494384520465271,
+          1.1863686198767764,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -0.17116796148962665,
+          11.454495458189085,
+          -5.101644084888612,
+          -0.1274795588543598,
+          7.2779028623832565,
+          4.5743219760738585,
+          8.274233783209862,
+          6.289852245478245,
+          3.5389206515348492,
+          1.1331489894741642,
+          1.5518517207621985,
+          4.678599235109937,
+          1.7139665174644492,
+          1.4095320830098457,
+          2.5572631774443577,
+          1.2464284050617724,
+          10.403256545147531,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -0.0789266922716303,
+          -1.5962038780319543,
+          -3.391344771700011,
+          -13.389942602927684,
+          4.498098019155883,
+          5.029351368303425,
+          -2.850245732402912,
+          0.8481436912946894,
+          0.48427166743756356,
+          -4.375213338725715,
+          0.4734702384294964,
+          -2.554210121467626,
+          0.7354975338370817,
+          -3.39628818989115,
+          -7.084374424150742,
+          0.34083355800327286,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "type": "histogram",
+        "name": "Daily Returns",
+        "marker": {
+          "color": "#A23B72",
+          "opacity": 0.7
+        },
+        "nbinsx": 30,
+        "hovertemplate": "Return Range: %{x:.2f}%<br>Frequency: %{y}<extra></extra>"
+      }
+    ],
+    "layout": {
+      "title": {
+        "text": "Daily Returns Distribution",
+        "x": 0.5,
+        "font": {
+          "size": 18,
+          "color": "#2c3e50"
+        }
+      },
+      "xaxis": {
+        "title": "Daily Return (%)",
+        "gridcolor": "#f1f3f4",
+        "showgrid": true
+      },
+      "yaxis": {
+        "title": "Frequency",
+        "gridcolor": "#f1f3f4",
+        "showgrid": true
+      },
+      "plot_bgcolor": "white",
+      "paper_bgcolor": "white",
+      "showlegend": false,
+      "margin": {
+        "l": 70,
+        "r": 40,
+        "t": 60,
+        "b": 50
+      }
+    },
+    "config": {
+      "displayModeBar": true,
+      "modeBarButtonsToRemove": [
+        "lasso2d",
+        "select2d"
+      ],
+      "displaylogo": false
+    }
+  },
+  "drawdown": {
+    "data": [
+      {
+        "x": [
+          "2024-01-01",
+          "2024-01-02",
+          "2024-01-03",
+          "2024-01-04",
+          "2024-01-05",
+          "2024-01-08",
+          "2024-01-09",
+          "2024-01-10",
+          "2024-01-11",
+          "2024-01-12",
+          "2024-01-15",
+          "2024-01-16",
+          "2024-01-17",
+          "2024-01-18",
+          "2024-01-19",
+          "2024-01-22",
+          "2024-01-23",
+          "2024-01-24",
+          "2024-01-25",
+          "2024-01-26",
+          "2024-01-29",
+          "2024-01-30",
+          "2024-01-31",
+          "2024-02-01",
+          "2024-02-02",
+          "2024-02-05",
+          "2024-02-06",
+          "2024-02-07",
+          "2024-02-08",
+          "2024-02-09",
+          "2024-02-12",
+          "2024-02-13",
+          "2024-02-14",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-02-19",
+          "2024-02-20",
+          "2024-02-21",
+          "2024-02-22",
+          "2024-02-23",
+          "2024-02-26",
+          "2024-02-27",
+          "2024-02-28",
+          "2024-02-29",
+          "2024-03-01",
+          "2024-03-04",
+          "2024-03-05",
+          "2024-03-06",
+          "2024-03-07",
+          "2024-03-08",
+          "2024-03-11",
+          "2024-03-12",
+          "2024-03-13",
+          "2024-03-14",
+          "2024-03-15",
+          "2024-03-18",
+          "2024-03-19",
+          "2024-03-20",
+          "2024-03-21",
+          "2024-03-22",
+          "2024-03-25",
+          "2024-03-26",
+          "2024-03-27",
+          "2024-03-28",
+          "2024-03-29",
+          "2024-04-01",
+          "2024-04-02",
+          "2024-04-03",
+          "2024-04-04",
+          "2024-04-05",
+          "2024-04-08",
+          "2024-04-09",
+          "2024-04-10",
+          "2024-04-11",
+          "2024-04-12",
+          "2024-04-15",
+          "2024-04-16",
+          "2024-04-17",
+          "2024-04-18",
+          "2024-04-19",
+          "2024-04-22",
+          "2024-04-23",
+          "2024-04-24",
+          "2024-04-25",
+          "2024-04-26",
+          "2024-04-29",
+          "2024-04-30",
+          "2024-05-01",
+          "2024-05-02",
+          "2024-05-03",
+          "2024-05-06",
+          "2024-05-07",
+          "2024-05-08",
+          "2024-05-09",
+          "2024-05-10",
+          "2024-05-13",
+          "2024-05-14",
+          "2024-05-15",
+          "2024-05-16",
+          "2024-05-17",
+          "2024-05-20",
+          "2024-05-21",
+          "2024-05-22",
+          "2024-05-23",
+          "2024-05-24",
+          "2024-05-27",
+          "2024-05-28",
+          "2024-05-29",
+          "2024-05-30",
+          "2024-05-31",
+          "2024-06-03",
+          "2024-06-04",
+          "2024-06-05",
+          "2024-06-06",
+          "2024-06-07",
+          "2024-06-10",
+          "2024-06-11",
+          "2024-06-12",
+          "2024-06-13",
+          "2024-06-14",
+          "2024-06-17",
+          "2024-06-18",
+          "2024-06-19",
+          "2024-06-20",
+          "2024-06-21",
+          "2024-06-24",
+          "2024-06-25",
+          "2024-06-26",
+          "2024-06-27",
+          "2024-06-28",
+          "2024-07-01",
+          "2024-07-02",
+          "2024-07-03",
+          "2024-07-04",
+          "2024-07-05",
+          "2024-07-08",
+          "2024-07-09",
+          "2024-07-10",
+          "2024-07-11",
+          "2024-07-12",
+          "2024-07-15",
+          "2024-07-16",
+          "2024-07-17",
+          "2024-07-18",
+          "2024-07-19",
+          "2024-07-22",
+          "2024-07-23",
+          "2024-07-24",
+          "2024-07-25",
+          "2024-07-26",
+          "2024-07-29",
+          "2024-07-30",
+          "2024-07-31",
+          "2024-08-01",
+          "2024-08-02",
+          "2024-08-05",
+          "2024-08-06",
+          "2024-08-07",
+          "2024-08-08",
+          "2024-08-09",
+          "2024-08-12",
+          "2024-08-13",
+          "2024-08-14",
+          "2024-08-15",
+          "2024-08-16",
+          "2024-08-19",
+          "2024-08-20",
+          "2024-08-21",
+          "2024-08-22",
+          "2024-08-23",
+          "2024-08-26",
+          "2024-08-27",
+          "2024-08-28",
+          "2024-08-29",
+          "2024-08-30",
+          "2024-09-02",
+          "2024-09-03",
+          "2024-09-04",
+          "2024-09-05",
+          "2024-09-06",
+          "2024-09-09",
+          "2024-09-10",
+          "2024-09-11",
+          "2024-09-12",
+          "2024-09-13",
+          "2024-09-16",
+          "2024-09-17",
+          "2024-09-18",
+          "2024-09-19",
+          "2024-09-20",
+          "2024-09-23",
+          "2024-09-24",
+          "2024-09-25",
+          "2024-09-26",
+          "2024-09-27",
+          "2024-09-30",
+          "2024-10-01",
+          "2024-10-02",
+          "2024-10-03",
+          "2024-10-04",
+          "2024-10-07",
+          "2024-10-08",
+          "2024-10-09",
+          "2024-10-10",
+          "2024-10-11",
+          "2024-10-14",
+          "2024-10-15",
+          "2024-10-16",
+          "2024-10-17",
+          "2024-10-18",
+          "2024-10-21",
+          "2024-10-22",
+          "2024-10-23",
+          "2024-10-24",
+          "2024-10-25",
+          "2024-10-28",
+          "2024-10-29",
+          "2024-10-30",
+          "2024-10-31",
+          "2024-11-01",
+          "2024-11-04",
+          "2024-11-05",
+          "2024-11-06",
+          "2024-11-07",
+          "2024-11-08",
+          "2024-11-11",
+          "2024-11-12",
+          "2024-11-13",
+          "2024-11-14",
+          "2024-11-15",
+          "2024-11-18",
+          "2024-11-19",
+          "2024-11-20",
+          "2024-11-21",
+          "2024-11-22",
+          "2024-11-25",
+          "2024-11-26",
+          "2024-11-27",
+          "2024-11-28",
+          "2024-11-29",
+          "2024-12-02",
+          "2024-12-03",
+          "2024-12-04",
+          "2024-12-05",
+          "2024-12-06",
+          "2024-12-09",
+          "2024-12-10",
+          "2024-12-11",
+          "2024-12-12",
+          "2024-12-13",
+          "2024-12-16",
+          "2024-12-17",
+          "2024-12-18",
+          "2024-12-19",
+          "2024-12-20",
+          "2024-12-23",
+          "2024-12-24",
+          "2024-12-25",
+          "2024-12-26"
+        ],
+        "y": [
+          0.0,
+          0.0,
+          0.0,
+          -1.6001700897793347,
+          -1.4009339275379011,
+          0.0,
+          0.0,
+          -3.5873559942162214,
+          -2.347087120637405,
+          -4.087283082113669,
+          -4.1107872926519216,
+          -1.8591070915543944,
+          -2.33433826545312,
+          -2.747740800641435,
+          -4.589319656091087,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -0.1105891294745384,
+          -6.028678425705822,
+          -4.829854927713832,
+          -22.546619775232806,
+          -24.583184897245623,
+          -26.39217921908521,
+          -25.957674048862668,
+          -24.251603944017006,
+          -20.07021140120465,
+          -19.885540237726083,
+          -16.177278725256315,
+          -17.80948377263615,
+          -16.440657312234944,
+          -15.83701075460715,
+          -15.091269833329472,
+          -18.32889317593217,
+          -18.45665427342865,
+          -17.906266197778802,
+          -17.66088107217305,
+          -17.66088107217305,
+          -17.66088107217305,
+          -17.805656818055134,
+          -11.032365901731568,
+          -10.094729321696242,
+          -7.565361602250712,
+          -7.4891454309133145,
+          -9.464704287530115,
+          -4.578554393422248,
+          -10.762902584666326,
+          -8.76480170979101,
+          -13.321405592628418,
+          -13.779362676612406,
+          -6.159783105614782,
+          -2.041919051757072,
+          -1.2924525577005999,
+          -1.2924525577005999,
+          -1.2924525577005999,
+          -1.2924525577005999,
+          -1.2924525577005999,
+          -1.2924525577005999,
+          -1.2924525577005999,
+          -1.2924525577005999,
+          -1.3773714464825721,
+          -2.5293804893322087,
+          0.0,
+          -6.49631663785019,
+          -4.452651535976257,
+          -5.447760127282604,
+          -3.1664822476670387,
+          -0.7531968646981778,
+          0.0,
+          0.0,
+          0.0,
+          -6.011054962458659,
+          -5.6014624174844965,
+          -5.833426319795027,
+          -7.5636759765319885,
+          -4.12440434897085,
+          -3.218121555860505,
+          -3.218121555860505,
+          -3.218121555860505,
+          -3.218121555860505,
+          -3.218121555860505,
+          -3.218121555860505,
+          -3.3231875629192964,
+          0.0,
+          -1.455911470617756,
+          0.0,
+          0.0,
+          0.0,
+          -1.8241407092165411,
+          -2.3538929705167226,
+          -0.6904375660148445,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -0.11183740893401678,
+          -24.962055330943574,
+          -30.32538956864751,
+          -32.212867398018105,
+          -30.86750386183466,
+          -33.504016843161125,
+          -30.551355119569855,
+          -30.4103703777321,
+          -28.06112986595416,
+          -24.774252883691343,
+          -25.49212773064721,
+          -26.86000195030675,
+          -27.507502967480015,
+          -29.576899217076637,
+          -24.58571768117049,
+          -25.610131550354325,
+          -33.71592717929224,
+          -33.15991938527967,
+          -33.15991938527967,
+          -33.15991938527967,
+          -33.247904421568656,
+          -14.91331892114755,
+          -17.974893170310587,
+          -27.629338389287295,
+          -30.342313525380867,
+          -30.769982266138758,
+          -35.34780519273594,
+          -36.793180149701406,
+          -36.27422530223899,
+          -35.05636507843411,
+          -34.41987330462007,
+          -34.46456278286965,
+          -34.150598002150076,
+          -33.68776807688141,
+          -34.53593012128508,
+          -39.23570276671236,
+          -39.23570276671236,
+          -39.23570276671236,
+          -39.23570276671236,
+          -39.23570276671236,
+          -39.23570276671236,
+          -39.23570276671236,
+          -39.23570276671236,
+          -39.32468364637585,
+          -31.012355466440994,
+          -40.64450807973962,
+          -41.02969577907289,
+          -40.5795363381942,
+          -36.86061489756804,
+          -35.66907963958891,
+          -34.20585285069934,
+          -38.73143441677521,
+          -38.49243440550277,
+          -37.89500757116514,
+          -37.53752065518089,
+          -35.77846037106419,
+          -35.39766332177274,
+          -35.60873034769002,
+          -34.95560403682367,
+          -33.73405776397182,
+          -32.25711424154979,
+          -32.3013039120016,
+          -35.48186537410692,
+          -35.48186537410692,
+          -35.48186537410692,
+          -35.54652382324052,
+          -39.63074863314448,
+          -36.90550315021498,
+          -34.67604244090497,
+          -34.11080249202133,
+          -32.286555191035845,
+          -31.221737971221597,
+          -29.23351264142325,
+          -32.03506688947345,
+          -30.272407489114578,
+          -29.283603624730496,
+          -28.92739541130411,
+          -32.78002640406287,
+          -32.78725018462152,
+          -32.78725018462152,
+          -32.78725018462152,
+          -32.78725018462152,
+          -32.78725018462152,
+          -32.78725018462152,
+          -32.78725018462152,
+          -32.78725018462152,
+          -32.88388728826851,
+          -31.621251027969276,
+          -41.293297365319134,
+          -37.92934803593192,
+          -33.832319347677675,
+          -34.547492498942525,
+          -32.37924541129517,
+          -31.63255018310424,
+          -41.06510261817642,
+          -38.501815747299474,
+          -35.3684319435757,
+          -33.58771573460265,
+          -37.12263441446279,
+          -31.152815549433182,
+          -30.336034157442977,
+          -30.336034157442977,
+          -30.336034157442977,
+          -30.336034157442977,
+          -30.336034157442977,
+          -30.336034157442977,
+          -30.336034157442977,
+          -30.336034157442977,
+          -30.336034157442977,
+          -30.455276547668507,
+          -22.489279358411043,
+          -26.4436004531772,
+          -26.537369826828638,
+          -21.19083096267337,
+          -17.58584582423774,
+          -10.766706037280153,
+          -5.154063693251811,
+          -1.7975412661507002,
+          -0.6847610973692937,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -0.07892669227163177,
+          -1.6738707393807388,
+          -5.008448783275746,
+          -17.72776296882578,
+          -14.027077104611308,
+          -9.703196730601631,
+          -12.276877512283908,
+          -11.532859383097634,
+          -11.104438086097817,
+          -14.993808568490042,
+          -14.591329551239433,
+          -16.772846456452605,
+          -16.16071279465701,
+          -19.00813660450099,
+          -24.745903460534826,
+          -24.489412245756142,
+          -24.489412245756142,
+          -24.489412245756142,
+          -24.489412245756142
+        ],
+        "type": "scatter",
+        "mode": "lines",
+        "fill": "tonexty",
+        "fillcolor": "rgba(255, 82, 82, 0.3)",
+        "line": {
+          "color": "#FF5252",
+          "width": 2
+        },
+        "name": "Drawdown",
+        "hovertemplate": "Date: %{x}<br>Drawdown: %{y:.2f}%<extra></extra>"
+      }
+    ],
+    "layout": {
+      "title": {
+        "text": "Portfolio Drawdown Analysis",
+        "x": 0.5,
+        "font": {
+          "size": 18,
+          "color": "#2c3e50"
+        }
+      },
+      "xaxis": {
+        "title": "Date",
+        "gridcolor": "#f1f3f4",
+        "showgrid": true
+      },
+      "yaxis": {
+        "title": "Drawdown (%)",
+        "gridcolor": "#f1f3f4",
+        "showgrid": true,
+        "tickformat": ".2f"
+      },
+      "plot_bgcolor": "white",
+      "paper_bgcolor": "white",
+      "hovermode": "x unified",
+      "showlegend": false,
+      "margin": {
+        "l": 70,
+        "r": 40,
+        "t": 60,
+        "b": 50
+      }
+    },
+    "config": {
+      "displayModeBar": true,
+      "modeBarButtonsToRemove": [
+        "lasso2d",
+        "select2d"
+      ],
+      "displaylogo": false
+    }
+  },
+  "monthly_heatmap": {
+    "data": [
+      {
+        "z": [
+          [
+            11.603355503306341,
+            -17.569722145470283,
+            20.09043885635902,
+            0.2273467377871854,
+            11.494865453656889,
+            -33.08508347644937,
+            -8.97020279776573,
+            6.3334128327777695,
+            4.281031532033848,
+            3.796186977885245,
+            79.508428375456,
+            -24.42976716063406
+          ]
+        ],
+        "x": [
+          "2024-01",
+          "2024-02",
+          "2024-03",
+          "2024-04",
+          "2024-05",
+          "2024-06",
+          "2024-07",
+          "2024-08",
+          "2024-09",
+          "2024-10",
+          "2024-11",
+          "2024-12"
+        ],
+        "y": [
+          "Monthly Return"
+        ],
+        "type": "heatmap",
+        "colorscale": [
+          [
+            0,
+            "#FF4444"
+          ],
+          [
+            0.5,
+            "#FFFFFF"
+          ],
+          [
+            1,
+            "#00AA44"
+          ]
+        ],
+        "showscale": true,
+        "hovertemplate": "Month: %{x}<br>Return: %{z:.2f}%<extra></extra>",
+        "colorbar": {
+          "title": "Return (%)",
+          "titleside": "right"
+        }
+      }
+    ],
+    "layout": {
+      "title": {
+        "text": "Monthly Performance Heatmap",
+        "x": 0.5,
+        "font": {
+          "size": 18,
+          "color": "#2c3e50"
+        }
+      },
+      "xaxis": {
+        "title": "Month",
+        "tickangle": -45
+      },
+      "yaxis": {
+        "title": "",
+        "showticklabels": false
+      },
+      "plot_bgcolor": "white",
+      "paper_bgcolor": "white",
+      "margin": {
+        "l": 70,
+        "r": 40,
+        "t": 60,
+        "b": 100
+      }
+    },
+    "config": {
+      "displayModeBar": true,
+      "modeBarButtonsToRemove": [
+        "lasso2d",
+        "select2d"
+      ],
+      "displaylogo": false
+    }
+  },
+  "win_rate_pie": {
+    "data": [
+      {
+        "values": [
+          264,
+          0
+        ],
+        "labels": [
+          "Winning Trades",
+          "Losing Trades"
+        ],
+        "type": "pie",
+        "marker": {
+          "colors": [
+            "#00AA44",
+            "#FF4444"
+          ]
+        },
+        "hovertemplate": "%{label}<br>Count: %{value}<br>Percentage: %{percent}<extra></extra>",
+        "textinfo": "percent+value",
+        "textposition": "inside"
+      }
+    ],
+    "layout": {
+      "title": {
+        "text": "Win Rate: 100.0%",
+        "x": 0.5,
+        "font": {
+          "size": 18,
+          "color": "#2c3e50"
+        }
+      },
+      "plot_bgcolor": "white",
+      "paper_bgcolor": "white",
+      "showlegend": true,
+      "legend": {
+        "orientation": "h",
+        "x": 0.5,
+        "xanchor": "center",
+        "y": -0.1
+      },
+      "margin": {
+        "l": 20,
+        "r": 20,
+        "t": 60,
+        "b": 80
+      }
+    },
+    "config": {
+      "displayModeBar": false
+    }
+  },
+  "api_performance": {
+    "data": [
+      {
+        "values": [
+          324,
+          147,
+          1905,
+          654,
+          27,
+          60
+        ],
+        "labels": [
+          "get_lot_size",
+          "get_typical_strikes",
+          "option_calculator",
+          "nse_fetcher",
+          "get_atm_strike",
+          "get_monthly_expiry"
+        ],
+        "type": "pie",
+        "hovertemplate": "%{label}<br>Calls: %{value}<br>Percentage: %{percent}<extra></extra>",
+        "textinfo": "percent",
+        "textposition": "inside"
+      }
+    ],
+    "layout": {
+      "title": {
+        "text": "API Call Distribution",
+        "x": 0.5,
+        "font": {
+          "size": 16,
+          "color": "#2c3e50"
+        }
+      },
+      "plot_bgcolor": "white",
+      "paper_bgcolor": "white",
+      "showlegend": true,
+      "legend": {
+        "orientation": "v",
+        "x": 1.02,
+        "y": 0.5
+      },
+      "margin": {
+        "l": 20,
+        "r": 120,
+        "t": 60,
+        "b": 20
+      }
+    },
+    "config": {
+      "displayModeBar": false
+    }
+  }
+};
+        const tradeData = [
+  {
+    "date": "2024-01-01",
+    "symbol": "RELIANCE",
+    "strike": 2600.0,
+    "expiry": "2024-01-25",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 34.621852321132145,
+    "value": 8655.463080283036,
+    "spot_price": 2590.25,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b92614.0",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-01-01",
+    "symbol": "INFY",
+    "strike": 1600.0,
+    "expiry": "2024-01-25",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 26.38046200548803,
+    "value": 7914.138601646409,
+    "spot_price": 1551.35,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91593.0",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-01-01",
+    "symbol": "INFY",
+    "strike": 1425.0,
+    "expiry": "2024-01-25",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 5.241298575917019,
+    "value": 1572.3895727751058,
+    "spot_price": 1551.35,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b91433.15",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-01-01",
+    "symbol": "TCS",
+    "strike": 3950.0,
+    "expiry": "2024-01-25",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 44.05632044624772,
+    "value": 13216.896133874316,
+    "spot_price": 3811.1,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b93929.0",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-01-01",
+    "symbol": "TCS",
+    "strike": 3500.0,
+    "expiry": "2024-01-25",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 6.736423243578873,
+    "value": 2020.9269730736619,
+    "spot_price": 3811.1,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b93490.05",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-01-01",
+    "symbol": "HDFCBANK",
+    "strike": 1725.0,
+    "expiry": "2024-01-25",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 12.167608972715518,
+    "value": 6692.1849349935355,
+    "spot_price": 1698.1,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91721.4",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-01-01",
+    "symbol": "ICICIBANK",
+    "strike": 1050.0,
+    "expiry": "2024-01-25",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 2.5130493068788087,
+    "value": 3455.442796958362,
+    "spot_price": 999.4,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91043.7",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-01-01",
+    "symbol": "ICICIBANK",
+    "strike": 930.0,
+    "expiry": "2024-01-25",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 0.3992773328229906,
+    "value": 549.006332631612,
+    "spot_price": 999.4,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b9933.0",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-01-08",
+    "symbol": "ICICIBANK",
+    "strike": 1050.0,
+    "expiry": "2024-01-25",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.1702621678622193,
+    "value": 234.1104808105515,
+    "spot_price": 982.0,
+    "leg_pnl": "\u20b9586 (93% target)",
+    "position_pnl": "\u20b9586",
+    "reason": "Call leg profit 93% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-01-09",
+    "symbol": "HDFCBANK",
+    "strike": 1725.0,
+    "expiry": "2024-01-25",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 1.5214632390501908,
+    "value": 836.8047814776049,
+    "spot_price": 1650.5,
+    "leg_pnl": "\u20b92,662 (88% target)",
+    "position_pnl": "\u20b92,662",
+    "reason": "Call leg profit 88% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-01-10",
+    "symbol": "RELIANCE",
+    "strike": 2600.0,
+    "expiry": "2024-01-25",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 66.24145962534146,
+    "value": 16560.364906335366,
+    "spot_price": 2650.1,
+    "leg_pnl": "\u20b9-7,905",
+    "position_pnl": "\u20b9-7,905",
+    "reason": "Breakout adjustment: upside",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-01-10",
+    "symbol": "RELIANCE",
+    "strike": 2500.0,
+    "expiry": "2024-01-25",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 0.4376103777098831,
+    "value": 109.40259442747077,
+    "spot_price": 2650.1,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b9-7,905",
+    "reason": "Bullish adjustment: Sell 5.0% OTM put@2500 at \u20b92650.1",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-01-11",
+    "symbol": "RELIANCE",
+    "strike": 2500.0,
+    "expiry": "2024-01-25",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.047072179023526596,
+    "value": 11.768044755881649,
+    "spot_price": 2719.8,
+    "leg_pnl": "\u20b998 (89% target)",
+    "position_pnl": "\u20b9-7,807",
+    "reason": "Put leg profit 89% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-01-11",
+    "symbol": "INFY",
+    "strike": 1600.0,
+    "expiry": "2024-01-25",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 4.037626230217951,
+    "value": 1211.2878690653852,
+    "spot_price": 1494.2,
+    "leg_pnl": "\u20b95,586 (85% target)",
+    "position_pnl": "\u20b95,586",
+    "reason": "Call leg profit 85% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-01-11",
+    "symbol": "ICICIBANK",
+    "strike": 930.0,
+    "expiry": "2024-01-25",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.03097349857650128,
+    "value": 42.58856054268926,
+    "spot_price": 991.15,
+    "leg_pnl": "\u20b992 (92% target)",
+    "position_pnl": "\u20b992",
+    "reason": "Put leg profit 92% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-01-12",
+    "symbol": "INFY",
+    "strike": 1425.0,
+    "expiry": "2024-01-25",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.9189004739494281,
+    "value": 275.6701421848284,
+    "spot_price": 1612.75,
+    "leg_pnl": "\u20b91,081 (82% target)",
+    "position_pnl": "\u20b91,081",
+    "reason": "Put leg profit 82% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-01-12",
+    "symbol": "TCS",
+    "strike": 3500.0,
+    "expiry": "2024-01-25",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.1679700245459754,
+    "value": 50.39100736379262,
+    "spot_price": 3882.8,
+    "leg_pnl": "\u20b91,642 (98% target)",
+    "position_pnl": "\u20b91,642",
+    "reason": "Put leg profit 98% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-01-22",
+    "symbol": "TCS",
+    "strike": 3950.0,
+    "expiry": "2024-01-25",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 5.222757186835416,
+    "value": 1566.8271560506248,
+    "spot_price": 3860.65,
+    "leg_pnl": "\u20b99,708 (88% target)",
+    "position_pnl": "\u20b911,351",
+    "reason": "Call leg profit 88% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-02-01",
+    "symbol": "RELIANCE",
+    "strike": 2900.0,
+    "expiry": "2024-02-29",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 69.9362717138553,
+    "value": 17484.067928463825,
+    "spot_price": 2853.3,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b92919.95",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-02-01",
+    "symbol": "RELIANCE",
+    "strike": 2550.0,
+    "expiry": "2024-02-29",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 5.084755575225708,
+    "value": 1271.1888938064271,
+    "spot_price": 2853.3,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b92568.95",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-02-01",
+    "symbol": "INFY",
+    "strike": 1700.0,
+    "expiry": "2024-02-29",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 41.87148512014333,
+    "value": 12561.445536043,
+    "spot_price": 1657.05,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91690.0",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-02-01",
+    "symbol": "INFY",
+    "strike": 1475.0,
+    "expiry": "2024-02-29",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 4.955236571263431,
+    "value": 1486.5709713790295,
+    "spot_price": 1657.05,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b91486.6",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-02-01",
+    "symbol": "TCS",
+    "strike": 3950.0,
+    "expiry": "2024-02-29",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 49.14401236230404,
+    "value": 14743.203708691211,
+    "spot_price": 3854.15,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b93965.0",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-02-01",
+    "symbol": "TCS",
+    "strike": 3650.0,
+    "expiry": "2024-02-29",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 13.208072310270442,
+    "value": 3962.4216930811326,
+    "spot_price": 3854.15,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b93651.0",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-02-01",
+    "symbol": "HDFCBANK",
+    "strike": 1700.0,
+    "expiry": "2024-02-29",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 6.733945102605043,
+    "value": 3703.669806432774,
+    "spot_price": 1466.35,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91709.15",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-02-01",
+    "symbol": "HDFCBANK",
+    "strike": 1375.0,
+    "expiry": "2024-02-29",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 23.181807535818834,
+    "value": 12749.994144700358,
+    "spot_price": 1466.35,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b91380.25",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-02-01",
+    "symbol": "ICICIBANK",
+    "strike": 1050.0,
+    "expiry": "2024-02-29",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 14.377476966987027,
+    "value": 19769.030829607163,
+    "spot_price": 1025.15,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91059.4",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-02-01",
+    "symbol": "ICICIBANK",
+    "strike": 970.0,
+    "expiry": "2024-02-29",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 4.002746402526061,
+    "value": 5503.776303473333,
+    "spot_price": 1025.15,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b9970.15",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-02-06",
+    "symbol": "INFY",
+    "strike": 1700.0,
+    "expiry": "2024-02-29",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 74.97259370810762,
+    "value": 22491.778112432286,
+    "spot_price": 1729.45,
+    "leg_pnl": "\u20b9-8,275",
+    "position_pnl": "\u20b9-8,275",
+    "reason": "Breakout adjustment: upside",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-02-06",
+    "symbol": "INFY",
+    "strike": 1475.0,
+    "expiry": "2024-02-29",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 1.049778479828485,
+    "value": 314.9335439485455,
+    "spot_price": 1729.45,
+    "leg_pnl": "\u20b9976",
+    "position_pnl": "\u20b9-7,299",
+    "reason": "Breakout adjustment: upside",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-02-06",
+    "symbol": "INFY",
+    "strike": 1650.0,
+    "expiry": "2024-02-29",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 21.932065180956418,
+    "value": 6579.619554286925,
+    "spot_price": 1729.45,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b9-7,299",
+    "reason": "Bullish adjustment: Sell 5.0% OTM put@1650 at \u20b91729.45",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-02-06",
+    "symbol": "TCS",
+    "strike": 3650.0,
+    "expiry": "2024-02-29",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 1.3686617570270438,
+    "value": 410.59852710811316,
+    "spot_price": 4136.0,
+    "leg_pnl": "\u20b92,960 (90% target)",
+    "position_pnl": "\u20b92,960",
+    "reason": "Put leg profit 90% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-02-06",
+    "symbol": "TCS",
+    "strike": 3950.0,
+    "expiry": "2024-02-29",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 228.86539113245135,
+    "value": 68659.6173397354,
+    "spot_price": 4136.0,
+    "leg_pnl": "\u20b9-44,930",
+    "position_pnl": "\u20b9-41,970",
+    "reason": "Call leg stop loss 366% hit limit 300%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-02-08",
+    "symbol": "HDFCBANK",
+    "strike": 1700.0,
+    "expiry": "2024-02-29",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 1.0613549830059497,
+    "value": 583.7452406532723,
+    "spot_price": 1403.05,
+    "leg_pnl": "\u20b91,418 (84% target)",
+    "position_pnl": "\u20b91,418",
+    "reason": "Call leg profit 84% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-02-09",
+    "symbol": "RELIANCE",
+    "strike": 2550.0,
+    "expiry": "2024-02-29",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.9918809652807377,
+    "value": 247.9702413201844,
+    "spot_price": 2921.5,
+    "leg_pnl": "\u20b91,023 (81% target)",
+    "position_pnl": "\u20b91,023",
+    "reason": "Put leg profit 81% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-02-13",
+    "symbol": "RELIANCE",
+    "strike": 2900.0,
+    "expiry": "2024-02-29",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 88.2061581396909,
+    "value": 22051.539534922726,
+    "spot_price": 2930.2,
+    "leg_pnl": "\u20b9-4,567",
+    "position_pnl": "\u20b9-3,544",
+    "reason": "Breakout adjustment: upside",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-02-13",
+    "symbol": "RELIANCE",
+    "strike": 2800.0,
+    "expiry": "2024-02-29",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 19.11451170938128,
+    "value": 4778.62792734532,
+    "spot_price": 2930.2,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b9-3,544",
+    "reason": "Bullish adjustment: Sell 5.0% OTM put@2800 at \u20b92930.2",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-02-19",
+    "symbol": "INFY",
+    "strike": 1650.0,
+    "expiry": "2024-02-29",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 4.203700709260294,
+    "value": 1261.110212778088,
+    "spot_price": 1699.75,
+    "leg_pnl": "\u20b94,432 (81% target)",
+    "position_pnl": "\u20b94,432",
+    "reason": "Put leg profit 81% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-02-19",
+    "symbol": "ICICIBANK",
+    "strike": 970.0,
+    "expiry": "2024-02-29",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.4397685165666782,
+    "value": 604.6817102791825,
+    "spot_price": 1043.75,
+    "leg_pnl": "\u20b9891 (89% target)",
+    "position_pnl": "\u20b9891",
+    "reason": "Put leg profit 89% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-02-20",
+    "symbol": "HDFCBANK",
+    "strike": 1375.0,
+    "expiry": "2024-02-29",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.548345081300601,
+    "value": 301.5897947153305,
+    "spot_price": 1454.3,
+    "leg_pnl": "\u20b95,658 (98% target)",
+    "position_pnl": "\u20b95,658",
+    "reason": "Put leg profit 98% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-02-22",
+    "symbol": "RELIANCE",
+    "strike": 2800.0,
+    "expiry": "2024-02-29",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 2.5577195796410104,
+    "value": 639.4298949102526,
+    "spot_price": 2963.5,
+    "leg_pnl": "\u20b94,139 (87% target)",
+    "position_pnl": "\u20b94,139",
+    "reason": "Put leg profit 87% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-02-22",
+    "symbol": "ICICIBANK",
+    "strike": 1050.0,
+    "expiry": "2024-02-29",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 19.836503739031183,
+    "value": 27275.192641167876,
+    "spot_price": 1062.7,
+    "leg_pnl": "\u20b9-1,365",
+    "position_pnl": "\u20b9-1,365",
+    "reason": "Breakout adjustment: upside",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-02-22",
+    "symbol": "ICICIBANK",
+    "strike": 1025.0,
+    "expiry": "2024-02-29",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 1.1565139436958005,
+    "value": 1590.2066725817258,
+    "spot_price": 1062.7,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b9-1,365",
+    "reason": "Bullish adjustment: Sell 5.0% OTM put@1025 at \u20b91062.7",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-02-27",
+    "symbol": "ICICIBANK",
+    "strike": 1025.0,
+    "expiry": "2024-02-29",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.05852780167397293,
+    "value": 80.47572730171278,
+    "spot_price": 1060.2,
+    "leg_pnl": "\u20b9274 (95% target)",
+    "position_pnl": "\u20b9-1,090",
+    "reason": "Put leg profit 95% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-03-01",
+    "symbol": "RELIANCE",
+    "strike": 3000.0,
+    "expiry": "2024-03-28",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 49.64792347183834,
+    "value": 12411.980867959584,
+    "spot_price": 2984.25,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b92999.9",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-03-01",
+    "symbol": "RELIANCE",
+    "strike": 2850.0,
+    "expiry": "2024-03-28",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 7.247230547793436,
+    "value": 1811.8076369483588,
+    "spot_price": 2984.25,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b92836.1",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-03-01",
+    "symbol": "INFY",
+    "strike": 1725.0,
+    "expiry": "2024-03-28",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 11.154103508978869,
+    "value": 3346.231052693661,
+    "spot_price": 1654.7,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91733.0",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-03-01",
+    "symbol": "INFY",
+    "strike": 1625.0,
+    "expiry": "2024-03-28",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 17.421387659489394,
+    "value": 5226.416297846818,
+    "spot_price": 1654.7,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b91635.5",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-03-01",
+    "symbol": "TCS",
+    "strike": 4200.0,
+    "expiry": "2024-03-28",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 66.38134118685049,
+    "value": 19914.402356055147,
+    "spot_price": 4094.35,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b94184.75",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-03-01",
+    "symbol": "TCS",
+    "strike": 3800.0,
+    "expiry": "2024-03-28",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 12.507090396573336,
+    "value": 3752.1271189720005,
+    "spot_price": 4094.35,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b93805.05",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-03-01",
+    "symbol": "HDFCBANK",
+    "strike": 1475.0,
+    "expiry": "2024-03-28",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 13.713682510976298,
+    "value": 7542.525381036964,
+    "spot_price": 1430.75,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91480.85",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-03-01",
+    "symbol": "HDFCBANK",
+    "strike": 1375.0,
+    "expiry": "2024-03-28",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 7.115992167995444,
+    "value": 3913.795692397494,
+    "spot_price": 1430.75,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b91363.55",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-03-01",
+    "symbol": "ICICIBANK",
+    "strike": 1075.0,
+    "expiry": "2024-03-28",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 36.37951936514699,
+    "value": 50021.83912707711,
+    "spot_price": 1086.9,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91070.0",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-03-01",
+    "symbol": "ICICIBANK",
+    "strike": 1075.0,
+    "expiry": "2024-03-28",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 36.394074083836784,
+    "value": 50041.85186527558,
+    "spot_price": 1086.9,
+    "leg_pnl": "\u20b9-4",
+    "position_pnl": "\u20b9-4",
+    "reason": "Breakout adjustment: upside",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-03-01",
+    "symbol": "ICICIBANK",
+    "strike": 1025.0,
+    "expiry": "2024-03-28",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 5.601201901146461,
+    "value": 7701.652614076384,
+    "spot_price": 1086.9,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b9-4",
+    "reason": "Bullish adjustment: Sell 5.0% OTM put@1025 at \u20b91086.9",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-03-05",
+    "symbol": "INFY",
+    "strike": 1725.0,
+    "expiry": "2024-03-28",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 1.1787679715915562,
+    "value": 353.63039147746684,
+    "spot_price": 1606.5,
+    "leg_pnl": "\u20b92,494 (89% target)",
+    "position_pnl": "\u20b92,494",
+    "reason": "Call leg profit 89% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-03-11",
+    "symbol": "INFY",
+    "strike": 1625.0,
+    "expiry": "2024-03-28",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 32.73584719558044,
+    "value": 9820.754158674132,
+    "spot_price": 1600.6,
+    "leg_pnl": "\u20b9-3,829",
+    "position_pnl": "\u20b9-1,335",
+    "reason": "Breakout adjustment: downside",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-03-11",
+    "symbol": "INFY",
+    "strike": 1675.0,
+    "expiry": "2024-03-28",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 2.5581730920879213,
+    "value": 767.4519276263763,
+    "spot_price": 1600.6,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b9-1,335",
+    "reason": "Bearish adjustment: Sell 5.0% OTM call@1675 at \u20b91600.6",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-03-11",
+    "symbol": "TCS",
+    "strike": 3800.0,
+    "expiry": "2024-03-28",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 1.241749581451153,
+    "value": 372.5248744353459,
+    "spot_price": 4122.35,
+    "leg_pnl": "\u20b92,816 (90% target)",
+    "position_pnl": "\u20b92,816",
+    "reason": "Put leg profit 90% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-03-11",
+    "symbol": "ICICIBANK",
+    "strike": 1025.0,
+    "expiry": "2024-03-28",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 1.0943821361352257,
+    "value": 1504.7754371859353,
+    "spot_price": 1078.7,
+    "leg_pnl": "\u20b91,127 (80% target)",
+    "position_pnl": "\u20b91,127",
+    "reason": "Put leg profit 80% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-03-12",
+    "symbol": "HDFCBANK",
+    "strike": 1375.0,
+    "expiry": "2024-03-28",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 1.0968559106014908,
+    "value": 603.2707508308199,
+    "spot_price": 1459.55,
+    "leg_pnl": "\u20b91,505 (85% target)",
+    "position_pnl": "\u20b91,505",
+    "reason": "Put leg profit 85% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-03-13",
+    "symbol": "RELIANCE",
+    "strike": 3000.0,
+    "expiry": "2024-03-28",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 6.459749289132244,
+    "value": 1614.937322283061,
+    "spot_price": 2864.35,
+    "leg_pnl": "\u20b910,797 (87% target)",
+    "position_pnl": "\u20b910,797",
+    "reason": "Call leg profit 87% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-03-13",
+    "symbol": "RELIANCE",
+    "strike": 2850.0,
+    "expiry": "2024-03-28",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 32.646807376394555,
+    "value": 8161.7018440986385,
+    "spot_price": 2864.35,
+    "leg_pnl": "\u20b9-6,350",
+    "position_pnl": "\u20b94,447",
+    "reason": "Put leg stop loss 350% hit limit 300%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-03-14",
+    "symbol": "INFY",
+    "strike": 1675.0,
+    "expiry": "2024-03-28",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 14.453379380503556,
+    "value": 4336.013814151067,
+    "spot_price": 1653.3,
+    "leg_pnl": "\u20b9-2,974",
+    "position_pnl": "\u20b9-2,974",
+    "reason": "Call leg stop loss 465% hit limit 300%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-03-19",
+    "symbol": "TCS",
+    "strike": 4200.0,
+    "expiry": "2024-03-28",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 6.875879234527257,
+    "value": 2062.7637703581768,
+    "spot_price": 3977.3,
+    "leg_pnl": "\u20b914,876 (90% target)",
+    "position_pnl": "\u20b914,876",
+    "reason": "Call leg profit 90% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-03-20",
+    "symbol": "HDFCBANK",
+    "strike": 1475.0,
+    "expiry": "2024-03-28",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.9053435300237069,
+    "value": 497.9389415130388,
+    "spot_price": 1431.05,
+    "leg_pnl": "\u20b93,202 (93% target)",
+    "position_pnl": "\u20b93,202",
+    "reason": "Call leg profit 93% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-04-01",
+    "symbol": "RELIANCE",
+    "strike": 3000.0,
+    "expiry": "2024-04-25",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 53.88540979759278,
+    "value": 13471.352449398195,
+    "spot_price": 2969.55,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b93024.9",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-04-01",
+    "symbol": "RELIANCE",
+    "strike": 2850.0,
+    "expiry": "2024-04-25",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 16.790152361085866,
+    "value": 4197.538090271467,
+    "spot_price": 2969.55,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b92825.8",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-04-01",
+    "symbol": "INFY",
+    "strike": 1475.0,
+    "expiry": "2024-04-25",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 19.65842718559614,
+    "value": 5897.528155678841,
+    "spot_price": 1495.45,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b91481.55",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-04-01",
+    "symbol": "TCS",
+    "strike": 4250.0,
+    "expiry": "2024-04-25",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 9.630946852568405,
+    "value": 2889.2840557705217,
+    "spot_price": 3916.75,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b94254.75",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-04-01",
+    "symbol": "TCS",
+    "strike": 3850.0,
+    "expiry": "2024-04-25",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 54.073721653900954,
+    "value": 16222.116496170285,
+    "spot_price": 3916.75,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b93829.4",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-04-01",
+    "symbol": "HDFCBANK",
+    "strike": 1475.0,
+    "expiry": "2024-04-25",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 21.781444627449243,
+    "value": 11979.794545097084,
+    "spot_price": 1470.5,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91471.6",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-04-01",
+    "symbol": "HDFCBANK",
+    "strike": 1400.0,
+    "expiry": "2024-04-25",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 1.607450039246107,
+    "value": 884.0975215853589,
+    "spot_price": 1470.5,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b91400.0",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-04-01",
+    "symbol": "ICICIBANK",
+    "strike": 1125.0,
+    "expiry": "2024-04-25",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 2.3291362200444365,
+    "value": 3202.5623025611003,
+    "spot_price": 1099.65,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91113.55",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-04-04",
+    "symbol": "HDFCBANK",
+    "strike": 1475.0,
+    "expiry": "2024-04-25",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 63.72314099307262,
+    "value": 35047.72754618994,
+    "spot_price": 1527.6,
+    "leg_pnl": "\u20b9-10,485",
+    "position_pnl": "\u20b9-10,485",
+    "reason": "Breakout adjustment: upside",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-04-04",
+    "symbol": "HDFCBANK",
+    "strike": 1400.0,
+    "expiry": "2024-04-25",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.32214238887497476,
+    "value": 177.1783138812361,
+    "spot_price": 1527.6,
+    "leg_pnl": "\u20b9321",
+    "position_pnl": "\u20b9-10,164",
+    "reason": "Breakout adjustment: upside",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-04-04",
+    "symbol": "HDFCBANK",
+    "strike": 1450.0,
+    "expiry": "2024-04-25",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 2.638044411838884,
+    "value": 1450.9244265113864,
+    "spot_price": 1527.6,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b9-10,164",
+    "reason": "Bullish adjustment: Sell 5.0% OTM put@1450 at \u20b91527.6",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-04-04",
+    "symbol": "ICICIBANK",
+    "strike": 1125.0,
+    "expiry": "2024-04-25",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.41838343787332194,
+    "value": 575.2772270758177,
+    "spot_price": 1078.85,
+    "leg_pnl": "\u20b9478 (82% target)",
+    "position_pnl": "\u20b9478",
+    "reason": "Call leg profit 82% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-04-09",
+    "symbol": "HDFCBANK",
+    "strike": 1450.0,
+    "expiry": "2024-04-25",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.3139309072361363,
+    "value": 172.66199897987497,
+    "spot_price": 1548.55,
+    "leg_pnl": "\u20b9581 (88% target)",
+    "position_pnl": "\u20b9581",
+    "reason": "Put leg profit 88% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-04-15",
+    "symbol": "TCS",
+    "strike": 4250.0,
+    "expiry": "2024-04-25",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.823568568980175,
+    "value": 247.07057069405252,
+    "spot_price": 3941.2,
+    "leg_pnl": "\u20b92,202 (91% target)",
+    "position_pnl": "\u20b92,202",
+    "reason": "Call leg profit 91% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-04-16",
+    "symbol": "RELIANCE",
+    "strike": 3000.0,
+    "expiry": "2024-04-25",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 10.314006840131196,
+    "value": 2578.501710032799,
+    "spot_price": 2931.5,
+    "leg_pnl": "\u20b910,893 (81% target)",
+    "position_pnl": "\u20b910,893",
+    "reason": "Call leg profit 81% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-04-16",
+    "symbol": "INFY",
+    "strike": 1475.0,
+    "expiry": "2024-04-25",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 60.13655684619788,
+    "value": 18040.967053859364,
+    "spot_price": 1414.45,
+    "leg_pnl": "\u20b9-10,120",
+    "position_pnl": "\u20b9-10,120",
+    "reason": "Breakout adjustment: downside",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-04-16",
+    "symbol": "INFY",
+    "strike": 1500.0,
+    "expiry": "2024-04-25",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 0.4623066386288049,
+    "value": 138.69199158864146,
+    "spot_price": 1414.45,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b9-10,120",
+    "reason": "Bearish adjustment: Sell 5.0% OTM call@1500 at \u20b91414.45",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-04-19",
+    "symbol": "RELIANCE",
+    "strike": 2850.0,
+    "expiry": "2024-04-25",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 2.0292880929825903,
+    "value": 507.3220232456476,
+    "spot_price": 2940.25,
+    "leg_pnl": "\u20b93,690 (88% target)",
+    "position_pnl": "\u20b93,690",
+    "reason": "Put leg profit 88% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-04-19",
+    "symbol": "INFY",
+    "strike": 1500.0,
+    "expiry": "2024-04-25",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.024997441919581417,
+    "value": 7.499232575874425,
+    "spot_price": 1411.25,
+    "leg_pnl": "\u20b9109 (95% target)",
+    "position_pnl": "\u20b9109",
+    "reason": "Call leg profit 95% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-04-23",
+    "symbol": "TCS",
+    "strike": 3850.0,
+    "expiry": "2024-04-25",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 7.363665846364516,
+    "value": 2209.099753909355,
+    "spot_price": 3874.7,
+    "leg_pnl": "\u20b911,678 (86% target)",
+    "position_pnl": "\u20b911,678",
+    "reason": "Put leg profit 86% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-05-01",
+    "symbol": "RELIANCE",
+    "strike": 3000.0,
+    "expiry": "2024-05-30",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 21.197788878730382,
+    "value": 5299.4472196825955,
+    "spot_price": 2934.0,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b92988.0",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-05-01",
+    "symbol": "RELIANCE",
+    "strike": 2900.0,
+    "expiry": "2024-05-30",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 21.821831976245782,
+    "value": 5455.457994061446,
+    "spot_price": 2934.0,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b92883.0",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-05-01",
+    "symbol": "INFY",
+    "strike": 1525.0,
+    "expiry": "2024-05-30",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 3.3922333563250997,
+    "value": 1017.6700068975299,
+    "spot_price": 1420.55,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91529.95",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-05-01",
+    "symbol": "INFY",
+    "strike": 1375.0,
+    "expiry": "2024-05-30",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 9.555777713451407,
+    "value": 2866.733314035422,
+    "spot_price": 1420.55,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b91378.75",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-05-01",
+    "symbol": "TCS",
+    "strike": 4050.0,
+    "expiry": "2024-05-30",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 7.48620073406618,
+    "value": 2245.860220219854,
+    "spot_price": 3820.65,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b94064.2",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-05-01",
+    "symbol": "TCS",
+    "strike": 3800.0,
+    "expiry": "2024-05-30",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 45.26531238910336,
+    "value": 13579.593716731008,
+    "spot_price": 3820.65,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b93800.9",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-05-01",
+    "symbol": "HDFCBANK",
+    "strike": 1550.0,
+    "expiry": "2024-05-30",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 22.46632006888326,
+    "value": 12356.476037885794,
+    "spot_price": 1520.1,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91557.4",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-05-01",
+    "symbol": "HDFCBANK",
+    "strike": 1450.0,
+    "expiry": "2024-05-30",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 6.857756063960663,
+    "value": 3771.7658351783643,
+    "spot_price": 1520.1,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b91455.6",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-05-01",
+    "symbol": "ICICIBANK",
+    "strike": 1175.0,
+    "expiry": "2024-05-30",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 21.188861849247534,
+    "value": 29134.68504271536,
+    "spot_price": 1150.4,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91169.55",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-05-01",
+    "symbol": "ICICIBANK",
+    "strike": 1050.0,
+    "expiry": "2024-05-30",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 2.089006164779024,
+    "value": 2872.383476571158,
+    "spot_price": 1150.4,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b91048.1",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-05-03",
+    "symbol": "RELIANCE",
+    "strike": 3000.0,
+    "expiry": "2024-05-30",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 9.714681173082205,
+    "value": 2428.670293270551,
+    "spot_price": 2868.0,
+    "leg_pnl": "\u20b92,871",
+    "position_pnl": "\u20b92,871",
+    "reason": "Breakout adjustment: downside",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-05-03",
+    "symbol": "RELIANCE",
+    "strike": 2900.0,
+    "expiry": "2024-05-30",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 56.498565949040206,
+    "value": 14124.64148726005,
+    "spot_price": 2868.0,
+    "leg_pnl": "\u20b9-8,669",
+    "position_pnl": "\u20b9-5,798",
+    "reason": "Breakout adjustment: downside",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-05-03",
+    "symbol": "RELIANCE",
+    "strike": 3000.0,
+    "expiry": "2024-05-30",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 9.710796077632061,
+    "value": 2427.6990194080154,
+    "spot_price": 2868.0,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b9-5,798",
+    "reason": "Bearish adjustment: Sell 5.0% OTM call@3000 at \u20b92868.0",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-05-07",
+    "symbol": "RELIANCE",
+    "strike": 3000.0,
+    "expiry": "2024-05-30",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.9505303528445863,
+    "value": 237.63258821114658,
+    "spot_price": 2802.95,
+    "leg_pnl": "\u20b92,190 (90% target)",
+    "position_pnl": "\u20b9-3,608",
+    "reason": "Call leg profit 90% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-05-07",
+    "symbol": "TCS",
+    "strike": 4050.0,
+    "expiry": "2024-05-30",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 43.615042334306935,
+    "value": 13084.51270029208,
+    "spot_price": 3978.95,
+    "leg_pnl": "\u20b9-9,032",
+    "position_pnl": "\u20b9-9,032",
+    "reason": "Call leg stop loss 482% hit limit 300%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-05-08",
+    "symbol": "TCS",
+    "strike": 3800.0,
+    "expiry": "2024-05-30",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 8.711735253557674,
+    "value": 2613.520576067302,
+    "spot_price": 3976.95,
+    "leg_pnl": "\u20b99,138 (81% target)",
+    "position_pnl": "\u20b9106",
+    "reason": "Put leg profit 81% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-05-09",
+    "symbol": "HDFCBANK",
+    "strike": 1550.0,
+    "expiry": "2024-05-30",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 1.8693197458580828,
+    "value": 1028.1258602219455,
+    "spot_price": 1447.5,
+    "leg_pnl": "\u20b95,149 (92% target)",
+    "position_pnl": "\u20b95,149",
+    "reason": "Call leg profit 92% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-05-10",
+    "symbol": "HDFCBANK",
+    "strike": 1450.0,
+    "expiry": "2024-05-30",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 27.788466082995665,
+    "value": 15283.656345647616,
+    "spot_price": 1437.9,
+    "leg_pnl": "\u20b9-5,233",
+    "position_pnl": "\u20b9-83",
+    "reason": "Put leg stop loss 305% hit limit 300%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-05-14",
+    "symbol": "INFY",
+    "strike": 1525.0,
+    "expiry": "2024-05-30",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.03541693906112783,
+    "value": 10.62508171833835,
+    "spot_price": 1424.7,
+    "leg_pnl": "\u20b9839 (99% target)",
+    "position_pnl": "\u20b9839",
+    "reason": "Call leg profit 99% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-05-14",
+    "symbol": "INFY",
+    "strike": 1375.0,
+    "expiry": "2024-05-30",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.8104671254474313,
+    "value": 243.14013763422938,
+    "spot_price": 1424.7,
+    "leg_pnl": "\u20b92,186 (92% target)",
+    "position_pnl": "\u20b93,026",
+    "reason": "Put leg profit 92% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-05-17",
+    "symbol": "ICICIBANK",
+    "strike": 1175.0,
+    "expiry": "2024-05-30",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 4.234972196223192,
+    "value": 5823.08676980689,
+    "spot_price": 1130.5,
+    "leg_pnl": "\u20b94,238 (80% target)",
+    "position_pnl": "\u20b94,238",
+    "reason": "Call leg profit 80% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-05-17",
+    "symbol": "ICICIBANK",
+    "strike": 1050.0,
+    "expiry": "2024-05-30",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.41481521320995646,
+    "value": 570.3709181636901,
+    "spot_price": 1130.5,
+    "leg_pnl": "\u20b9419 (80% target)",
+    "position_pnl": "\u20b94,657",
+    "reason": "Put leg profit 80% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-06-03",
+    "symbol": "RELIANCE",
+    "strike": 3000.0,
+    "expiry": "2024-06-27",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 92.10837348283081,
+    "value": 23027.093370707702,
+    "spot_price": 3020.65,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b92984.45",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-06-03",
+    "symbol": "INFY",
+    "strike": 1475.0,
+    "expiry": "2024-06-27",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 4.065359099733065,
+    "value": 1219.6077299199196,
+    "spot_price": 1405.9,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91479.6",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-06-03",
+    "symbol": "INFY",
+    "strike": 1400.0,
+    "expiry": "2024-06-27",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 17.32124741226232,
+    "value": 5196.374223678696,
+    "spot_price": 1405.9,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b91400.0",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-06-03",
+    "symbol": "TCS",
+    "strike": 4000.0,
+    "expiry": "2024-06-27",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 2.5888490127706705,
+    "value": 776.6547038312011,
+    "spot_price": 3702.85,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b93988.0",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-06-03",
+    "symbol": "TCS",
+    "strike": 3650.0,
+    "expiry": "2024-06-27",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 33.38544831464186,
+    "value": 10015.63449439256,
+    "spot_price": 3702.85,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b93653.75",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-06-03",
+    "symbol": "HDFCBANK",
+    "strike": 1550.0,
+    "expiry": "2024-06-27",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 49.37016743100568,
+    "value": 27153.592087053126,
+    "spot_price": 1572.2,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91545.0",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-06-03",
+    "symbol": "HDFCBANK",
+    "strike": 1550.0,
+    "expiry": "2024-06-27",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 49.38991944838156,
+    "value": 27164.45569660986,
+    "spot_price": 1572.2,
+    "leg_pnl": "\u20b9-5",
+    "position_pnl": "\u20b9-5",
+    "reason": "Breakout adjustment: upside",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-06-03",
+    "symbol": "HDFCBANK",
+    "strike": 1500.0,
+    "expiry": "2024-06-27",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 7.525489959601939,
+    "value": 4139.019477781067,
+    "spot_price": 1572.2,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b9-5",
+    "reason": "Bullish adjustment: Sell 5.0% OTM put@1500 at \u20b91572.2",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-06-03",
+    "symbol": "ICICIBANK",
+    "strike": 1175.0,
+    "expiry": "2024-06-27",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 17.684158903594717,
+    "value": 24315.718492442735,
+    "spot_price": 1160.0,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91169.55",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-06-03",
+    "symbol": "ICICIBANK",
+    "strike": 1100.0,
+    "expiry": "2024-06-27",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 3.1957725165896513,
+    "value": 4394.187210310771,
+    "spot_price": 1160.0,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b91096.9",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-06-04",
+    "symbol": "HDFCBANK",
+    "strike": 1500.0,
+    "expiry": "2024-06-27",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 49.73893436772726,
+    "value": 27356.413902249995,
+    "spot_price": 1483.15,
+    "leg_pnl": "\u20b9-10,553",
+    "position_pnl": "\u20b9-10,553",
+    "reason": "Put leg stop loss 561% hit limit 300%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-06-04",
+    "symbol": "ICICIBANK",
+    "strike": 1100.0,
+    "expiry": "2024-06-27",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 50.63528660977624,
+    "value": 69623.51908844232,
+    "spot_price": 1071.45,
+    "leg_pnl": "\u20b9-11,860",
+    "position_pnl": "\u20b9-11,860",
+    "reason": "Put leg stop loss 1484% hit limit 300%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-06-06",
+    "symbol": "INFY",
+    "strike": 1475.0,
+    "expiry": "2024-06-27",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 30.034574521411077,
+    "value": 9010.372356423322,
+    "spot_price": 1472.25,
+    "leg_pnl": "\u20b9-6,492",
+    "position_pnl": "\u20b9-6,492",
+    "reason": "Call leg stop loss 638% hit limit 300%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-06-06",
+    "symbol": "TCS",
+    "strike": 4000.0,
+    "expiry": "2024-06-27",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 16.921295970087225,
+    "value": 5076.388791026167,
+    "spot_price": 3830.4,
+    "leg_pnl": "\u20b9-3,583",
+    "position_pnl": "\u20b9-3,583",
+    "reason": "Call leg stop loss 553% hit limit 300%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-06-07",
+    "symbol": "INFY",
+    "strike": 1400.0,
+    "expiry": "2024-06-27",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.8471553695773228,
+    "value": 254.14661087319686,
+    "spot_price": 1533.6,
+    "leg_pnl": "\u20b94,119 (95% target)",
+    "position_pnl": "\u20b94,119",
+    "reason": "Put leg profit 95% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-06-07",
+    "symbol": "TCS",
+    "strike": 3650.0,
+    "expiry": "2024-06-27",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 4.303653768795058,
+    "value": 1291.0961306385173,
+    "spot_price": 3893.95,
+    "leg_pnl": "\u20b97,270 (87% target)",
+    "position_pnl": "\u20b97,270",
+    "reason": "Put leg profit 87% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-06-21",
+    "symbol": "RELIANCE",
+    "strike": 3000.0,
+    "expiry": "2024-06-27",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 16.653117131762322,
+    "value": 4163.279282940581,
+    "spot_price": 2908.4,
+    "leg_pnl": "\u20b918,864 (82% target)",
+    "position_pnl": "\u20b918,864",
+    "reason": "Call leg profit 82% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-06-25",
+    "symbol": "ICICIBANK",
+    "strike": 1175.0,
+    "expiry": "2024-06-27",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 28.036317391212823,
+    "value": 38549.93641291763,
+    "spot_price": 1197.95,
+    "leg_pnl": "\u20b9-2,588",
+    "position_pnl": "\u20b9-2,588",
+    "reason": "Breakout adjustment: upside",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-06-25",
+    "symbol": "ICICIBANK",
+    "strike": 1150.0,
+    "expiry": "2024-06-27",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 1.0161597002622966,
+    "value": 1397.2195878606578,
+    "spot_price": 1197.95,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b9-2,588",
+    "reason": "Bullish adjustment: Sell 5.0% OTM put@1150 at \u20b91197.95",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-06-26",
+    "symbol": "ICICIBANK",
+    "strike": 1150.0,
+    "expiry": "2024-06-27",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.008868924600106552,
+    "value": 12.194771325146508,
+    "spot_price": 1218.0,
+    "leg_pnl": "\u20b9252",
+    "position_pnl": "\u20b9-2,336",
+    "reason": "Expiry exit T-1",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-07-01",
+    "symbol": "RELIANCE",
+    "strike": 3150.0,
+    "expiry": "2024-07-25",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 108.98627139595209,
+    "value": 27246.567848988023,
+    "spot_price": 3120.3,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b93162.0",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-07-01",
+    "symbol": "RELIANCE",
+    "strike": 2700.0,
+    "expiry": "2024-07-25",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 6.653778787286793,
+    "value": 1663.4446968216982,
+    "spot_price": 3120.3,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b92718.6",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-07-01",
+    "symbol": "INFY",
+    "strike": 1600.0,
+    "expiry": "2024-07-25",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 36.703972745825915,
+    "value": 11011.191823747775,
+    "spot_price": 1590.8,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91588.5",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-07-01",
+    "symbol": "TCS",
+    "strike": 3950.0,
+    "expiry": "2024-07-25",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 89.15062242631538,
+    "value": 26745.186727894616,
+    "spot_price": 3978.2,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b93960.0",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-07-01",
+    "symbol": "HDFCBANK",
+    "strike": 1725.0,
+    "expiry": "2024-07-25",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 48.109724797308026,
+    "value": 26460.348638519416,
+    "spot_price": 1705.2,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91716.95",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-07-01",
+    "symbol": "ICICIBANK",
+    "strike": 1225.0,
+    "expiry": "2024-07-25",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 40.455711958570184,
+    "value": 55626.603943034,
+    "spot_price": 1211.85,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91235.0",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-07-01",
+    "symbol": "ICICIBANK",
+    "strike": 1050.0,
+    "expiry": "2024-07-25",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 2.3704602759091107,
+    "value": 3259.382879375027,
+    "spot_price": 1211.85,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b91051.05",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-07-02",
+    "symbol": "RELIANCE",
+    "strike": 2700.0,
+    "expiry": "2024-07-25",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.12322740472380339,
+    "value": 30.806851180950847,
+    "spot_price": 3130.35,
+    "leg_pnl": "\u20b91,633 (98% target)",
+    "position_pnl": "\u20b91,633",
+    "reason": "Put leg profit 98% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-07-02",
+    "symbol": "INFY",
+    "strike": 1600.0,
+    "expiry": "2024-07-25",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 52.34763543942309,
+    "value": 15704.290631826925,
+    "spot_price": 1621.05,
+    "leg_pnl": "\u20b9-3,911",
+    "position_pnl": "\u20b9-3,911",
+    "reason": "Breakout adjustment: upside",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-07-02",
+    "symbol": "INFY",
+    "strike": 1550.0,
+    "expiry": "2024-07-25",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 10.342462440868802,
+    "value": 3102.7387322606405,
+    "spot_price": 1621.05,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b9-3,911",
+    "reason": "Bullish adjustment: Sell 5.0% OTM put@1550 at \u20b91621.05",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-07-02",
+    "symbol": "TCS",
+    "strike": 3950.0,
+    "expiry": "2024-07-25",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 113.8636646428414,
+    "value": 34159.09939285242,
+    "spot_price": 4017.4,
+    "leg_pnl": "\u20b9-6,178",
+    "position_pnl": "\u20b9-6,178",
+    "reason": "Breakout adjustment: upside",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-07-02",
+    "symbol": "TCS",
+    "strike": 3800.0,
+    "expiry": "2024-07-25",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 5.079874305732314,
+    "value": 1523.9622917196943,
+    "spot_price": 4017.4,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b9-6,178",
+    "reason": "Bullish adjustment: Sell 5.0% OTM put@3800 at \u20b94017.4",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-07-02",
+    "symbol": "ICICIBANK",
+    "strike": 1050.0,
+    "expiry": "2024-07-25",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.1159676099061211,
+    "value": 159.4554636209165,
+    "spot_price": 1190.6,
+    "leg_pnl": "\u20b9564 (95% target)",
+    "position_pnl": "\u20b9564",
+    "reason": "Put leg profit 95% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-07-03",
+    "symbol": "HDFCBANK",
+    "strike": 1725.0,
+    "expiry": "2024-07-25",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 59.57467975283512,
+    "value": 32766.073864059315,
+    "spot_price": 1768.65,
+    "leg_pnl": "\u20b9-2,866",
+    "position_pnl": "\u20b9-2,866",
+    "reason": "Breakout adjustment: upside",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-07-03",
+    "symbol": "HDFCBANK",
+    "strike": 1675.0,
+    "expiry": "2024-07-25",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 2.2425338876215197,
+    "value": 1233.3936381918359,
+    "spot_price": 1768.65,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b9-2,866",
+    "reason": "Bullish adjustment: Sell 5.0% OTM put@1675 at \u20b91768.65",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-07-04",
+    "symbol": "HDFCBANK",
+    "strike": 1675.0,
+    "expiry": "2024-07-25",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 10.810409039396092,
+    "value": 5945.724971667851,
+    "spot_price": 1727.15,
+    "leg_pnl": "\u20b9-2,142",
+    "position_pnl": "\u20b9-5,008",
+    "reason": "Put leg stop loss 382% hit limit 300%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-07-05",
+    "symbol": "INFY",
+    "strike": 1550.0,
+    "expiry": "2024-07-25",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 1.10316651940761,
+    "value": 330.94995582228296,
+    "spot_price": 1647.45,
+    "leg_pnl": "\u20b92,310 (89% target)",
+    "position_pnl": "\u20b92,310",
+    "reason": "Put leg profit 89% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-07-08",
+    "symbol": "RELIANCE",
+    "strike": 3150.0,
+    "expiry": "2024-07-25",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 93.22394057406676,
+    "value": 23305.98514351669,
+    "spot_price": 3201.8,
+    "leg_pnl": "\u20b93,941",
+    "position_pnl": "\u20b93,941",
+    "reason": "Breakout adjustment: upside",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-07-08",
+    "symbol": "RELIANCE",
+    "strike": 3050.0,
+    "expiry": "2024-07-25",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 9.395682402286903,
+    "value": 2348.920600571726,
+    "spot_price": 3201.8,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b93,941",
+    "reason": "Bullish adjustment: Sell 5.0% OTM put@3050 at \u20b93201.8",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-07-09",
+    "symbol": "ICICIBANK",
+    "strike": 1225.0,
+    "expiry": "2024-07-25",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 35.629466842035455,
+    "value": 48990.51690779875,
+    "spot_price": 1248.25,
+    "leg_pnl": "\u20b91,207",
+    "position_pnl": "\u20b91,207",
+    "reason": "Breakout adjustment: upside",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-07-09",
+    "symbol": "ICICIBANK",
+    "strike": 1175.0,
+    "expiry": "2024-07-25",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 1.1592356578855842,
+    "value": 1593.9490295926782,
+    "spot_price": 1248.25,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b91,207",
+    "reason": "Bullish adjustment: Sell 5.0% OTM put@1175 at \u20b91248.25",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-07-16",
+    "symbol": "TCS",
+    "strike": 3800.0,
+    "expiry": "2024-07-25",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.6868056291674137,
+    "value": 206.04168875022413,
+    "spot_price": 4178.45,
+    "leg_pnl": "\u20b91,098 (86% target)",
+    "position_pnl": "\u20b91,098",
+    "reason": "Put leg profit 86% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-07-18",
+    "symbol": "ICICIBANK",
+    "strike": 1175.0,
+    "expiry": "2024-07-25",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.04790828617114813,
+    "value": 65.87389348532868,
+    "spot_price": 1250.3,
+    "leg_pnl": "\u20b9278 (96% target)",
+    "position_pnl": "\u20b9278",
+    "reason": "Put leg profit 96% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-07-22",
+    "symbol": "RELIANCE",
+    "strike": 3050.0,
+    "expiry": "2024-07-25",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 57.67273981597959,
+    "value": 14418.184953994898,
+    "spot_price": 3001.35,
+    "leg_pnl": "\u20b9-12,069",
+    "position_pnl": "\u20b9-12,069",
+    "reason": "Put leg stop loss 514% hit limit 300%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-08-01",
+    "symbol": "RELIANCE",
+    "strike": 3200.0,
+    "expiry": "2024-08-29",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 16.741522623883096,
+    "value": 4185.380655970774,
+    "spot_price": 3030.6,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b93217.6",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-08-01",
+    "symbol": "RELIANCE",
+    "strike": 2950.0,
+    "expiry": "2024-08-29",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 28.559999655698924,
+    "value": 7139.999913924731,
+    "spot_price": 3030.6,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b92926.0",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-08-01",
+    "symbol": "INFY",
+    "strike": 1900.0,
+    "expiry": "2024-08-29",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 23.738581538887967,
+    "value": 7121.574461666391,
+    "spot_price": 1852.6,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91903.0",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-08-01",
+    "symbol": "TCS",
+    "strike": 4450.0,
+    "expiry": "2024-08-29",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 116.24386163470396,
+    "value": 34873.15849041119,
+    "spot_price": 4397.1,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b94431.0",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-08-01",
+    "symbol": "TCS",
+    "strike": 3900.0,
+    "expiry": "2024-08-29",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 6.190043327350444,
+    "value": 1857.012998205133,
+    "spot_price": 4397.1,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b93884.0",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-08-01",
+    "symbol": "HDFCBANK",
+    "strike": 1800.0,
+    "expiry": "2024-08-29",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 2.722049245372283,
+    "value": 1497.1270849547557,
+    "spot_price": 1638.8,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91794.0",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-08-01",
+    "symbol": "HDFCBANK",
+    "strike": 1600.0,
+    "expiry": "2024-08-29",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 18.89812153902171,
+    "value": 10393.966846461939,
+    "spot_price": 1638.8,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b91588.05",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-08-01",
+    "symbol": "ICICIBANK",
+    "strike": 1250.0,
+    "expiry": "2024-08-29",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 4.265166741634572,
+    "value": 5864.604269747537,
+    "spot_price": 1210.1,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91257.8",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-08-01",
+    "symbol": "ICICIBANK",
+    "strike": 1175.0,
+    "expiry": "2024-08-29",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 2.886954880849207,
+    "value": 3969.56296116766,
+    "spot_price": 1210.1,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b91179.45",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-08-02",
+    "symbol": "HDFCBANK",
+    "strike": 1800.0,
+    "expiry": "2024-08-29",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.4712937290519475,
+    "value": 259.2115509785711,
+    "spot_price": 1659.15,
+    "leg_pnl": "\u20b9563 (83% target)",
+    "position_pnl": "\u20b9563",
+    "reason": "Call leg profit 83% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-08-05",
+    "symbol": "RELIANCE",
+    "strike": 3200.0,
+    "expiry": "2024-08-29",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 2.306616499045823,
+    "value": 576.6541247614557,
+    "spot_price": 2894.65,
+    "leg_pnl": "\u20b93,609 (86% target)",
+    "position_pnl": "\u20b93,609",
+    "reason": "Call leg profit 86% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-08-05",
+    "symbol": "TCS",
+    "strike": 3900.0,
+    "expiry": "2024-08-29",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 36.40207638156185,
+    "value": 10920.622914468555,
+    "spot_price": 4155.05,
+    "leg_pnl": "\u20b9-7,553",
+    "position_pnl": "\u20b9-7,553",
+    "reason": "Put leg stop loss 488% hit limit 300%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-08-05",
+    "symbol": "ICICIBANK",
+    "strike": 1250.0,
+    "expiry": "2024-08-29",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.8002596677785864,
+    "value": 1100.3570431955563,
+    "spot_price": 1172.6,
+    "leg_pnl": "\u20b9866 (81% target)",
+    "position_pnl": "\u20b9866",
+    "reason": "Call leg profit 81% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-08-05",
+    "symbol": "ICICIBANK",
+    "strike": 1175.0,
+    "expiry": "2024-08-29",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 15.487098270381281,
+    "value": 21294.760121774263,
+    "spot_price": 1172.6,
+    "leg_pnl": "\u20b9-3,150",
+    "position_pnl": "\u20b9-2,284",
+    "reason": "Put leg stop loss 436% hit limit 300%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-08-06",
+    "symbol": "RELIANCE",
+    "strike": 2950.0,
+    "expiry": "2024-08-29",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 76.42690950199228,
+    "value": 19106.72737549807,
+    "spot_price": 2912.1,
+    "leg_pnl": "\u20b9-11,967",
+    "position_pnl": "\u20b9-11,967",
+    "reason": "Breakout adjustment: downside",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-08-06",
+    "symbol": "RELIANCE",
+    "strike": 3050.0,
+    "expiry": "2024-08-29",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 19.07887542369252,
+    "value": 4769.71885592313,
+    "spot_price": 2912.1,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b9-11,967",
+    "reason": "Bearish adjustment: Sell 5.0% OTM call@3050 at \u20b92912.1",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-08-09",
+    "symbol": "TCS",
+    "strike": 4450.0,
+    "expiry": "2024-08-29",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 18.295104438872112,
+    "value": 5488.531331661634,
+    "spot_price": 4228.75,
+    "leg_pnl": "\u20b924,487 (84% target)",
+    "position_pnl": "\u20b924,487",
+    "reason": "Call leg profit 84% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-08-26",
+    "symbol": "HDFCBANK",
+    "strike": 1600.0,
+    "expiry": "2024-08-29",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 1.2207796223663459,
+    "value": 671.4287923014903,
+    "spot_price": 1639.95,
+    "leg_pnl": "\u20b94,419 (94% target)",
+    "position_pnl": "\u20b94,419",
+    "reason": "Put leg profit 94% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-08-27",
+    "symbol": "RELIANCE",
+    "strike": 3050.0,
+    "expiry": "2024-08-29",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 2.121432919152238,
+    "value": 530.3582297880595,
+    "spot_price": 3000.9,
+    "leg_pnl": "\u20b94,239 (89% target)",
+    "position_pnl": "\u20b94,239",
+    "reason": "Call leg profit 89% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-08-28",
+    "symbol": "INFY",
+    "strike": 1900.0,
+    "expiry": "2024-08-29",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 40.10275412551643,
+    "value": 12030.826237654928,
+    "spot_price": 1939.1,
+    "leg_pnl": "\u20b9-4,091",
+    "position_pnl": "\u20b9-4,091",
+    "reason": "Expiry exit T-1",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-09-02",
+    "symbol": "RELIANCE",
+    "strike": 3100.0,
+    "expiry": "2024-09-26",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 16.5148767112883,
+    "value": 4128.719177822075,
+    "spot_price": 3032.5,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b93079.45",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-09-02",
+    "symbol": "INFY",
+    "strike": 1950.0,
+    "expiry": "2024-09-26",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 49.1299326737409,
+    "value": 14738.97980212227,
+    "spot_price": 1964.5,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91951.0",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-09-02",
+    "symbol": "TCS",
+    "strike": 4600.0,
+    "expiry": "2024-09-26",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 50.60054590275732,
+    "value": 15180.163770827196,
+    "spot_price": 4521.05,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b94592.25",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-09-02",
+    "symbol": "HDFCBANK",
+    "strike": 1675.0,
+    "expiry": "2024-09-26",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 12.298976314903713,
+    "value": 6764.436973197043,
+    "spot_price": 1626.95,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91675.95",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-09-02",
+    "symbol": "HDFCBANK",
+    "strike": 1600.0,
+    "expiry": "2024-09-26",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 14.18549186507325,
+    "value": 7802.020525790287,
+    "spot_price": 1626.95,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b91593.3",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-09-02",
+    "symbol": "ICICIBANK",
+    "strike": 1225.0,
+    "expiry": "2024-09-26",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 20.991432772169908,
+    "value": 28863.220061733624,
+    "spot_price": 1229.95,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91235.55",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-09-03",
+    "symbol": "ICICIBANK",
+    "strike": 1225.0,
+    "expiry": "2024-09-26",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 33.13628854404033,
+    "value": 45562.39674805546,
+    "spot_price": 1247.7,
+    "leg_pnl": "\u20b9-3,036",
+    "position_pnl": "\u20b9-3,036",
+    "reason": "Breakout adjustment: upside",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-09-03",
+    "symbol": "ICICIBANK",
+    "strike": 1175.0,
+    "expiry": "2024-09-26",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 0.3490497567404883,
+    "value": 479.94341551817143,
+    "spot_price": 1247.7,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b9-3,036",
+    "reason": "Bullish adjustment: Sell 5.0% OTM put@1175 at \u20b91247.7",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-09-06",
+    "symbol": "RELIANCE",
+    "strike": 3100.0,
+    "expiry": "2024-09-26",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 1.6639660665225837,
+    "value": 415.99151663064595,
+    "spot_price": 2929.65,
+    "leg_pnl": "\u20b93,713 (90% target)",
+    "position_pnl": "\u20b93,713",
+    "reason": "Call leg profit 90% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-09-06",
+    "symbol": "ICICIBANK",
+    "strike": 1175.0,
+    "expiry": "2024-09-26",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 5.030565284482286,
+    "value": 6917.027266163143,
+    "spot_price": 1208.15,
+    "leg_pnl": "\u20b9-1,170",
+    "position_pnl": "\u20b9-1,170",
+    "reason": "Put leg stop loss 1341% hit limit 300%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-09-09",
+    "symbol": "INFY",
+    "strike": 1950.0,
+    "expiry": "2024-09-26",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 8.512967692946022,
+    "value": 2553.8903078838066,
+    "spot_price": 1894.65,
+    "leg_pnl": "\u20b910,154 (83% target)",
+    "position_pnl": "\u20b910,154",
+    "reason": "Call leg profit 83% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-09-10",
+    "symbol": "HDFCBANK",
+    "strike": 1600.0,
+    "expiry": "2024-09-26",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.2991537286850802,
+    "value": 164.53455077679413,
+    "spot_price": 1650.35,
+    "leg_pnl": "\u20b93,472 (98% target)",
+    "position_pnl": "\u20b93,472",
+    "reason": "Put leg profit 98% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-09-16",
+    "symbol": "TCS",
+    "strike": 4600.0,
+    "expiry": "2024-09-26",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 7.0150927712303695,
+    "value": 2104.527831369111,
+    "spot_price": 4513.25,
+    "leg_pnl": "\u20b910,896 (86% target)",
+    "position_pnl": "\u20b910,896",
+    "reason": "Call leg profit 86% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-09-18",
+    "symbol": "HDFCBANK",
+    "strike": 1675.0,
+    "expiry": "2024-09-26",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 24.057365041610723,
+    "value": 13231.550772885897,
+    "spot_price": 1694.8,
+    "leg_pnl": "\u20b9-2,940",
+    "position_pnl": "\u20b9-2,940",
+    "reason": "Breakout adjustment: upside",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-09-18",
+    "symbol": "HDFCBANK",
+    "strike": 1625.0,
+    "expiry": "2024-09-26",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 0.004329830594115066,
+    "value": 2.3814068267632864,
+    "spot_price": 1694.8,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b9-2,940",
+    "reason": "Bullish adjustment: Sell 5.0% OTM put@1625 at \u20b91694.8",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-09-19",
+    "symbol": "HDFCBANK",
+    "strike": 1625.0,
+    "expiry": "2024-09-26",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.00021088101238272319,
+    "value": 0.11598455681049775,
+    "spot_price": 1708.5,
+    "leg_pnl": "\u20b91 (95% target)",
+    "position_pnl": "\u20b9-2,939",
+    "reason": "Put leg profit 95% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-10-01",
+    "symbol": "RELIANCE",
+    "strike": 3050.0,
+    "expiry": "2024-10-31",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 25.17839834890936,
+    "value": 6294.599587227341,
+    "spot_price": 2929.65,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b93066.95",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-10-01",
+    "symbol": "RELIANCE",
+    "strike": 2900.0,
+    "expiry": "2024-10-31",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 43.50560456369274,
+    "value": 10876.401140923186,
+    "spot_price": 2929.65,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b92891.75",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-10-01",
+    "symbol": "INFY",
+    "strike": 1975.0,
+    "expiry": "2024-10-31",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 16.97707917612339,
+    "value": 5093.123752837017,
+    "spot_price": 1904.35,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91975.75",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-10-01",
+    "symbol": "INFY",
+    "strike": 1875.0,
+    "expiry": "2024-10-31",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 22.98853358524557,
+    "value": 6896.5600755736705,
+    "spot_price": 1904.35,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b91867.4",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-10-01",
+    "symbol": "TCS",
+    "strike": 4600.0,
+    "expiry": "2024-10-31",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 6.3111611995050865,
+    "value": 1893.3483598515259,
+    "spot_price": 4287.9,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b94588.0",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-10-01",
+    "symbol": "TCS",
+    "strike": 4250.0,
+    "expiry": "2024-10-31",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 50.071898747237675,
+    "value": 15021.569624171303,
+    "spot_price": 4287.9,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b94227.5",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-10-01",
+    "symbol": "HDFCBANK",
+    "strike": 1800.0,
+    "expiry": "2024-10-31",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 6.650306361833023,
+    "value": 3657.6684990081626,
+    "spot_price": 1726.2,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91788.0",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-10-01",
+    "symbol": "HDFCBANK",
+    "strike": 1625.0,
+    "expiry": "2024-10-31",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 1.390655199793725,
+    "value": 764.8603598865488,
+    "spot_price": 1726.2,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b91623.2",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-10-01",
+    "symbol": "ICICIBANK",
+    "strike": 1350.0,
+    "expiry": "2024-10-31",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 10.451895163560298,
+    "value": 14371.35584989541,
+    "spot_price": 1274.4,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91362.35",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-10-01",
+    "symbol": "ICICIBANK",
+    "strike": 1200.0,
+    "expiry": "2024-10-31",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 7.000363315356531,
+    "value": 9625.49955861523,
+    "spot_price": 1274.4,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b91200.45",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-10-03",
+    "symbol": "RELIANCE",
+    "strike": 3050.0,
+    "expiry": "2024-10-31",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 10.586458502488435,
+    "value": 2646.6146256221086,
+    "spot_price": 2813.95,
+    "leg_pnl": "\u20b93,648",
+    "position_pnl": "\u20b93,648",
+    "reason": "Breakout adjustment: downside",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-10-03",
+    "symbol": "RELIANCE",
+    "strike": 2900.0,
+    "expiry": "2024-10-31",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 114.50846505787645,
+    "value": 28627.116264469114,
+    "spot_price": 2813.95,
+    "leg_pnl": "\u20b9-17,751",
+    "position_pnl": "\u20b9-14,103",
+    "reason": "Breakout adjustment: downside",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-10-03",
+    "symbol": "RELIANCE",
+    "strike": 2950.0,
+    "expiry": "2024-10-31",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 27.51356591183486,
+    "value": 6878.391477958715,
+    "spot_price": 2813.95,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b9-14,103",
+    "reason": "Bearish adjustment: Sell 5.0% OTM call@2950 at \u20b92813.95",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-10-03",
+    "symbol": "HDFCBANK",
+    "strike": 1625.0,
+    "expiry": "2024-10-31",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 9.08596816480966,
+    "value": 4997.282490645313,
+    "spot_price": 1682.0,
+    "leg_pnl": "\u20b9-1,924",
+    "position_pnl": "\u20b9-1,924",
+    "reason": "Put leg stop loss 553% hit limit 300%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-10-07",
+    "symbol": "HDFCBANK",
+    "strike": 1800.0,
+    "expiry": "2024-10-31",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.7039616011552422,
+    "value": 387.1788806353832,
+    "spot_price": 1617.8,
+    "leg_pnl": "\u20b91,487 (89% target)",
+    "position_pnl": "\u20b9-437",
+    "reason": "Call leg profit 89% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-10-07",
+    "symbol": "ICICIBANK",
+    "strike": 1350.0,
+    "expiry": "2024-10-31",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 1.6570477356265998,
+    "value": 2278.440636486575,
+    "spot_price": 1233.9,
+    "leg_pnl": "\u20b92,199 (84% target)",
+    "position_pnl": "\u20b92,199",
+    "reason": "Call leg profit 84% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-10-10",
+    "symbol": "TCS",
+    "strike": 4600.0,
+    "expiry": "2024-10-31",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.6026857285308339,
+    "value": 180.80571855925018,
+    "spot_price": 4227.4,
+    "leg_pnl": "\u20b91,427 (90% target)",
+    "position_pnl": "\u20b91,427",
+    "reason": "Call leg profit 90% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-10-11",
+    "symbol": "TCS",
+    "strike": 4250.0,
+    "expiry": "2024-10-31",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 114.2880266073126,
+    "value": 34286.40798219378,
+    "spot_price": 4149.2,
+    "leg_pnl": "\u20b9-16,054",
+    "position_pnl": "\u20b9-14,627",
+    "reason": "Breakout adjustment: downside",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-10-11",
+    "symbol": "TCS",
+    "strike": 4350.0,
+    "expiry": "2024-10-31",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 8.719291897000796,
+    "value": 2615.7875691002387,
+    "spot_price": 4149.2,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b9-14,627",
+    "reason": "Bearish adjustment: Sell 5.0% OTM call@4350 at \u20b94149.2",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-10-14",
+    "symbol": "INFY",
+    "strike": 1875.0,
+    "expiry": "2024-10-31",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 4.136795527594578,
+    "value": 1241.0386582783733,
+    "spot_price": 1958.9,
+    "leg_pnl": "\u20b94,713 (82% target)",
+    "position_pnl": "\u20b94,713",
+    "reason": "Put leg profit 82% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-10-15",
+    "symbol": "RELIANCE",
+    "strike": 2950.0,
+    "expiry": "2024-10-31",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 2.0559230759128115,
+    "value": 513.9807689782028,
+    "spot_price": 2688.05,
+    "leg_pnl": "\u20b96,364 (93% target)",
+    "position_pnl": "\u20b96,364",
+    "reason": "Call leg profit 93% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-10-16",
+    "symbol": "TCS",
+    "strike": 4350.0,
+    "expiry": "2024-10-31",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.07150050549760961,
+    "value": 21.450151649282883,
+    "spot_price": 4094.95,
+    "leg_pnl": "\u20b92,162 (99% target)",
+    "position_pnl": "\u20b92,162",
+    "reason": "Call leg profit 99% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-10-21",
+    "symbol": "INFY",
+    "strike": 1975.0,
+    "expiry": "2024-10-31",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 2.271705755035597,
+    "value": 681.5117265106791,
+    "spot_price": 1852.75,
+    "leg_pnl": "\u20b93,676 (87% target)",
+    "position_pnl": "\u20b93,676",
+    "reason": "Call leg profit 87% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-10-21",
+    "symbol": "ICICIBANK",
+    "strike": 1200.0,
+    "expiry": "2024-10-31",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 1.1264118963425722,
+    "value": 1548.8163574710368,
+    "spot_price": 1259.05,
+    "leg_pnl": "\u20b91,468 (84% target)",
+    "position_pnl": "\u20b91,468",
+    "reason": "Put leg profit 84% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-11-01",
+    "symbol": "RELIANCE",
+    "strike": 3000.0,
+    "expiry": "2024-11-28",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 70.34168682238901,
+    "value": 17585.42170559725,
+    "spot_price": 1338.65,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b92975.9",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-11-01",
+    "symbol": "RELIANCE",
+    "strike": 1325.0,
+    "expiry": "2024-11-28",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 335.7002747947773,
+    "value": 83925.06869869432,
+    "spot_price": 1338.65,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b91320.3",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-11-01",
+    "symbol": "INFY",
+    "strike": 2000.0,
+    "expiry": "2024-11-28",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 2.1492479416045893,
+    "value": 644.7743824813768,
+    "spot_price": 1760.85,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91991.45",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-11-01",
+    "symbol": "INFY",
+    "strike": 1750.0,
+    "expiry": "2024-11-28",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 40.423689375499414,
+    "value": 12127.106812649825,
+    "spot_price": 1760.85,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b91746.5",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-11-01",
+    "symbol": "TCS",
+    "strike": 4300.0,
+    "expiry": "2024-11-28",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 3.024618833344847,
+    "value": 907.3856500034542,
+    "spot_price": 3984.2,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b94298.0",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-11-01",
+    "symbol": "TCS",
+    "strike": 3950.0,
+    "expiry": "2024-11-28",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 43.3882399470078,
+    "value": 13016.47198410234,
+    "spot_price": 3984.2,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b93960.0",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-11-01",
+    "symbol": "HDFCBANK",
+    "strike": 1775.0,
+    "expiry": "2024-11-28",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 27.84099457983545,
+    "value": 15312.547018909498,
+    "spot_price": 1737.3,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91768.65",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-11-01",
+    "symbol": "HDFCBANK",
+    "strike": 1625.0,
+    "expiry": "2024-11-28",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 5.374924763288376,
+    "value": 2956.2086198086067,
+    "spot_price": 1737.3,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b91613.0",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-11-01",
+    "symbol": "ICICIBANK",
+    "strike": 1325.0,
+    "expiry": "2024-11-28",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 20.746975777273615,
+    "value": 28527.09169375122,
+    "spot_price": 1291.8,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91335.35",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-11-01",
+    "symbol": "ICICIBANK",
+    "strike": 1225.0,
+    "expiry": "2024-11-28",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 7.626516248984709,
+    "value": 10486.459842353976,
+    "spot_price": 1291.8,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b91217.4",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-11-04",
+    "symbol": "RELIANCE",
+    "strike": 3000.0,
+    "expiry": "2024-11-28",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 51.07192991947436,
+    "value": 12767.98247986859,
+    "spot_price": 1302.15,
+    "leg_pnl": "\u20b94,817",
+    "position_pnl": "\u20b94,817",
+    "reason": "Breakout adjustment: downside",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-11-04",
+    "symbol": "RELIANCE",
+    "strike": 1325.0,
+    "expiry": "2024-11-28",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 330.7026431884596,
+    "value": 82675.6607971149,
+    "spot_price": 1302.15,
+    "leg_pnl": "\u20b91,249",
+    "position_pnl": "\u20b96,067",
+    "reason": "Breakout adjustment: downside",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-11-04",
+    "symbol": "RELIANCE",
+    "strike": 1375.0,
+    "expiry": "2024-11-28",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 295.11281869150395,
+    "value": 73778.20467287599,
+    "spot_price": 1302.15,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b96,067",
+    "reason": "Bearish adjustment: Sell 5.0% OTM call@1375 at \u20b91302.15",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-11-06",
+    "symbol": "TCS",
+    "strike": 4300.0,
+    "expiry": "2024-11-28",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 36.28122975311082,
+    "value": 10884.368925933246,
+    "spot_price": 4139.65,
+    "leg_pnl": "\u20b9-8,314",
+    "position_pnl": "\u20b9-8,314",
+    "reason": "Call leg stop loss 1099% hit limit 300%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-11-11",
+    "symbol": "INFY",
+    "strike": 2000.0,
+    "expiry": "2024-11-28",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 8.952314168256965,
+    "value": 2685.6942504770896,
+    "spot_price": 1860.1,
+    "leg_pnl": "\u20b9-1,701",
+    "position_pnl": "\u20b9-1,701",
+    "reason": "Call leg stop loss 316% hit limit 300%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-11-11",
+    "symbol": "TCS",
+    "strike": 3950.0,
+    "expiry": "2024-11-28",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 7.175132190749922,
+    "value": 2152.5396572249765,
+    "spot_price": 4198.7,
+    "leg_pnl": "\u20b99,053 (83% target)",
+    "position_pnl": "\u20b99,053",
+    "reason": "Put leg profit 83% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-11-11",
+    "symbol": "HDFCBANK",
+    "strike": 1625.0,
+    "expiry": "2024-11-28",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.3093176228651266,
+    "value": 170.12469257581964,
+    "spot_price": 1766.3,
+    "leg_pnl": "\u20b91,266 (94% target)",
+    "position_pnl": "\u20b91,266",
+    "reason": "Put leg profit 94% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-11-12",
+    "symbol": "INFY",
+    "strike": 1750.0,
+    "expiry": "2024-11-28",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 8.056755539998067,
+    "value": 2417.02666199942,
+    "spot_price": 1868.8,
+    "leg_pnl": "\u20b98,092 (80% target)",
+    "position_pnl": "\u20b98,092",
+    "reason": "Put leg profit 80% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-11-13",
+    "symbol": "HDFCBANK",
+    "strike": 1775.0,
+    "expiry": "2024-11-28",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 4.767696830986255,
+    "value": 2622.23325704244,
+    "spot_price": 1681.35,
+    "leg_pnl": "\u20b95,768 (83% target)",
+    "position_pnl": "\u20b95,768",
+    "reason": "Call leg profit 83% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-11-15",
+    "symbol": "ICICIBANK",
+    "strike": 1325.0,
+    "expiry": "2024-11-28",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 3.8539447871275314,
+    "value": 5299.174082300356,
+    "spot_price": 1256.95,
+    "leg_pnl": "\u20b94,223 (81% target)",
+    "position_pnl": "\u20b94,223",
+    "reason": "Call leg profit 81% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-11-22",
+    "symbol": "ICICIBANK",
+    "strike": 1225.0,
+    "expiry": "2024-11-28",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 1.0932597442280494,
+    "value": 1503.232148313568,
+    "spot_price": 1278.05,
+    "leg_pnl": "\u20b91,633 (86% target)",
+    "position_pnl": "\u20b95,857",
+    "reason": "Put leg profit 86% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-11-25",
+    "symbol": "RELIANCE",
+    "strike": 1375.0,
+    "expiry": "2024-11-28",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.0068485464297074515,
+    "value": 1.712136607426863,
+    "spot_price": 1287.0,
+    "leg_pnl": "\u20b973,776 (100% target)",
+    "position_pnl": "\u20b973,776",
+    "reason": "Call leg profit 100% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-12-02",
+    "symbol": "RELIANCE",
+    "strike": 1350.0,
+    "expiry": "2024-12-26",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 16.734165218563298,
+    "value": 4183.541304640825,
+    "spot_price": 1309.15,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91341.95",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-12-02",
+    "symbol": "RELIANCE",
+    "strike": 1225.0,
+    "expiry": "2024-12-26",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 4.303225715588576,
+    "value": 1075.806428897144,
+    "spot_price": 1309.15,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b91217.25",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-12-02",
+    "symbol": "INFY",
+    "strike": 1950.0,
+    "expiry": "2024-12-26",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 29.48313061345063,
+    "value": 8844.93918403519,
+    "spot_price": 1879.8,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91941.4",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-12-02",
+    "symbol": "INFY",
+    "strike": 1725.0,
+    "expiry": "2024-12-26",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 6.709548220866117,
+    "value": 2012.8644662598351,
+    "spot_price": 1879.8,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b91718.0",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-12-02",
+    "symbol": "TCS",
+    "strike": 4400.0,
+    "expiry": "2024-12-26",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 71.97528357629804,
+    "value": 21592.58507288941,
+    "spot_price": 4276.65,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b94377.4",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-12-02",
+    "symbol": "TCS",
+    "strike": 3900.0,
+    "expiry": "2024-12-26",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 9.868743395500324,
+    "value": 2960.6230186500975,
+    "spot_price": 4276.65,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b93913.25",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-12-02",
+    "symbol": "HDFCBANK",
+    "strike": 1825.0,
+    "expiry": "2024-12-26",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 32.35940820909408,
+    "value": 17797.67451500174,
+    "spot_price": 1804.7,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91836.1",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-12-02",
+    "symbol": "HDFCBANK",
+    "strike": 1675.0,
+    "expiry": "2024-12-26",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 2.898866183258034,
+    "value": 1594.3764007919187,
+    "spot_price": 1804.7,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b91672.1",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-12-02",
+    "symbol": "ICICIBANK",
+    "strike": 1325.0,
+    "expiry": "2024-12-26",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 15.836355464121326,
+    "value": 21774.988763166824,
+    "spot_price": 1304.65,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell call at prev month high \u20b91315.0",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-12-02",
+    "symbol": "ICICIBANK",
+    "strike": 1225.0,
+    "expiry": "2024-12-26",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 1.4231256882176329,
+    "value": 1956.7978212992452,
+    "spot_price": 1304.65,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Middle Way entry: Sell put at prev month low \u20b91232.55",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-12-04",
+    "symbol": "TCS",
+    "strike": 3900.0,
+    "expiry": "2024-12-26",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 1.78819604935679,
+    "value": 536.458814807037,
+    "spot_price": 4354.4,
+    "leg_pnl": "\u20b92,020 (82% target)",
+    "position_pnl": "\u20b92,020",
+    "reason": "Put leg profit 82% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-12-04",
+    "symbol": "HDFCBANK",
+    "strike": 1675.0,
+    "expiry": "2024-12-26",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.44189812567727665,
+    "value": 243.04396912250215,
+    "spot_price": 1860.1,
+    "leg_pnl": "\u20b9614 (85% target)",
+    "position_pnl": "\u20b9614",
+    "reason": "Put leg profit 85% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-12-05",
+    "symbol": "INFY",
+    "strike": 1725.0,
+    "expiry": "2024-12-26",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 1.1407763241303857,
+    "value": 342.2328972391157,
+    "spot_price": 1934.85,
+    "leg_pnl": "\u20b91,392 (83% target)",
+    "position_pnl": "\u20b91,392",
+    "reason": "Put leg profit 83% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-12-05",
+    "symbol": "TCS",
+    "strike": 4400.0,
+    "expiry": "2024-12-26",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 146.67766568854256,
+    "value": 44003.29970656277,
+    "spot_price": 4464.05,
+    "leg_pnl": "\u20b9-18,676",
+    "position_pnl": "\u20b9-18,676",
+    "reason": "Breakout adjustment: upside",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-12-05",
+    "symbol": "TCS",
+    "strike": 4250.0,
+    "expiry": "2024-12-26",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 24.905979127594104,
+    "value": 7471.793738278231,
+    "spot_price": 4464.05,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b9-18,676",
+    "reason": "Bullish adjustment: Sell 5.0% OTM put@4250 at \u20b94464.05",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-12-05",
+    "symbol": "HDFCBANK",
+    "strike": 1825.0,
+    "expiry": "2024-12-26",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 63.6205067684456,
+    "value": 34991.27872264508,
+    "spot_price": 1865.75,
+    "leg_pnl": "\u20b9-7,815",
+    "position_pnl": "\u20b9-7,815",
+    "reason": "Breakout adjustment: upside",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-12-05",
+    "symbol": "HDFCBANK",
+    "strike": 1775.0,
+    "expiry": "2024-12-26",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 5.820430544349099,
+    "value": 3201.2367993920047,
+    "spot_price": 1865.75,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b9-7,815",
+    "reason": "Bullish adjustment: Sell 5.0% OTM put@1775 at \u20b91865.75",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-12-05",
+    "symbol": "ICICIBANK",
+    "strike": 1225.0,
+    "expiry": "2024-12-26",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.10238015760629604,
+    "value": 140.77271670865704,
+    "spot_price": 1336.5,
+    "leg_pnl": "\u20b9330 (93% target)",
+    "position_pnl": "\u20b9330",
+    "reason": "Put leg profit 93% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-12-11",
+    "symbol": "RELIANCE",
+    "strike": 1350.0,
+    "expiry": "2024-12-26",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 3.277044553102815,
+    "value": 819.2611382757038,
+    "spot_price": 1278.2,
+    "leg_pnl": "\u20b93,364 (80% target)",
+    "position_pnl": "\u20b93,364",
+    "reason": "Call leg profit 80% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-12-11",
+    "symbol": "INFY",
+    "strike": 1950.0,
+    "expiry": "2024-12-26",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 56.463449439181964,
+    "value": 16939.03483175459,
+    "spot_price": 1974.15,
+    "leg_pnl": "\u20b9-6,745",
+    "position_pnl": "\u20b9-6,745",
+    "reason": "Breakout adjustment: upside",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-12-11",
+    "symbol": "INFY",
+    "strike": 1875.0,
+    "expiry": "2024-12-26",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 7.553568716646212,
+    "value": 2266.0706149938637,
+    "spot_price": 1974.15,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b9-6,745",
+    "reason": "Bullish adjustment: Sell 5.0% OTM put@1875 at \u20b91974.15",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-12-11",
+    "symbol": "HDFCBANK",
+    "strike": 1775.0,
+    "expiry": "2024-12-26",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.7736559708999526,
+    "value": 425.51078399497396,
+    "spot_price": 1863.1,
+    "leg_pnl": "\u20b91,262 (87% target)",
+    "position_pnl": "\u20b91,262",
+    "reason": "Put leg profit 87% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-12-13",
+    "symbol": "ICICIBANK",
+    "strike": 1325.0,
+    "expiry": "2024-12-26",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 27.820233246306966,
+    "value": 38252.82071367208,
+    "spot_price": 1344.9,
+    "leg_pnl": "\u20b9-2,996",
+    "position_pnl": "\u20b9-2,996",
+    "reason": "Breakout adjustment: upside",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-12-13",
+    "symbol": "ICICIBANK",
+    "strike": 1275.0,
+    "expiry": "2024-12-26",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 0.16994385997409303,
+    "value": 233.6728074643779,
+    "spot_price": 1344.9,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b9-2,996",
+    "reason": "Bullish adjustment: Sell 5.0% OTM put@1275 at \u20b91344.9",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-12-18",
+    "symbol": "INFY",
+    "strike": 1875.0,
+    "expiry": "2024-12-26",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 1.441720190707244,
+    "value": 432.5160572121732,
+    "spot_price": 1979.15,
+    "leg_pnl": "\u20b91,528 (81% target)",
+    "position_pnl": "\u20b91,528",
+    "reason": "Put leg profit 81% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-12-18",
+    "symbol": "ICICIBANK",
+    "strike": 1275.0,
+    "expiry": "2024-12-26",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 1.0745351205742428,
+    "value": 1477.485790789584,
+    "spot_price": 1314.15,
+    "leg_pnl": "\u20b9-226",
+    "position_pnl": "\u20b9-226",
+    "reason": "Put leg stop loss 532% hit limit 300%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-12-20",
+    "symbol": "RELIANCE",
+    "strike": 1225.0,
+    "expiry": "2024-12-26",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 23.731018826624652,
+    "value": 5932.754706656163,
+    "spot_price": 1205.3,
+    "leg_pnl": "\u20b9-4,857",
+    "position_pnl": "\u20b9-4,857",
+    "reason": "Put leg stop loss 451% hit limit 300%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-12-20",
+    "symbol": "TCS",
+    "strike": 4250.0,
+    "expiry": "2024-12-26",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 91.85865601743129,
+    "value": 27557.596805229387,
+    "spot_price": 4170.3,
+    "leg_pnl": "\u20b9-16,738",
+    "position_pnl": "\u20b9-16,738",
+    "reason": "Breakout adjustment: downside",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-12-20",
+    "symbol": "TCS",
+    "strike": 4350.0,
+    "expiry": "2024-12-26",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 2.8272778771085942,
+    "value": 848.1833631325783,
+    "spot_price": 4170.3,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b9-16,738",
+    "reason": "Bearish adjustment: Sell 5.0% OTM call@4350 at \u20b94170.3",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-12-23",
+    "symbol": "TCS",
+    "strike": 4350.0,
+    "expiry": "2024-12-26",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.1401989995117664,
+    "value": 42.05969985352992,
+    "spot_price": 4158.3,
+    "leg_pnl": "\u20b9672 (95% target)",
+    "position_pnl": "\u20b9-16,066",
+    "reason": "Call leg profit 95% hit target 80%",
+    "row_class": "exit-row"
+  }
+];
+        
+        
+        // Initialize charts when document is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize Plotly charts
+            if (chartData.portfolio_performance) {
+                Plotly.newPlot('portfolioChart', 
+                    chartData.portfolio_performance.data, 
+                    chartData.portfolio_performance.layout,
+                    chartData.portfolio_performance.config
+                );
+            }
+            
+            if (chartData.win_rate_pie) {
+                Plotly.newPlot('winRateChart', 
+                    chartData.win_rate_pie.data, 
+                    chartData.win_rate_pie.layout,
+                    chartData.win_rate_pie.config
+                );
+            }
+            
+            if (chartData.daily_returns) {
+                Plotly.newPlot('returnsChart', 
+                    chartData.daily_returns.data, 
+                    chartData.daily_returns.layout,
+                    chartData.daily_returns.config
+                );
+            }
+            
+            if (chartData.drawdown) {
+                Plotly.newPlot('drawdownChart', 
+                    chartData.drawdown.data, 
+                    chartData.drawdown.layout,
+                    chartData.drawdown.config
+                );
+            }
+            
+            if (chartData.monthly_heatmap) {
+                Plotly.newPlot('monthlyHeatmap', 
+                    chartData.monthly_heatmap.data, 
+                    chartData.monthly_heatmap.layout,
+                    chartData.monthly_heatmap.config
+                );
+            }
+            
+            if (chartData.api_performance) {
+                Plotly.newPlot('apiChart', 
+                    chartData.api_performance.data, 
+                    chartData.api_performance.layout,
+                    chartData.api_performance.config
+                );
+            }
+            
+            // Initialize DataTable
+            if (typeof $ !== 'undefined' && tradeData && tradeData.length > 0) {
+                $('#tradeTable').DataTable({
+                    data: tradeData,
+                    columns: [
+                        { data: 'date', title: 'Date' },
+                        { data: 'symbol', title: 'Symbol' },
+                        { data: 'strike', title: 'Strike' },
+                        { data: 'expiry', title: 'Expiry' },
+                        { data: 'option_type', title: 'Type' },
+                        { data: 'action', title: 'Action' },
+                        { data: 'quantity', title: 'Qty' },
+                        { data: 'price', title: 'Premium', render: function(data) { return '₹' + data.toFixed(2); } },
+                        { data: 'spot_price', title: 'Price', render: function(data) { return '₹' + data.toFixed(2); } },
+                        { data: 'value', title: 'Value', render: function(data) { return '₹' + data.toLocaleString(); } },
+                        { data: 'leg_pnl', title: 'Leg P&L', render: function(data) { 
+                            if (data === 'Open') return '<span class="text-muted">Open</span>';
+                            if (data === 'No Entry') return '<span class="text-warning">No Entry</span>';
+                            if (data.startsWith('₹-')) return '<span class="text-danger">' + data + '</span>';
+                            if (data.startsWith('₹')) return '<span class="text-success">' + data + '</span>';
+                            return data;
+                        }},
+                        { data: 'position_pnl', title: 'Position P&L', render: function(data) { 
+                            if (data === '₹0') return '<span class="text-muted">₹0</span>';
+                            if (data.startsWith('₹-')) return '<span class="text-danger">' + data + '</span>';
+                            return '<span class="text-success">' + data + '</span>';
+                        }},
+                        { data: 'reason', title: 'Reason', width: '200px' }
+                    ],
+                    pageLength: 25,
+                    responsive: true,
+                    order: [[0, 'desc']],
+                    rowCallback: function(row, data) {
+                        $(row).addClass(data.row_class);
+                    },
+                    dom: "<'row'<'col-sm-12 col-md-6'l><'col-sm-12 col-md-6'f>>" +
+                         "<'row'<'col-sm-12'tr>>" +
+                         "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+                    language: {
+                        search: "Search trades:",
+                        lengthMenu: "Show _MENU_ trades per page",
+                        info: "Showing _START_ to _END_ of _TOTAL_ trades",
+                        paginate: {
+                            first: "First",
+                            last: "Last",
+                            next: "Next",
+                            previous: "Previous"
+                        }
+                    }
+                });
+            }
+            
+            // Make charts responsive
+            window.addEventListener('resize', function() {
+                const chartIds = ['portfolioChart', 'winRateChart', 'returnsChart', 'drawdownChart', 'monthlyHeatmap', 'apiChart'];
+                chartIds.forEach(id => {
+                    const element = document.getElementById(id);
+                    if (element && element._fullLayout) {
+                        Plotly.Plots.resize(element);
+                    }
+                });
+            });
+        });
+        
+    </script>
+</body>
+</html>

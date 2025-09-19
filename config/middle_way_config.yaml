@@ -57,7 +57,7 @@ strategy:
   leg_profit_target_pct: 0.80  # 80% profit target for individual legs
 
   # Adjustment trigger configuration
-  adjustment_trigger_buffer_pct: 0.01  # 1% buffer for early adjustment triggers
+  adjustment_trigger_buffer_pct: 0.00  # 1% buffer for early adjustment triggers
 
   # Premium threshold configuration
   min_leg_premium_pct: 0.05  # Skip leg if premium < 5% of total
@@ -88,7 +88,7 @@ backtest:
 
 # Logging configuration
 logging:
-  level: "INFO"  # DEBUG, INFO, WARNING, ERROR
+  level: "WARNING"  # DEBUG, INFO, WARNING, ERROR
   console_output: true
   file_output: true
   detailed_position_logging: true
