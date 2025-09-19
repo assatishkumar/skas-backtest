@@ -607,6 +607,150 @@ class HTMLReportGenerator:
             }
         }
     
+    def _generate_detailed_stock_monthly_breakdown(self, stock_data: Dict[str, Any]) -> str:
+        """Generate detailed stock-wise monthly P&L breakdown table"""
+        if not stock_data or not stock_data.get('stock_monthly_pnl'):
+            return "<p>No detailed stock monthly data available</p>"
+        
+        try:
+            stock_monthly_pnl = stock_data['stock_monthly_pnl']
+            months = stock_data.get('months', [])
+            symbols = stock_data.get('symbols', [])
+            
+            if not symbols or not months:
+                return "<p>No stock or month data available</p>"
+            
+            # Create table header
+            header_cols = ['<th class="sticky-left"><strong>Stock</strong></th>']
+            for month in months:
+                header_cols.append(f'<th class="text-center">{month}</th>')
+            header_cols.append('<th class="text-center"><strong>Total P&L</strong></th>')
+            
+            # Create table rows
+            rows = []
+            grand_total = 0
+            
+            # Calculate monthly totals
+            monthly_totals = {}
+            for month in months:
+                monthly_totals[month] = 0
+                for symbol in symbols:
+                    if symbol in stock_monthly_pnl and month in stock_monthly_pnl[symbol]:
+                        monthly_totals[month] += stock_monthly_pnl[symbol][month]['pnl']
+            
+            for symbol in symbols:
+                row_cells = [f'<td class="sticky-left"><strong>{symbol}</strong></td>']
+                symbol_total = 0
+                
+                for month in months:
+                    pnl = 0
+                    trades_count = 0
+                    if symbol in stock_monthly_pnl and month in stock_monthly_pnl[symbol]:
+                        pnl = stock_monthly_pnl[symbol][month]['pnl']
+                        trades_count = stock_monthly_pnl[symbol][month]['trades']
+                    
+                    symbol_total += pnl
+                    
+                    # Color coding and formatting
+                    if pnl > 0:
+                        cell_class = "text-success bg-light-success"
+                        pnl_text = f"+₹{pnl:,.0f}"
+                    elif pnl < 0:
+                        cell_class = "text-danger bg-light-danger"
+                        pnl_text = f"₹{pnl:,.0f}"
+                    else:
+                        cell_class = "text-muted"
+                        pnl_text = "₹0"
+                    
+                    # Add trade count as small text
+                    if trades_count > 0:
+                        cell_content = f'{pnl_text}<br><small class="text-muted">({trades_count} trades)</small>'
+                    else:
+                        cell_content = pnl_text
+                    
+                    row_cells.append(f'<td class="text-center {cell_class}" title="Symbol: {symbol}, Month: {month}, P&L: {pnl_text}">{cell_content}</td>')
+                
+                grand_total += symbol_total
+                
+                # Total column for this stock
+                total_class = "text-success fw-bold" if symbol_total >= 0 else "text-danger fw-bold"
+                total_text = f"+₹{symbol_total:,.0f}" if symbol_total >= 0 else f"₹{symbol_total:,.0f}"
+                row_cells.append(f'<td class="text-center {total_class}"><strong>{total_text}</strong></td>')
+                
+                rows.append(f'<tr>{"".join(row_cells)}</tr>')
+            
+            # Add monthly totals row
+            total_row_cells = ['<td class="sticky-left"><strong>Monthly Total</strong></td>']
+            for month in months:
+                month_total = monthly_totals[month]
+                total_class = "text-success fw-bold" if month_total >= 0 else "text-danger fw-bold"
+                total_text = f"+₹{month_total:,.0f}" if month_total >= 0 else f"₹{month_total:,.0f}"
+                total_row_cells.append(f'<td class="text-center {total_class}"><strong>{total_text}</strong></td>')
+            
+            # Grand total cell
+            grand_total_class = "text-success fw-bold" if grand_total >= 0 else "text-danger fw-bold"
+            grand_total_text = f"+₹{grand_total:,.0f}" if grand_total >= 0 else f"₹{grand_total:,.0f}"
+            total_row_cells.append(f'<td class="text-center {grand_total_class}"><strong>{grand_total_text}</strong></td>')
+            
+            # Construct the full table
+            table_html = f"""
+            <div class="table-responsive" style="max-height: 500px; overflow-y: auto;">
+                <table class="table table-sm table-bordered table-hover">
+                    <thead class="table-dark sticky-top">
+                        <tr>
+                            {"".join(header_cols)}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {"".join(rows)}
+                        <tr class="table-secondary border-top-3">
+                            {"".join(total_row_cells)}
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="mt-3">
+                <small class="text-muted">
+                    <strong>Legend:</strong> 
+                    <span class="text-success">Green = Profit</span> | 
+                    <span class="text-danger">Red = Loss</span> | 
+                    <span class="text-muted">Gray = No Activity</span>
+                    <br>
+                    Hover over cells to see details. Trade counts shown below P&L amounts.
+                </small>
+            </div>
+            
+            <style>
+            .sticky-left {{
+                position: sticky;
+                left: 0;
+                background-color: #f8f9fa;
+                z-index: 10;
+                border-right: 2px solid #dee2e6;
+            }}
+            .sticky-top {{
+                position: sticky;
+                top: 0;
+                z-index: 11;
+            }}
+            .bg-light-success {{
+                background-color: rgba(40, 167, 69, 0.1) !important;
+            }}
+            .bg-light-danger {{
+                background-color: rgba(220, 53, 69, 0.1) !important;
+            }}
+            .border-top-3 {{
+                border-top: 3px solid #dee2e6 !important;
+            }}
+            </style>
+            """
+            
+            return table_html
+            
+        except Exception as e:
+            return f"<p>Error generating detailed breakdown: {e}</p>"
+    
     def _prepare_strategy_config(self) -> Dict[str, Any]:
         """Prepare strategy configuration data"""
         if not self.strategy_config:
@@ -908,6 +1052,14 @@ class HTMLReportGenerator:
                                     <h6 class="mb-3">Stock Performance Summary</h6>
                                     {self._generate_stock_performance_table(data['stock_monthly_data'])}
                                 </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Detailed Monthly Breakdown -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <h6 class="mb-3">📊 Detailed Monthly P&L Breakdown by Stock</h6>
+                                {self._generate_detailed_stock_monthly_breakdown(data['stock_monthly_data'])}
                             </div>
                         </div>
                     </div>

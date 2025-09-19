@@ -261,6 +261,8 @@ class Backtest:
                         "slippage": slippage,
                         "stock_price": stock_price,  # EOD stock price
                         "strategy_reason": signal.reason,
+                        "commission": trade_result.commission,  # Add commission from trade result
+                        "net_cash_flow": trade_result.net_cash_flow,  # Add net cash flow from trade result
                     })
                 elif trade_result and not trade_result.success:
                     # Log failed trades
