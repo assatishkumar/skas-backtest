@@ -255,13 +255,18 @@ class ConfigLoader:
         self.validate_backtest_config(config_data)
         
         backtest_data = config_data.get('backtest', {})
+        strategy_data = config_data.get('strategy', {})
         
-        # Calculate initial capital based on number of stocks
-        base_capital_per_stock = 200000  # Default 2 lakhs per stock
-        total_capital = num_stocks * base_capital_per_stock
+        # Use strategy's total capital as default, fallback to calculated value
+        strategy_total_capital = strategy_data.get('total_capital', 5000000)  # 50 lakhs default
+        base_capital_per_stock = 200000  # Default 2 lakhs per stock  
+        calculated_capital = num_stocks * base_capital_per_stock
+        
+        # Use strategy total capital unless explicitly overridden in backtest config
+        default_capital = strategy_total_capital if strategy_total_capital > 0 else calculated_capital
         
         config = BacktestConfig(
-            initial_capital=backtest_data.get('initial_capital', total_capital),
+            initial_capital=backtest_data.get('initial_capital', default_capital),
             commission_per_trade=backtest_data.get('commission_per_trade', 20.0),
             commission_rate=backtest_data.get('commission_rate', 0.0005),
             enable_risk_checks=backtest_data.get('enable_risk_checks', True),

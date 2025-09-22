@@ -86,7 +86,7 @@ strategy:
 
 # Backtest configuration
 backtest:
-  initial_capital: 200000  # Will be calculated based on number of stocks
+  initial_capital: 5000000  # 50 lakhs total capital as per strategy config
   commission_per_trade: 20.0  # ₹20 per trade
   commission_rate: 0.0005  # 0.05% of trade value
   enable_risk_checks: true
