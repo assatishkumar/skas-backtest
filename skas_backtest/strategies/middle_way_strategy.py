@@ -100,6 +100,15 @@ class MiddleWayConfig:
     hedge_exit_days_before_expiry: int = 1  # Exit hedge T-1 before expiry
     hedge_stop_loss_pct: float = 0.80  # Exit hedge at 80% loss to prevent excessive drag
 
+    # DIRECTIONAL HEDGE REBALANCING: Advanced hedge management
+    enable_directional_hedge_rebalancing: bool = True  # Enable directional hedge rebalancing
+    enable_immediate_hedge_rebalancing: bool = True    # Enable immediate rebalancing on position exits
+    directional_rebalance_threshold_pct: float = 0.25  # 25% difference triggers directional rebalancing
+    immediate_rebalance_threshold_lots: int = 1        # Minimum lot difference for immediate rebalancing
+    enable_leg_exit_hedge_rebalancing: bool = True     # Enable rebalancing on individual leg exits
+    hedge_coverage_ratio: float = 1.0                  # Hedge coverage ratio (1.0 = 100% coverage)
+    max_hedge_lots_per_leg: int = 20                   # Maximum hedge lots per CALL/PUT leg
+
     # ENTRY STRATEGY: Configurable strike selection methods
     entry_strategy: str = "prev_month_range"  # Available: "prev_month_range", "delta_based", "fixed_otm", "atr_based", "hybrid"
 
@@ -162,6 +171,16 @@ class PositionState:
     unrealized_pnl: float = 0.0
     total_commissions: float = 0.0  # Track commission costs for this position
     cumulative_realized_pnl: float = 0.0  # Cumulative P&L across all adjustments
+
+    # 🆕 Enhanced cost basis tracking for multiple entries
+    call_total_cost_basis: float = 0.0  # Total amount invested in call positions
+    put_total_cost_basis: float = 0.0   # Total amount invested in put positions
+    call_weighted_avg_price: Optional[float] = None  # Weighted average entry price for calls
+    put_weighted_avg_price: Optional[float] = None   # Weighted average entry price for puts
+
+    # Track multiple entries for audit trail
+    call_entries: List[Dict[str, Any]] = field(default_factory=list)  # [{date, strike, price, quantity, cost}]
+    put_entries: List[Dict[str, Any]] = field(default_factory=list)   # [{date, strike, price, quantity, cost}]
     
     # P&L tracking by leg
     call_pnl: float = 0.0  # Final P&L for call leg
@@ -177,6 +196,72 @@ class PositionState:
     
     # Metadata
     metadata: Dict[str, Any] = field(default_factory=dict)
+
+    def add_call_entry(self, entry_date: date, strike: float, price: float, quantity: int, lot_size: int) -> None:
+        """Add a new call entry and update weighted average cost basis."""
+        entry_cost = price * quantity * lot_size
+
+        # Store entry for audit trail
+        self.call_entries.append({
+            'date': entry_date,
+            'strike': strike,
+            'price': price,
+            'quantity': quantity,
+            'lot_size': lot_size,
+            'cost': entry_cost
+        })
+
+        # Update total cost basis
+        self.call_total_cost_basis += entry_cost
+
+        # Update total quantity (for hedge positions, quantity is positive)
+        self.call_quantity += quantity
+
+        # Recalculate weighted average price
+        if self.call_quantity > 0:
+            self.call_weighted_avg_price = self.call_total_cost_basis / (self.call_quantity * lot_size)
+
+    def add_put_entry(self, entry_date: date, strike: float, price: float, quantity: int, lot_size: int) -> None:
+        """Add a new put entry and update weighted average cost basis."""
+        entry_cost = price * quantity * lot_size
+
+        # Store entry for audit trail
+        self.put_entries.append({
+            'date': entry_date,
+            'strike': strike,
+            'price': price,
+            'quantity': quantity,
+            'lot_size': lot_size,
+            'cost': entry_cost
+        })
+
+        # Update total cost basis
+        self.put_total_cost_basis += entry_cost
+
+        # Update total quantity (for hedge positions, quantity is positive)
+        self.put_quantity += quantity
+
+        # Recalculate weighted average price
+        if self.put_quantity > 0:
+            self.put_weighted_avg_price = self.put_total_cost_basis / (self.put_quantity * lot_size)
+
+    def get_call_cost_basis_summary(self) -> str:
+        """Get formatted summary of call cost basis for logging."""
+        if not self.call_entries:
+            return "No call entries"
+
+        summary = f"Call Cost Basis: {len(self.call_entries)} entries, Total: ₹{self.call_total_cost_basis:,.0f}, "
+        summary += f"Avg Price: ₹{self.call_weighted_avg_price:.2f}, Quantity: {self.call_quantity}"
+        return summary
+
+    def get_put_cost_basis_summary(self) -> str:
+        """Get formatted summary of put cost basis for logging."""
+        if not self.put_entries:
+            return "No put entries"
+
+        summary = f"Put Cost Basis: {len(self.put_entries)} entries, Total: ₹{self.put_total_cost_basis:,.0f}, "
+        summary += f"Avg Price: ₹{self.put_weighted_avg_price:.2f}, Quantity: {self.put_quantity}"
+        return summary
 
 
 class MiddleWayStrategy(Strategy):
@@ -260,6 +345,20 @@ class MiddleWayStrategy(Strategy):
         self.logger.info(f"Initializing Middle Way Strategy")
         self.logger.info(f"Trading symbols: {', '.join(self.strategy_config.stock_list)}")
         self.logger.info(f"Capital per stock: ₹{self.strategy_config.capital_per_stock}")
+
+        # Log directional hedge rebalancing configuration
+        if self.strategy_config.enable_hedge:
+            self.logger.info(f"🛡️  HEDGE CONFIGURATION:")
+            self.logger.info(f"  ├─ Basic Hedge: {'✅ ENABLED' if self.strategy_config.enable_hedge else '❌ DISABLED'}")
+            self.logger.info(f"  ├─ Directional Rebalancing: {'✅ ENABLED' if self.strategy_config.enable_directional_hedge_rebalancing else '❌ DISABLED'}")
+            self.logger.info(f"  ├─ Immediate Rebalancing: {'✅ ENABLED' if self.strategy_config.enable_immediate_hedge_rebalancing else '❌ DISABLED'}")
+            self.logger.info(f"  ├─ Leg Exit Rebalancing: {'✅ ENABLED' if self.strategy_config.enable_leg_exit_hedge_rebalancing else '❌ DISABLED'}")
+            self.logger.info(f"  ├─ Coverage Ratio: {self.strategy_config.hedge_coverage_ratio:.1%}")
+            self.logger.info(f"  ├─ Directional Threshold: {self.strategy_config.directional_rebalance_threshold_pct:.1%}")
+            self.logger.info(f"  ├─ Immediate Threshold: {self.strategy_config.immediate_rebalance_threshold_lots} lots")
+            self.logger.info(f"  └─ Max Lots Per Leg: {self.strategy_config.max_hedge_lots_per_leg}")
+        else:
+            self.logger.info(f"🛡️  HEDGE: ❌ DISABLED")
     
     def generate_signals(self, current_date: date, symbols: List[str]) -> StrategyResult:
         """
@@ -1081,6 +1180,15 @@ class MiddleWayStrategy(Strategy):
                     
                     self.logger.info(f"Call leg profit booking: {position.symbol} Call@{call_exit.strike}, "
                                    f"Profit: ₹{call_pnl:,.0f} ({call_profit_pct:.0%})")
+
+                    # 🎯 IMMEDIATE HEDGE REBALANCING: Trigger when individual legs exit
+                    if (self.hedge_position and
+                        self.strategy_config.enable_leg_exit_hedge_rebalancing):
+                        self.logger.info(f"🔄 IMMEDIATE HEDGE REBALANCING triggered by {position.symbol} CALL leg exit")
+                        hedge_rebalance_signals = self._create_immediate_leg_hedge_rebalance_signals(
+                            current_date, position, "call", call_pnl
+                        )
+                        signals.extend(hedge_rebalance_signals)
             
             # Check PUT leg profit
             if position.put_quantity != 0 and position.put_strike and position.put_premium:
@@ -1109,6 +1217,15 @@ class MiddleWayStrategy(Strategy):
                     
                     self.logger.info(f"Put leg profit booking: {position.symbol} Put@{put_exit.strike}, "
                                    f"Profit: ₹{put_pnl:,.0f} ({put_profit_pct:.0%})")
+
+                    # 🎯 IMMEDIATE HEDGE REBALANCING: Trigger when individual legs exit
+                    if (self.hedge_position and
+                        self.strategy_config.enable_leg_exit_hedge_rebalancing):
+                        self.logger.info(f"🔄 IMMEDIATE HEDGE REBALANCING triggered by {position.symbol} PUT leg exit")
+                        hedge_rebalance_signals = self._create_immediate_leg_hedge_rebalance_signals(
+                            current_date, position, "put", put_pnl
+                        )
+                        signals.extend(hedge_rebalance_signals)
             
             # If both legs are closed, remove position from tracking
             if position.call_quantity == 0 and position.put_quantity == 0:
@@ -1164,6 +1281,15 @@ class MiddleWayStrategy(Strategy):
                     
                     self.logger.warning(f"Call leg stop loss: {position.symbol} Call@{call_exit.strike}, "
                                        f"Loss: ₹{call_pnl:,.0f} ({call_loss_pct:.0%})")
+
+                    # 🎯 IMMEDIATE HEDGE REBALANCING: Trigger when individual legs exit due to stop loss
+                    if (self.hedge_position and
+                        self.strategy_config.enable_leg_exit_hedge_rebalancing):
+                        self.logger.info(f"🔄 IMMEDIATE HEDGE REBALANCING triggered by {position.symbol} CALL leg stop loss")
+                        hedge_rebalance_signals = self._create_immediate_leg_hedge_rebalance_signals(
+                            current_date, position, "call", call_pnl
+                        )
+                        signals.extend(hedge_rebalance_signals)
             
             # Check PUT leg stop loss
             if position.put_quantity != 0 and position.put_strike and position.put_premium:
@@ -1192,6 +1318,15 @@ class MiddleWayStrategy(Strategy):
                     
                     self.logger.warning(f"Put leg stop loss: {position.symbol} Put@{put_exit.strike}, "
                                        f"Loss: ₹{put_pnl:,.0f} ({put_loss_pct:.0%})")
+
+                    # 🎯 IMMEDIATE HEDGE REBALANCING: Trigger when individual legs exit due to stop loss
+                    if (self.hedge_position and
+                        self.strategy_config.enable_leg_exit_hedge_rebalancing):
+                        self.logger.info(f"🔄 IMMEDIATE HEDGE REBALANCING triggered by {position.symbol} PUT leg stop loss")
+                        hedge_rebalance_signals = self._create_immediate_leg_hedge_rebalance_signals(
+                            current_date, position, "put", put_pnl
+                        )
+                        signals.extend(hedge_rebalance_signals)
             
             # If both legs are closed, remove position from tracking
             if position.call_quantity == 0 and position.put_quantity == 0:
@@ -1683,7 +1818,15 @@ class MiddleWayStrategy(Strategy):
                 # Add to completed positions for analysis
                 self.completed_positions.append(position)
                 del self.positions[position.symbol]
-                
+
+                # 🎯 IMMEDIATE HEDGE REBALANCING: Trigger hedge rebalancing when positions exit
+                # This ensures hedge adjusts immediately when portfolio composition changes
+                if (self.hedge_position and
+                    self.strategy_config.enable_immediate_hedge_rebalancing):
+                    self.logger.info(f"🔄 IMMEDIATE HEDGE REBALANCING triggered by {position.symbol} exit")
+                    hedge_rebalance_signals = self._create_immediate_hedge_rebalance_signals(current_date, position)
+                    signals.extend(hedge_rebalance_signals)
+
                 # Log comprehensive position summary
                 self._log_position_summary(position, current_date)
             
@@ -1711,7 +1854,230 @@ class MiddleWayStrategy(Strategy):
             self.logger.error(f"Error generating exit signals: {e}")
         
         return signals
-    
+
+    def _create_immediate_hedge_rebalance_signals(self, current_date: date, exited_position: PositionState) -> List[TradingSignal]:
+        """
+        Create immediate hedge rebalance signals when a position exits.
+
+        This method analyzes the exited position to determine what exposure was lost
+        and immediately adjusts corresponding hedge legs without waiting for the normal
+        rebalancing window.
+
+        Args:
+            current_date: Date of the exit
+            exited_position: The position that just exited
+
+        Returns:
+            List[TradingSignal]: Hedge adjustment signals
+        """
+        signals = []
+
+        try:
+            if not self.hedge_position:
+                return signals
+
+            # Analyze what exposure was lost
+            lost_call_exposure = 0.0
+            lost_put_exposure = 0.0
+
+            if exited_position.position_type == PositionType.STRANGLE:
+                # Lost both CALL and PUT exposure
+                if exited_position.call_quantity != 0:
+                    lost_call_exposure = exited_position.exposure / 2
+                if exited_position.put_quantity != 0:
+                    lost_put_exposure = exited_position.exposure / 2
+
+            elif exited_position.position_type == PositionType.BULLISH:
+                # Lost PUT exposure (short put position exited)
+                lost_put_exposure = exited_position.exposure
+
+            elif exited_position.position_type == PositionType.BEARISH:
+                # Lost CALL exposure (short call position exited)
+                lost_call_exposure = exited_position.exposure
+
+            self.logger.info(f"  ├─ Lost CALL Exposure: ₹{lost_call_exposure:,.0f}")
+            self.logger.info(f"  ├─ Lost PUT Exposure: ₹{lost_put_exposure:,.0f}")
+
+            # Calculate current and required hedge lots after the exit
+            current_call_lots = self.hedge_position.call_quantity if self.hedge_position.call_quantity > 0 else 0
+            current_put_lots = self.hedge_position.put_quantity if self.hedge_position.put_quantity > 0 else 0
+
+            # Calculate new required lots based on remaining portfolio
+            required_call_lots, required_put_lots = self._calculate_required_hedge_lots_directional(current_date)
+
+            self.logger.info(f"  ├─ Current Hedge - CALL: {current_call_lots}, PUT: {current_put_lots}")
+            self.logger.info(f"  ├─ Required Hedge - CALL: {required_call_lots}, PUT: {required_put_lots}")
+
+            # Only trigger if there's a meaningful difference (avoid micro-adjustments)
+            call_difference = required_call_lots - current_call_lots
+            put_difference = required_put_lots - current_put_lots
+
+            immediate_rebalance_threshold = self.strategy_config.immediate_rebalance_threshold_lots
+
+            symbol = self.strategy_config.hedge_symbol
+            current_spot = self.data_manager.get_stock_price(symbol, current_date)
+
+            if not current_spot:
+                self.logger.error(f"Cannot get NIFTY spot price for immediate hedge rebalancing")
+                return signals
+
+            # Handle CALL hedge adjustment
+            if abs(call_difference) >= immediate_rebalance_threshold:
+                call_signals = self._handle_call_hedge_rebalancing(
+                    current_date, symbol, self.hedge_position, current_spot,
+                    current_call_lots, required_call_lots
+                )
+                signals.extend(call_signals)
+
+            # Handle PUT hedge adjustment
+            if abs(put_difference) >= immediate_rebalance_threshold:
+                put_signals = self._handle_put_hedge_rebalancing(
+                    current_date, symbol, self.hedge_position, current_spot,
+                    current_put_lots, required_put_lots
+                )
+                signals.extend(put_signals)
+
+            # Update rebalance tracking to prevent conflicting with normal rebalancing
+            if signals:
+                self.last_hedge_rebalance_date = current_date
+                self.hedge_rebalance_history[current_date] = {
+                    'trigger': 'immediate_exit',
+                    'exited_symbol': exited_position.symbol,
+                    'exited_position_type': exited_position.position_type.value,
+                    'lost_call_exposure': lost_call_exposure,
+                    'lost_put_exposure': lost_put_exposure,
+                    'call_adjustment': call_difference,
+                    'put_adjustment': put_difference,
+                    'signals_generated': len(signals),
+                    'remaining_positions': len(self.positions)
+                }
+
+                self.logger.info(f"  └─ Immediate Hedge Rebalancing: {len(signals)} signals generated")
+            else:
+                self.logger.info(f"  └─ No immediate hedge adjustment needed (differences below threshold)")
+
+        except Exception as e:
+            self.logger.error(f"Error creating immediate hedge rebalance signals: {e}")
+
+        return signals
+
+    def _create_immediate_leg_hedge_rebalance_signals(self, current_date: date, position: PositionState,
+                                                    closed_leg: str, leg_pnl: float) -> List[TradingSignal]:
+        """
+        Create immediate hedge rebalance signals when an individual leg exits.
+
+        This method handles partial hedge adjustments when only one leg of a position
+        closes (due to profit booking or stop loss) while the other leg remains active.
+
+        Args:
+            current_date: Date of the leg exit
+            position: The position that had a leg close
+            closed_leg: Which leg closed ("call" or "put")
+            leg_pnl: P&L of the closed leg
+
+        Returns:
+            List[TradingSignal]: Hedge adjustment signals
+        """
+        signals = []
+
+        try:
+            if not self.hedge_position:
+                return signals
+
+            # Calculate exposure change from the closed leg
+            lost_call_exposure = 0.0
+            lost_put_exposure = 0.0
+
+            if closed_leg == "call":
+                if position.position_type == PositionType.STRANGLE:
+                    # Lost half the exposure (CALL side of strangle)
+                    lost_call_exposure = position.exposure / 2
+                elif position.position_type == PositionType.BEARISH:
+                    # Lost all CALL exposure (entire bearish position was CALL-only)
+                    lost_call_exposure = position.exposure
+                    # Position becomes inactive after CALL leg closes
+                    position.position_type = PositionType.STRANGLE  # Reset for consistency
+
+            elif closed_leg == "put":
+                if position.position_type == PositionType.STRANGLE:
+                    # Lost half the exposure (PUT side of strangle)
+                    lost_put_exposure = position.exposure / 2
+                elif position.position_type == PositionType.BULLISH:
+                    # Lost all PUT exposure (entire bullish position was PUT-only)
+                    lost_put_exposure = position.exposure
+                    # Position becomes inactive after PUT leg closes
+                    position.position_type = PositionType.STRANGLE  # Reset for consistency
+
+            self.logger.info(f"  ├─ {closed_leg.upper()} Leg Closed: Loss ₹{lost_call_exposure + lost_put_exposure:,.0f} exposure")
+            self.logger.info(f"  ├─ Lost CALL Exposure: ₹{lost_call_exposure:,.0f}")
+            self.logger.info(f"  ├─ Lost PUT Exposure: ₹{lost_put_exposure:,.0f}")
+
+            # Calculate current and required hedge lots after the leg exit
+            current_call_lots = self.hedge_position.call_quantity if self.hedge_position.call_quantity > 0 else 0
+            current_put_lots = self.hedge_position.put_quantity if self.hedge_position.put_quantity > 0 else 0
+
+            # Calculate new required lots based on remaining portfolio
+            required_call_lots, required_put_lots = self._calculate_required_hedge_lots_directional(current_date)
+
+            self.logger.info(f"  ├─ Current Hedge - CALL: {current_call_lots}, PUT: {current_put_lots}")
+            self.logger.info(f"  ├─ Required Hedge - CALL: {required_call_lots}, PUT: {required_put_lots}")
+
+            # Only trigger if there's a meaningful difference
+            call_difference = required_call_lots - current_call_lots
+            put_difference = required_put_lots - current_put_lots
+
+            immediate_rebalance_threshold = self.strategy_config.immediate_rebalance_threshold_lots
+
+            symbol = self.strategy_config.hedge_symbol
+            current_spot = self.data_manager.get_stock_price(symbol, current_date)
+
+            if not current_spot:
+                self.logger.error(f"Cannot get NIFTY spot price for immediate leg hedge rebalancing")
+                return signals
+
+            # Focus on the relevant hedge leg that corresponds to the closed position leg
+            if closed_leg == "call" and abs(call_difference) >= immediate_rebalance_threshold:
+                # CALL leg closed, adjust CALL hedge
+                call_signals = self._handle_call_hedge_rebalancing(
+                    current_date, symbol, self.hedge_position, current_spot,
+                    current_call_lots, required_call_lots
+                )
+                signals.extend(call_signals)
+
+            elif closed_leg == "put" and abs(put_difference) >= immediate_rebalance_threshold:
+                # PUT leg closed, adjust PUT hedge
+                put_signals = self._handle_put_hedge_rebalancing(
+                    current_date, symbol, self.hedge_position, current_spot,
+                    current_put_lots, required_put_lots
+                )
+                signals.extend(put_signals)
+
+            # Update rebalance tracking
+            if signals:
+                self.last_hedge_rebalance_date = current_date
+                self.hedge_rebalance_history[current_date] = {
+                    'trigger': 'immediate_leg_exit',
+                    'position_symbol': position.symbol,
+                    'closed_leg': closed_leg,
+                    'leg_pnl': leg_pnl,
+                    'lost_call_exposure': lost_call_exposure,
+                    'lost_put_exposure': lost_put_exposure,
+                    'call_adjustment': call_difference if closed_leg == "call" else 0,
+                    'put_adjustment': put_difference if closed_leg == "put" else 0,
+                    'signals_generated': len(signals),
+                    'remaining_positions': len(self.positions),
+                    'position_still_active': position.call_quantity != 0 or position.put_quantity != 0
+                }
+
+                self.logger.info(f"  └─ Immediate {closed_leg.upper()} Hedge Adjustment: {len(signals)} signals generated")
+            else:
+                self.logger.info(f"  └─ No immediate {closed_leg.upper()} hedge adjustment needed (difference below threshold)")
+
+        except Exception as e:
+            self.logger.error(f"Error creating immediate leg hedge rebalance signals: {e}")
+
+        return signals
+
     def _generate_hedge_signals(self, current_date: date) -> List[TradingSignal]:
         """
         Generate hedge signals for NIFTY positions with dynamic rebalancing.
@@ -1928,6 +2294,7 @@ class MiddleWayStrategy(Strategy):
             # This is intentionally conservative - rebalancing will fix any under-hedging
             self.logger.info(f"  ⚡ DYNAMIC REBALANCING: Hedge will auto-adjust on trading days 2-3 of month")
             
+            # Create hedge position with enhanced cost basis tracking
             self.hedge_position = PositionState(
                 symbol=symbol,
                 entry_date=current_date,
@@ -1937,12 +2304,20 @@ class MiddleWayStrategy(Strategy):
                 put_strike=put_strike,
                 call_premium=call_price,
                 put_premium=put_price,
-                call_quantity=lots,  # Positive for long positions
-                put_quantity=lots,   # Positive for long positions
+                call_quantity=0,  # Will be set by add_call_entry method
+                put_quantity=0,   # Will be set by add_put_entry method
                 lot_size=lot_size,
                 entry_spot_price=spot_price,
                 current_spot_price=spot_price
             )
+
+            # Add initial entries using enhanced cost basis tracking
+            self.hedge_position.add_call_entry(current_date, call_strike, call_price, lots, lot_size)
+            self.hedge_position.add_put_entry(current_date, put_strike, put_price, lots, lot_size)
+
+            # Log cost basis summary
+            self.logger.info(f"  ├─ {self.hedge_position.get_call_cost_basis_summary()}")
+            self.logger.info(f"  └─ {self.hedge_position.get_put_cost_basis_summary()}")
             
             # Create BUY signals for hedge (long positions)
             call_signal = TradingSignal(
@@ -2057,46 +2432,298 @@ class MiddleWayStrategy(Strategy):
         return signals
     
     def _calculate_position_pnl(self, position: PositionState, current_date: date) -> float:
-        """Calculate current P&L for a position."""
+        """Calculate current P&L for a position using weighted average cost basis."""
         total_pnl = 0.0
-        
+
         try:
-            # Calculate call leg P&L
-            if position.call_quantity != 0 and position.call_strike:
-                current_call_price = self.data_manager.get_option_price(
-                    position.symbol, position.call_strike, position.expiry, "call", current_date
-                )
-                if current_call_price:
-                    # Handle both LONG and SHORT positions correctly
-                    if position.position_type == PositionType.HEDGE or position.call_quantity > 0:
-                        # LONG position: profit when option price increases
-                        call_pnl = (current_call_price - position.call_premium) * abs(position.call_quantity)
-                    else:
-                        # SHORT position: profit when option price decreases
-                        call_pnl = (position.call_premium - current_call_price) * abs(position.call_quantity)
-                    call_pnl *= position.lot_size
-                    total_pnl += call_pnl
+            # Calculate call leg P&L using weighted average cost basis
+            if position.call_quantity != 0:
+                call_pnl = self._calculate_call_leg_pnl(position, current_date)
+                total_pnl += call_pnl
             
-            # Calculate put leg P&L
-            if position.put_quantity != 0 and position.put_strike:
-                current_put_price = self.data_manager.get_option_price(
-                    position.symbol, position.put_strike, position.expiry, "put", current_date
-                )
-                if current_put_price:
-                    # Handle both LONG and SHORT positions correctly
-                    if position.position_type == PositionType.HEDGE or position.put_quantity > 0:
-                        # LONG position: profit when option price increases
-                        put_pnl = (current_put_price - position.put_premium) * abs(position.put_quantity)
-                    else:
-                        # SHORT position: profit when option price decreases
-                        put_pnl = (position.put_premium - current_put_price) * abs(position.put_quantity)
-                    put_pnl *= position.lot_size
-                    total_pnl += put_pnl
+            # Calculate put leg P&L using weighted average cost basis
+            if position.put_quantity != 0:
+                put_pnl = self._calculate_put_leg_pnl(position, current_date)
+                total_pnl += put_pnl
             
         except Exception as e:
             self.logger.error(f"Error calculating P&L for {position.symbol}: {e}")
-        
+
         return total_pnl
+
+    def _calculate_call_leg_pnl(self, position: PositionState, current_date: date) -> float:
+        """Calculate call leg P&L using weighted average cost basis for multi-entry positions."""
+        try:
+            # For positions with multiple entries, use weighted average cost
+            if len(position.call_entries) > 1 and position.call_weighted_avg_price:
+                avg_entry_price = position.call_weighted_avg_price
+                self.logger.debug(f"Using weighted avg call price: ₹{avg_entry_price:.2f} ({len(position.call_entries)} entries)")
+            elif position.call_premium:
+                # Single entry - use original premium
+                avg_entry_price = position.call_premium
+                self.logger.debug(f"Using single call entry price: ₹{avg_entry_price:.2f}")
+            else:
+                return 0.0
+
+            # For hedge positions with multiple strikes, we need to calculate current value differently
+            if position.position_type == PositionType.HEDGE and len(position.call_entries) > 1:
+                # Calculate total current value across all call entries
+                total_current_value = 0.0
+                for entry in position.call_entries:
+                    current_price = self.data_manager.get_option_price(
+                        position.symbol, entry['strike'], position.expiry, "call", current_date
+                    )
+                    if current_price:
+                        current_value = current_price * entry['quantity'] * entry['lot_size']
+                        total_current_value += current_value
+
+                # P&L = Current Total Value - Total Cost Basis
+                call_pnl = total_current_value - position.call_total_cost_basis
+                self.logger.debug(f"Multi-entry call P&L: ₹{total_current_value:,.0f} - ₹{position.call_total_cost_basis:,.0f} = ₹{call_pnl:,.0f}")
+                return call_pnl
+
+            else:
+                # Single strike or single entry - use traditional calculation
+                # Get current market price (use first strike if multiple entries exist)
+                strike_to_use = position.call_strike
+                if position.call_entries and not strike_to_use:
+                    strike_to_use = position.call_entries[0]['strike']
+
+                current_call_price = self.data_manager.get_option_price(
+                    position.symbol, strike_to_use, position.expiry, "call", current_date
+                )
+
+                if current_call_price:
+                    # Handle LONG vs SHORT positions
+                    if position.position_type == PositionType.HEDGE or position.call_quantity > 0:
+                        # LONG position: P&L = (Current Price - Avg Entry Price) × Quantity × Lot Size
+                        call_pnl = (current_call_price - avg_entry_price) * abs(position.call_quantity) * position.lot_size
+                    else:
+                        # SHORT position: P&L = (Avg Entry Price - Current Price) × Quantity × Lot Size
+                        call_pnl = (avg_entry_price - current_call_price) * abs(position.call_quantity) * position.lot_size
+
+                    self.logger.debug(f"Call P&L: (₹{current_call_price:.2f} - ₹{avg_entry_price:.2f}) × {abs(position.call_quantity)} × {position.lot_size} = ₹{call_pnl:,.0f}")
+                    return call_pnl
+
+        except Exception as e:
+            self.logger.error(f"Error calculating call leg P&L: {e}")
+
+        return 0.0
+
+    def _calculate_put_leg_pnl(self, position: PositionState, current_date: date) -> float:
+        """Calculate put leg P&L using weighted average cost basis for multi-entry positions."""
+        try:
+            # For positions with multiple entries, use weighted average cost
+            if len(position.put_entries) > 1 and position.put_weighted_avg_price:
+                avg_entry_price = position.put_weighted_avg_price
+                self.logger.debug(f"Using weighted avg put price: ₹{avg_entry_price:.2f} ({len(position.put_entries)} entries)")
+            elif position.put_premium:
+                # Single entry - use original premium
+                avg_entry_price = position.put_premium
+                self.logger.debug(f"Using single put entry price: ₹{avg_entry_price:.2f}")
+            else:
+                return 0.0
+
+            # For hedge positions with multiple strikes, we need to calculate current value differently
+            if position.position_type == PositionType.HEDGE and len(position.put_entries) > 1:
+                # Calculate total current value across all put entries
+                total_current_value = 0.0
+                for entry in position.put_entries:
+                    current_price = self.data_manager.get_option_price(
+                        position.symbol, entry['strike'], position.expiry, "put", current_date
+                    )
+                    if current_price:
+                        current_value = current_price * entry['quantity'] * entry['lot_size']
+                        total_current_value += current_value
+
+                # P&L = Current Total Value - Total Cost Basis
+                put_pnl = total_current_value - position.put_total_cost_basis
+                self.logger.debug(f"Multi-entry put P&L: ₹{total_current_value:,.0f} - ₹{position.put_total_cost_basis:,.0f} = ₹{put_pnl:,.0f}")
+                return put_pnl
+
+            else:
+                # Single strike or single entry - use traditional calculation
+                # Get current market price (use first strike if multiple entries exist)
+                strike_to_use = position.put_strike
+                if position.put_entries and not strike_to_use:
+                    strike_to_use = position.put_entries[0]['strike']
+
+                current_put_price = self.data_manager.get_option_price(
+                    position.symbol, strike_to_use, position.expiry, "put", current_date
+                )
+
+                if current_put_price:
+                    # Handle LONG vs SHORT positions
+                    if position.position_type == PositionType.HEDGE or position.put_quantity > 0:
+                        # LONG position: P&L = (Current Price - Avg Entry Price) × Quantity × Lot Size
+                        put_pnl = (current_put_price - avg_entry_price) * abs(position.put_quantity) * position.lot_size
+                    else:
+                        # SHORT position: P&L = (Avg Entry Price - Current Price) × Quantity × Lot Size
+                        put_pnl = (avg_entry_price - current_put_price) * abs(position.put_quantity) * position.lot_size
+
+                    self.logger.debug(f"Put P&L: (₹{current_put_price:.2f} - ₹{avg_entry_price:.2f}) × {abs(position.put_quantity)} × {position.lot_size} = ₹{put_pnl:,.0f}")
+                    return put_pnl
+
+        except Exception as e:
+            self.logger.error(f"Error calculating put leg P&L: {e}")
+
+        return 0.0
+
+    def verify_hedge_pnl_calculation(self, position: PositionState, current_date: date) -> Dict[str, Any]:
+        """Comprehensive verification of hedge P&L calculation for debugging."""
+        verification = {
+            'symbol': position.symbol,
+            'position_type': position.position_type.value,
+            'verification_date': current_date,
+            'call_analysis': {},
+            'put_analysis': {},
+            'summary': {}
+        }
+
+        try:
+            # Call leg verification
+            if position.call_quantity > 0:
+                call_verification = {
+                    'total_quantity': position.call_quantity,
+                    'entries': len(position.call_entries),
+                    'total_cost_basis': position.call_total_cost_basis,
+                    'weighted_avg_price': position.call_weighted_avg_price,
+                    'entry_details': []
+                }
+
+                total_current_value = 0.0
+                for i, entry in enumerate(position.call_entries, 1):
+                    current_price = self.data_manager.get_option_price(
+                        position.symbol, entry['strike'], position.expiry, "call", current_date
+                    )
+                    if current_price:
+                        current_value = current_price * entry['quantity'] * entry['lot_size']
+                        total_current_value += current_value
+
+                        entry_pnl = current_value - entry['cost']
+                        entry_details = {
+                            'entry_num': i,
+                            'date': entry['date'],
+                            'strike': entry['strike'],
+                            'entry_price': entry['price'],
+                            'current_price': current_price,
+                            'quantity': entry['quantity'],
+                            'lot_size': entry['lot_size'],
+                            'entry_cost': entry['cost'],
+                            'current_value': current_value,
+                            'entry_pnl': entry_pnl
+                        }
+                        call_verification['entry_details'].append(entry_details)
+
+                call_verification['total_current_value'] = total_current_value
+                call_verification['calculated_pnl'] = total_current_value - position.call_total_cost_basis
+                call_verification['method_pnl'] = self._calculate_call_leg_pnl(position, current_date)
+                call_verification['pnl_match'] = abs(call_verification['calculated_pnl'] - call_verification['method_pnl']) < 1.0
+
+                verification['call_analysis'] = call_verification
+
+            # Put leg verification
+            if position.put_quantity > 0:
+                put_verification = {
+                    'total_quantity': position.put_quantity,
+                    'entries': len(position.put_entries),
+                    'total_cost_basis': position.put_total_cost_basis,
+                    'weighted_avg_price': position.put_weighted_avg_price,
+                    'entry_details': []
+                }
+
+                total_current_value = 0.0
+                for i, entry in enumerate(position.put_entries, 1):
+                    current_price = self.data_manager.get_option_price(
+                        position.symbol, entry['strike'], position.expiry, "put", current_date
+                    )
+                    if current_price:
+                        current_value = current_price * entry['quantity'] * entry['lot_size']
+                        total_current_value += current_value
+
+                        entry_pnl = current_value - entry['cost']
+                        entry_details = {
+                            'entry_num': i,
+                            'date': entry['date'],
+                            'strike': entry['strike'],
+                            'entry_price': entry['price'],
+                            'current_price': current_price,
+                            'quantity': entry['quantity'],
+                            'lot_size': entry['lot_size'],
+                            'entry_cost': entry['cost'],
+                            'current_value': current_value,
+                            'entry_pnl': entry_pnl
+                        }
+                        put_verification['entry_details'].append(entry_details)
+
+                put_verification['total_current_value'] = total_current_value
+                put_verification['calculated_pnl'] = total_current_value - position.put_total_cost_basis
+                put_verification['method_pnl'] = self._calculate_put_leg_pnl(position, current_date)
+                put_verification['pnl_match'] = abs(put_verification['calculated_pnl'] - put_verification['method_pnl']) < 1.0
+
+                verification['put_analysis'] = put_verification
+
+            # Summary verification
+            total_calculated_pnl = verification['call_analysis'].get('calculated_pnl', 0) + verification['put_analysis'].get('calculated_pnl', 0)
+            method_total_pnl = self._calculate_position_pnl(position, current_date)
+
+            verification['summary'] = {
+                'total_calculated_pnl': total_calculated_pnl,
+                'method_total_pnl': method_total_pnl,
+                'total_pnl_match': abs(total_calculated_pnl - method_total_pnl) < 1.0,
+                'verification_passed': verification['call_analysis'].get('pnl_match', True) and verification['put_analysis'].get('pnl_match', True)
+            }
+
+        except Exception as e:
+            verification['error'] = str(e)
+            self.logger.error(f"Error in P&L verification: {e}")
+
+        return verification
+
+    def log_hedge_pnl_verification(self, position: PositionState, current_date: date) -> None:
+        """Log comprehensive P&L verification for hedge positions."""
+        verification = self.verify_hedge_pnl_calculation(position, current_date)
+
+        self.logger.info(f"🔍 HEDGE P&L VERIFICATION - {current_date}")
+        self.logger.info(f"  Symbol: {verification['symbol']} | Type: {verification['position_type']}")
+
+        if 'call_analysis' in verification and verification['call_analysis']:
+            call = verification['call_analysis']
+            self.logger.info(f"  📞 CALL LEG ANALYSIS:")
+            self.logger.info(f"    ├─ Total Quantity: {call['total_quantity']} | Entries: {call['entries']}")
+            self.logger.info(f"    ├─ Total Cost Basis: ₹{call['total_cost_basis']:,.0f}")
+            self.logger.info(f"    ├─ Weighted Avg Price: ₹{call['weighted_avg_price']:.2f}")
+            self.logger.info(f"    ├─ Current Total Value: ₹{call['total_current_value']:,.0f}")
+            self.logger.info(f"    ├─ Calculated P&L: ₹{call['calculated_pnl']:,.0f}")
+            self.logger.info(f"    ├─ Method P&L: ₹{call['method_pnl']:,.0f}")
+            self.logger.info(f"    └─ P&L Match: {'✅' if call['pnl_match'] else '❌'}")
+
+            for entry in call['entry_details']:
+                self.logger.info(f"      Entry {entry['entry_num']}: {entry['strike']} @ ₹{entry['entry_price']:.2f} → ₹{entry['current_price']:.2f} | P&L: ₹{entry['entry_pnl']:,.0f}")
+
+        if 'put_analysis' in verification and verification['put_analysis']:
+            put = verification['put_analysis']
+            self.logger.info(f"  📱 PUT LEG ANALYSIS:")
+            self.logger.info(f"    ├─ Total Quantity: {put['total_quantity']} | Entries: {put['entries']}")
+            self.logger.info(f"    ├─ Total Cost Basis: ₹{put['total_cost_basis']:,.0f}")
+            self.logger.info(f"    ├─ Weighted Avg Price: ₹{put['weighted_avg_price']:.2f}")
+            self.logger.info(f"    ├─ Current Total Value: ₹{put['total_current_value']:,.0f}")
+            self.logger.info(f"    ├─ Calculated P&L: ₹{put['calculated_pnl']:,.0f}")
+            self.logger.info(f"    ├─ Method P&L: ₹{put['method_pnl']:,.0f}")
+            self.logger.info(f"    └─ P&L Match: {'✅' if put['pnl_match'] else '❌'}")
+
+            for entry in put['entry_details']:
+                self.logger.info(f"      Entry {entry['entry_num']}: {entry['strike']} @ ₹{entry['entry_price']:.2f} → ₹{entry['current_price']:.2f} | P&L: ₹{entry['entry_pnl']:,.0f}")
+
+        summary = verification['summary']
+        self.logger.info(f"  📊 SUMMARY:")
+        self.logger.info(f"    ├─ Total Calculated P&L: ₹{summary['total_calculated_pnl']:,.0f}")
+        self.logger.info(f"    ├─ Method Total P&L: ₹{summary['method_total_pnl']:,.0f}")
+        self.logger.info(f"    ├─ Total P&L Match: {'✅' if summary['total_pnl_match'] else '❌'}")
+        self.logger.info(f"    └─ Verification Status: {'✅ PASSED' if summary['verification_passed'] else '❌ FAILED'}")
+
+        if not summary['verification_passed']:
+            self.logger.error(f"🚨 P&L VERIFICATION FAILED - Manual review required!")
     
     def _calculate_leg_pnl(self, position: PositionState, leg: str, current_date: date) -> Tuple[float, float]:
         """Calculate P&L and profit percentage for a specific leg.
@@ -2546,6 +3173,11 @@ class MiddleWayStrategy(Strategy):
             if not self.hedge_position:
                 return False
 
+            # Check if directional hedge rebalancing is enabled
+            if not self.strategy_config.enable_directional_hedge_rebalancing:
+                self.logger.debug(f"Directional hedge rebalancing disabled in configuration")
+                return False
+
             # Only rebalance on specific days of the month (Days 2-3)
             month_start = date(current_date.year, current_date.month, 1)
             trading_dates = self.data_manager.get_trading_dates(month_start, current_date)
@@ -2571,8 +3203,8 @@ class MiddleWayStrategy(Strategy):
             if current_hedge_lots <= 0 or required_hedge_lots <= 0:
                 return False
 
-            # Calculate rebalancing threshold (25% difference triggers rebalance)
-            rebalance_threshold = 0.25
+            # Calculate rebalancing threshold (configurable percentage triggers rebalance)
+            rebalance_threshold = self.strategy_config.directional_rebalance_threshold_pct
             lots_difference = abs(required_hedge_lots - current_hedge_lots)
             difference_pct = lots_difference / current_hedge_lots
 
@@ -2600,44 +3232,100 @@ class MiddleWayStrategy(Strategy):
         # to track multiple hedge entries if needed
         return max(self.hedge_position.call_quantity, self.hedge_position.put_quantity)
 
-    def _calculate_required_hedge_lots(self, current_date: date) -> int:
-        """Calculate the required hedge lots based on current portfolio exposure."""
+    def _calculate_directional_exposure(self, current_date: date) -> Tuple[float, float]:
+        """Calculate separate CALL and PUT exposure from active portfolio positions.
+
+        Returns:
+            Tuple[float, float]: (call_exposure, put_exposure)
+        """
+        call_exposure = 0.0
+        put_exposure = 0.0
+
+        try:
+            for position in self.positions.values():
+                # Calculate exposure based on position type and active legs
+                if position.position_type == PositionType.STRANGLE:
+                    # Strangle: both CALL and PUT exposure
+                    if position.call_quantity != 0:
+                        call_exposure += position.exposure / 2  # Split exposure between legs
+                    if position.put_quantity != 0:
+                        put_exposure += position.exposure / 2
+
+                elif position.position_type == PositionType.BULLISH:
+                    # Bullish (short put only): PUT exposure
+                    if position.put_quantity != 0:
+                        put_exposure += position.exposure
+
+                elif position.position_type == PositionType.BEARISH:
+                    # Bearish (short call only): CALL exposure
+                    if position.call_quantity != 0:
+                        call_exposure += position.exposure
+
+            self.logger.debug(f"Directional exposure: CALL ₹{call_exposure:,.0f}, PUT ₹{put_exposure:,.0f}")
+
+        except Exception as e:
+            self.logger.error(f"Error calculating directional exposure: {e}")
+
+        return call_exposure, put_exposure
+
+    def _calculate_required_hedge_lots_directional(self, current_date: date) -> Tuple[int, int]:
+        """Calculate required hedge lots separately for CALL and PUT legs.
+
+        Returns:
+            Tuple[int, int]: (required_call_lots, required_put_lots)
+        """
         try:
             if not self.hedge_position:
-                return 0
+                return 0, 0
 
             symbol = self.strategy_config.hedge_symbol
             spot_price = self.data_manager.get_stock_price(symbol, current_date)
             lot_size = self.data_manager.get_lot_size(symbol, current_date)
 
             if not spot_price or not lot_size:
-                return 0
+                return 0, 0
 
-            # Calculate total exposure from all active stock positions
-            total_exposure = 0
-            for position in self.positions.values():
-                total_exposure += position.exposure
+            # Get directional exposure
+            call_exposure, put_exposure = self._calculate_directional_exposure(current_date)
 
-            if total_exposure == 0:
-                return 1  # Minimum hedge
-
-            # Calculate required hedge lots for 100% coverage
-            hedge_coverage_ratio = 1.0
+            # Calculate hedge lots for each direction
+            hedge_coverage_ratio = self.strategy_config.hedge_coverage_ratio
             nifty_exposure_per_lot = spot_price * lot_size
-            calculated_lots = max(1, int((total_exposure * hedge_coverage_ratio) / nifty_exposure_per_lot))
 
-            # Cap at reasonable maximum to prevent over-hedging
-            required_lots = min(calculated_lots, 20)
+            # CALL hedge lots based on CALL exposure
+            if call_exposure > 0:
+                call_lots = max(1, int((call_exposure * hedge_coverage_ratio) / nifty_exposure_per_lot))
+                call_lots = min(call_lots, self.strategy_config.max_hedge_lots_per_leg)
+            else:
+                call_lots = 0
 
-            self.logger.debug(f"Required hedge calculation: {total_exposure:,.0f} exposure / {nifty_exposure_per_lot:,.0f} per lot = {required_lots} lots")
-            return required_lots
+            # PUT hedge lots based on PUT exposure
+            if put_exposure > 0:
+                put_lots = max(1, int((put_exposure * hedge_coverage_ratio) / nifty_exposure_per_lot))
+                put_lots = min(put_lots, self.strategy_config.max_hedge_lots_per_leg)
+            else:
+                put_lots = 0
+
+            self.logger.debug(f"Required directional hedge: CALL {call_lots} lots (₹{call_exposure:,.0f}), PUT {put_lots} lots (₹{put_exposure:,.0f})")
+            return call_lots, put_lots
+
+        except Exception as e:
+            self.logger.error(f"Error calculating directional hedge lots: {e}")
+            return 0, 0
+
+    def _calculate_required_hedge_lots(self, current_date: date) -> int:
+        """Calculate the required hedge lots based on current portfolio exposure (legacy method)."""
+        try:
+            call_lots, put_lots = self._calculate_required_hedge_lots_directional(current_date)
+            total_lots = max(call_lots, put_lots)  # Use maximum for backward compatibility
+            return total_lots
 
         except Exception as e:
             self.logger.error(f"Error calculating required hedge lots: {e}")
             return 0
 
     def _create_hedge_rebalance_signals(self, current_date: date) -> List[TradingSignal]:
-        """Create signals to rebalance existing NIFTY hedge position."""
+        """Create signals to rebalance existing NIFTY hedge position with directional logic."""
         signals = []
 
         try:
@@ -2645,142 +3333,299 @@ class MiddleWayStrategy(Strategy):
                 self.logger.warning(f"No hedge position to rebalance on {current_date}")
                 return signals
 
-            current_lots = self._get_current_hedge_lots()
-            required_lots = self._calculate_required_hedge_lots(current_date)
+            # Get current directional hedge requirements
+            required_call_lots, required_put_lots = self._calculate_required_hedge_lots_directional(current_date)
+            current_call_lots = self.hedge_position.call_quantity if self.hedge_position.call_quantity > 0 else 0
+            current_put_lots = self.hedge_position.put_quantity if self.hedge_position.put_quantity > 0 else 0
 
-            if current_lots <= 0 or required_lots <= 0:
-                self.logger.warning(f"Invalid lot calculation: current={current_lots}, required={required_lots}")
-                return signals
-
-            # Calculate the adjustment needed
-            lots_difference = required_lots - current_lots
-            abs_difference = abs(lots_difference)
-
-            # Log rebalancing decision
-            self.logger.info(f"🔄 HEDGE REBALANCING ANALYSIS - {current_date}")
-            self.logger.info(f"  ├─ Current Hedge: {current_lots} lots")
-            self.logger.info(f"  ├─ Required Hedge: {required_lots} lots")
-            self.logger.info(f"  ├─ Adjustment Needed: {lots_difference:+d} lots")
+            # Log directional rebalancing analysis
+            self.logger.info(f"🔄 DIRECTIONAL HEDGE REBALANCING - {current_date}")
+            self.logger.info(f"  ├─ Current CALL Hedge: {current_call_lots} lots")
+            self.logger.info(f"  ├─ Required CALL Hedge: {required_call_lots} lots")
+            self.logger.info(f"  ├─ Current PUT Hedge: {current_put_lots} lots")
+            self.logger.info(f"  ├─ Required PUT Hedge: {required_put_lots} lots")
 
             symbol = self.strategy_config.hedge_symbol
             position = self.hedge_position
 
-            if lots_difference > 0:
-                # Need to INCREASE hedge exposure (BUY more hedge)
-                self.logger.info(f"  ├─ Action: INCREASE hedge by {abs_difference} lots")
-
-                # Get current market prices for the existing strikes
-                if position.call_strike and position.put_strike:
-                    call_price = self.data_manager.get_option_price(symbol, position.call_strike, position.expiry, "call", current_date)
-                    put_price = self.data_manager.get_option_price(symbol, position.put_strike, position.expiry, "put", current_date)
-
-                    if call_price and put_price:
-                        # Generate BUY signals to increase hedge exposure
-                        call_signal = TradingSignal(
-                            symbol=symbol,
-                            strike=position.call_strike,
-                            expiry=position.expiry,
-                            option_type=OptionType.CALL,
-                            action=SignalAction.BUY,
-                            quantity=abs_difference,
-                            reason=f"Hedge rebalance: Increase call hedge by {abs_difference} lots (current: {current_lots} → target: {required_lots})",
-                            metadata={"position_type": "hedge_rebalance", "hedge_leg": "call", "rebalance_type": "increase"}
-                        )
-
-                        put_signal = TradingSignal(
-                            symbol=symbol,
-                            strike=position.put_strike,
-                            expiry=position.expiry,
-                            option_type=OptionType.PUT,
-                            action=SignalAction.BUY,
-                            quantity=abs_difference,
-                            reason=f"Hedge rebalance: Increase put hedge by {abs_difference} lots (current: {current_lots} → target: {required_lots})",
-                            metadata={"position_type": "hedge_rebalance", "hedge_leg": "put", "rebalance_type": "increase"}
-                        )
-
-                        signals.extend([call_signal, put_signal])
-
-                        # Update hedge position quantities
-                        position.call_quantity += abs_difference
-                        position.put_quantity += abs_difference
-
-                        # Log detailed rebalancing action
-                        total_premium = (call_price + put_price) * abs_difference * position.lot_size
-                        self.logger.info(f"  ├─ BUY {abs_difference} Call@{position.call_strike} @ ₹{call_price:.2f}")
-                        self.logger.info(f"  ├─ BUY {abs_difference} Put@{position.put_strike} @ ₹{put_price:.2f}")
-                        self.logger.info(f"  └─ Additional Premium: ₹{total_premium:,.0f}")
-
-            elif lots_difference < 0:
-                # Need to DECREASE hedge exposure (SELL some hedge)
-                self.logger.info(f"  ├─ Action: DECREASE hedge by {abs_difference} lots")
-
-                # Get current market prices for the existing strikes
-                if position.call_strike and position.put_strike:
-                    call_price = self.data_manager.get_option_price(symbol, position.call_strike, position.expiry, "call", current_date)
-                    put_price = self.data_manager.get_option_price(symbol, position.put_strike, position.expiry, "put", current_date)
-
-                    if call_price and put_price:
-                        # Ensure we don't sell more than we have
-                        sellable_lots = min(abs_difference, current_lots)
-
-                        # Generate SELL signals to decrease hedge exposure
-                        call_signal = TradingSignal(
-                            symbol=symbol,
-                            strike=position.call_strike,
-                            expiry=position.expiry,
-                            option_type=OptionType.CALL,
-                            action=SignalAction.SELL,
-                            quantity=sellable_lots,
-                            reason=f"Hedge rebalance: Decrease call hedge by {sellable_lots} lots (current: {current_lots} → target: {required_lots})",
-                            metadata={"position_type": "hedge_rebalance", "hedge_leg": "call", "rebalance_type": "decrease"}
-                        )
-
-                        put_signal = TradingSignal(
-                            symbol=symbol,
-                            strike=position.put_strike,
-                            expiry=position.expiry,
-                            option_type=OptionType.PUT,
-                            action=SignalAction.SELL,
-                            quantity=sellable_lots,
-                            reason=f"Hedge rebalance: Decrease put hedge by {sellable_lots} lots (current: {current_lots} → target: {required_lots})",
-                            metadata={"position_type": "hedge_rebalance", "hedge_leg": "put", "rebalance_type": "decrease"}
-                        )
-
-                        signals.extend([call_signal, put_signal])
-
-                        # Update hedge position quantities
-                        position.call_quantity = max(0, position.call_quantity - sellable_lots)
-                        position.put_quantity = max(0, position.put_quantity - sellable_lots)
-
-                        # Log detailed rebalancing action
-                        proceeds = (call_price + put_price) * sellable_lots * position.lot_size
-                        self.logger.info(f"  ├─ SELL {sellable_lots} Call@{position.call_strike} @ ₹{call_price:.2f}")
-                        self.logger.info(f"  ├─ SELL {sellable_lots} Put@{position.put_strike} @ ₹{put_price:.2f}")
-                        self.logger.info(f"  └─ Proceeds: ₹{proceeds:,.0f}")
-
-            else:
-                # No adjustment needed
-                self.logger.info(f"  └─ Action: NO CHANGE required (perfect balance)")
+            # Get current NIFTY spot price for fresh strike calculation
+            current_spot = self.data_manager.get_stock_price(symbol, current_date)
+            if not current_spot:
+                self.logger.error(f"Cannot get current NIFTY spot price for rebalancing")
                 return signals
 
+            # Handle CALL hedge rebalancing
+            call_signals = self._handle_call_hedge_rebalancing(
+                current_date, symbol, position, current_spot, current_call_lots, required_call_lots
+            )
+            signals.extend(call_signals)
+
+            # Handle PUT hedge rebalancing
+            put_signals = self._handle_put_hedge_rebalancing(
+                current_date, symbol, position, current_spot, current_put_lots, required_put_lots
+            )
+            signals.extend(put_signals)
+
             # Record rebalancing activity for tracking
-            self.hedge_rebalance_history[current_date] = {
-                'previous_lots': current_lots,
-                'new_lots': required_lots,
-                'adjustment': lots_difference,
-                'action': 'increase' if lots_difference > 0 else 'decrease',
-                'active_positions': len(self.positions),
-                'total_exposure': sum(p.exposure for p in self.positions.values())
-            }
+            if signals:
+                self.hedge_rebalance_history[current_date] = {
+                    'previous_call_lots': current_call_lots,
+                    'previous_put_lots': current_put_lots,
+                    'new_call_lots': required_call_lots,
+                    'new_put_lots': required_put_lots,
+                    'signals_generated': len(signals),
+                    'active_positions': len(self.positions),
+                    'call_exposure': self._calculate_directional_exposure(current_date)[0],
+                    'put_exposure': self._calculate_directional_exposure(current_date)[1]
+                }
 
-            # Update last rebalance date to prevent excessive rebalancing
-            self.last_hedge_rebalance_date = current_date
+                # Update last rebalance date to prevent excessive rebalancing
+                self.last_hedge_rebalance_date = current_date
 
-            # Final confirmation log
-            final_hedge_lots = self._get_current_hedge_lots()
-            self.logger.info(f"🎯 HEDGE REBALANCING COMPLETE: {current_lots} → {final_hedge_lots} lots")
+                # Final confirmation log
+                final_call_lots = self.hedge_position.call_quantity if self.hedge_position.call_quantity > 0 else 0
+                final_put_lots = self.hedge_position.put_quantity if self.hedge_position.put_quantity > 0 else 0
+                self.logger.info(f"🎯 DIRECTIONAL HEDGE REBALANCING COMPLETE:")
+                self.logger.info(f"  ├─ CALL: {current_call_lots} → {final_call_lots} lots")
+                self.logger.info(f"  ├─ PUT: {current_put_lots} → {final_put_lots} lots")
+                self.logger.info(f"  └─ Signals Generated: {len(signals)}")
 
         except Exception as e:
             self.logger.error(f"Error creating hedge rebalance signals: {e}")
+
+        return signals
+
+    def _handle_call_hedge_rebalancing(self, current_date: date, symbol: str, position: PositionState,
+                                     current_spot: float, current_lots: int, required_lots: int) -> List[TradingSignal]:
+        """Handle CALL hedge rebalancing logic."""
+        signals = []
+
+        try:
+            lots_difference = required_lots - current_lots
+
+            if lots_difference > 0:
+                # Need to INCREASE CALL hedge
+                self.logger.info(f"  ├─ CALL Action: INCREASE by {lots_difference} lots")
+                call_signals = self._create_hedge_buy_signals(
+                    current_date, symbol, position, current_spot, "call", lots_difference
+                )
+                signals.extend(call_signals)
+
+            elif lots_difference < 0:
+                # Need to DECREASE CALL hedge
+                abs_difference = abs(lots_difference)
+                self.logger.info(f"  ├─ CALL Action: DECREASE by {abs_difference} lots")
+                call_signals = self._create_hedge_sell_signals(
+                    current_date, symbol, position, "call", abs_difference
+                )
+                signals.extend(call_signals)
+
+            elif required_lots == 0 and current_lots > 0:
+                # Need to EXIT all CALL hedge positions
+                self.logger.info(f"  ├─ CALL Action: EXIT all {current_lots} lots (no CALL exposure)")
+                call_signals = self._create_hedge_exit_signals_by_leg(
+                    current_date, symbol, position, "call"
+                )
+                signals.extend(call_signals)
+
+            else:
+                self.logger.info(f"  ├─ CALL Action: NO CHANGE ({current_lots} lots)")
+
+        except Exception as e:
+            self.logger.error(f"Error handling call hedge rebalancing: {e}")
+
+        return signals
+
+    def _handle_put_hedge_rebalancing(self, current_date: date, symbol: str, position: PositionState,
+                                    current_spot: float, current_lots: int, required_lots: int) -> List[TradingSignal]:
+        """Handle PUT hedge rebalancing logic."""
+        signals = []
+
+        try:
+            lots_difference = required_lots - current_lots
+
+            if lots_difference > 0:
+                # Need to INCREASE PUT hedge
+                self.logger.info(f"  ├─ PUT Action: INCREASE by {lots_difference} lots")
+                put_signals = self._create_hedge_buy_signals(
+                    current_date, symbol, position, current_spot, "put", lots_difference
+                )
+                signals.extend(put_signals)
+
+            elif lots_difference < 0:
+                # Need to DECREASE PUT hedge
+                abs_difference = abs(lots_difference)
+                self.logger.info(f"  ├─ PUT Action: DECREASE by {abs_difference} lots")
+                put_signals = self._create_hedge_sell_signals(
+                    current_date, symbol, position, "put", abs_difference
+                )
+                signals.extend(put_signals)
+
+            elif required_lots == 0 and current_lots > 0:
+                # Need to EXIT all PUT hedge positions
+                self.logger.info(f"  ├─ PUT Action: EXIT all {current_lots} lots (no PUT exposure)")
+                put_signals = self._create_hedge_exit_signals_by_leg(
+                    current_date, symbol, position, "put"
+                )
+                signals.extend(put_signals)
+
+            else:
+                self.logger.info(f"  ├─ PUT Action: NO CHANGE ({current_lots} lots)")
+
+        except Exception as e:
+            self.logger.error(f"Error handling put hedge rebalancing: {e}")
+
+        return signals
+
+    def _create_hedge_buy_signals(self, current_date: date, symbol: str, position: PositionState,
+                                current_spot: float, leg_type: str, quantity: int) -> List[TradingSignal]:
+        """Create BUY signals for hedge rebalancing (increase hedge exposure)."""
+        signals = []
+
+        try:
+            # Calculate fresh 4% OTM strikes
+            otm_pct = self.strategy_config.hedge_otm_pct
+
+            if leg_type == "call":
+                target_price = current_spot * (1 + otm_pct)
+                strike = self.data_manager.find_closest_strike(symbol, target_price, position.expiry, current_date)
+                option_type = OptionType.CALL
+            else:  # put
+                target_price = current_spot * (1 - otm_pct)
+                strike = self.data_manager.find_closest_strike(symbol, target_price, position.expiry, current_date)
+                option_type = OptionType.PUT
+
+            if not strike:
+                self.logger.error(f"Cannot find {leg_type} strike for hedge rebalancing")
+                return signals
+
+            price = self.data_manager.get_option_price(symbol, strike, position.expiry, leg_type, current_date)
+            if not price:
+                self.logger.warning(f"Cannot get {leg_type} price for hedge rebalancing")
+                return signals
+
+            # Create BUY signal
+            signal = TradingSignal(
+                symbol=symbol,
+                strike=strike,
+                expiry=position.expiry,
+                option_type=option_type,
+                action=SignalAction.BUY,
+                quantity=quantity,
+                reason=f"Directional hedge rebalance: Buy {otm_pct:.1%} OTM {leg_type}@{strike} (+{quantity} lots)",
+                metadata={"position_type": "directional_hedge_rebalance", "hedge_leg": leg_type, "action": "increase"}
+            )
+            signals.append(signal)
+
+            # Update position cost basis tracking
+            if leg_type == "call":
+                position.add_call_entry(current_date, strike, price, quantity, position.lot_size)
+                self.logger.info(f"    └─ BUY {quantity} Call@{strike} @ ₹{price:.2f} (Fresh {otm_pct:.1%} OTM)")
+            else:
+                position.add_put_entry(current_date, strike, price, quantity, position.lot_size)
+                self.logger.info(f"    └─ BUY {quantity} Put@{strike} @ ₹{price:.2f} (Fresh {otm_pct:.1%} OTM)")
+
+        except Exception as e:
+            self.logger.error(f"Error creating hedge buy signals for {leg_type}: {e}")
+
+        return signals
+
+    def _create_hedge_sell_signals(self, current_date: date, symbol: str, position: PositionState,
+                                 leg_type: str, quantity: int) -> List[TradingSignal]:
+        """Create SELL signals for hedge rebalancing (decrease hedge exposure)."""
+        signals = []
+
+        try:
+            # For simplicity, sell from the most recent entries first (LIFO)
+            # In a more sophisticated system, we might optimize which positions to close
+
+            if leg_type == "call" and position.call_entries:
+                strike = position.call_entries[-1]['strike']  # Most recent entry
+                option_type = OptionType.CALL
+            elif leg_type == "put" and position.put_entries:
+                strike = position.put_entries[-1]['strike']  # Most recent entry
+                option_type = OptionType.PUT
+            else:
+                self.logger.warning(f"No {leg_type} entries to sell for hedge rebalancing")
+                return signals
+
+            # Create SELL signal
+            signal = TradingSignal(
+                symbol=symbol,
+                strike=strike,
+                expiry=position.expiry,
+                option_type=option_type,
+                action=SignalAction.SELL,
+                quantity=quantity,
+                reason=f"Directional hedge rebalance: Sell {leg_type}@{strike} (-{quantity} lots)",
+                metadata={"position_type": "directional_hedge_rebalance", "hedge_leg": leg_type, "action": "decrease"}
+            )
+            signals.append(signal)
+
+            # Update position quantities (simplified - in practice would need to track which specific entries are closed)
+            if leg_type == "call":
+                position.call_quantity = max(0, position.call_quantity - quantity)
+                self.logger.info(f"    └─ SELL {quantity} Call@{strike}")
+            else:
+                position.put_quantity = max(0, position.put_quantity - quantity)
+                self.logger.info(f"    └─ SELL {quantity} Put@{strike}")
+
+        except Exception as e:
+            self.logger.error(f"Error creating hedge sell signals for {leg_type}: {e}")
+
+        return signals
+
+    def _create_hedge_exit_signals_by_leg(self, current_date: date, symbol: str, position: PositionState,
+                                        leg_type: str) -> List[TradingSignal]:
+        """Create exit signals for specific hedge leg when exposure goes to zero."""
+        signals = []
+
+        try:
+            if leg_type == "call" and position.call_quantity > 0:
+                # Exit all call positions
+                for entry in position.call_entries:
+                    signal = TradingSignal(
+                        symbol=symbol,
+                        strike=entry['strike'],
+                        expiry=position.expiry,
+                        option_type=OptionType.CALL,
+                        action=SignalAction.SELL,
+                        quantity=entry['quantity'],
+                        reason=f"Exit CALL hedge: No remaining CALL exposure in portfolio",
+                        metadata={"position_type": "directional_hedge_exit", "hedge_leg": "call"}
+                    )
+                    signals.append(signal)
+
+                # Clear call position tracking
+                position.call_quantity = 0
+                position.call_entries.clear()
+                position.call_total_cost_basis = 0.0
+                position.call_weighted_avg_price = None
+                self.logger.info(f"    └─ EXIT all CALL hedge positions (no CALL exposure)")
+
+            elif leg_type == "put" and position.put_quantity > 0:
+                # Exit all put positions
+                for entry in position.put_entries:
+                    signal = TradingSignal(
+                        symbol=symbol,
+                        strike=entry['strike'],
+                        expiry=position.expiry,
+                        option_type=OptionType.PUT,
+                        action=SignalAction.SELL,
+                        quantity=entry['quantity'],
+                        reason=f"Exit PUT hedge: No remaining PUT exposure in portfolio",
+                        metadata={"position_type": "directional_hedge_exit", "hedge_leg": "put"}
+                    )
+                    signals.append(signal)
+
+                # Clear put position tracking
+                position.put_quantity = 0
+                position.put_entries.clear()
+                position.put_total_cost_basis = 0.0
+                position.put_weighted_avg_price = None
+                self.logger.info(f"    └─ EXIT all PUT hedge positions (no PUT exposure)")
+
+        except Exception as e:
+            self.logger.error(f"Error creating hedge exit signals for {leg_type}: {e}")
 
         return signals
