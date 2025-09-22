@@ -174,15 +174,19 @@ class HTMLReportGenerator:
         return duration_days / max(total_trades, 1) if total_trades > 0 else 0.0
     
     def _prepare_trade_log_data(self) -> List[Dict[str, Any]]:
-        """Prepare trade log data for DataTables with P&L calculations"""
+        """Prepare trade log data for DataTables with P&L calculations and rejection entries"""
         if self.results.trades.empty:
             return []
-        
+
         trade_data = []
         position_tracker = {}  # Track open positions for P&L calculation
         cumulative_position_pnl = 0.0
         current_symbol = None
         position_closed = True  # Track if all positions are closed
+
+        # First, add any rejection entries if available from strategy analytics
+        rejection_entries = self._extract_rejection_entries()
+        trade_data.extend(rejection_entries)
         
         for _, trade in self.results.trades.iterrows():
             # Handle enum values properly
@@ -352,8 +356,83 @@ class HTMLReportGenerator:
             }
             trade_data.append(trade_entry)
         
+        # Sort all entries by date to maintain chronological order
+        trade_data.sort(key=lambda x: x['date'])
+
         return trade_data
-    
+
+    def _extract_rejection_entries(self) -> List[Dict[str, Any]]:
+        """Extract position rejection entries from strategy analytics or results metadata"""
+        rejection_entries = []
+
+        try:
+            # Check if rejection data is available in results analytics
+            if hasattr(self.results, 'analytics') and self.results.analytics:
+                for date_str, analytics in self.results.analytics.items():
+                    # Look for rejection information in analytics
+                    for symbol, symbol_analytics in analytics.items():
+                        if isinstance(symbol_analytics, dict) and 'rejection_reason' in symbol_analytics:
+
+                            rejection_entries.append({
+                                'date': date_str,
+                                'symbol': symbol,
+                                'strike': '-',
+                                'expiry': '-',
+                                'option_type': 'REJECTION',
+                                'action': 'REJECTED',
+                                'quantity': 0,
+                                'price': 0.0,
+                                'value': 0.0,
+                                'spot_price': symbol_analytics.get('current_spot', 0.0),
+                                'lot_size': 0,
+                                'commission': 0.0,
+                                'leg_pnl': '-',
+                                'position_pnl': '-',
+                                'reason': symbol_analytics['rejection_reason'],
+                                'row_class': 'rejection-row'
+                            })
+
+            # If no analytics data, check results metadata for rejection summary
+            elif hasattr(self.results, 'metadata') and isinstance(self.results.metadata, dict):
+                rejection_summary = self.results.metadata.get('rejection_summary', {})
+                for month, month_data in rejection_summary.items():
+                    if isinstance(month_data, dict):
+                        for symbol, rejection_reason in month_data.items():
+                            if isinstance(rejection_reason, str) and rejection_reason.startswith('REJECTED:'):
+                                # Parse the date from the month (approximate to first day of month)
+                                try:
+                                    month_parts = month.split('-')
+                                    if len(month_parts) == 2:
+                                        year, month_num = month_parts
+                                        date_str = f"{year}-{month_num.zfill(2)}-01"
+
+                                        rejection_entries.append({
+                                            'date': date_str,
+                                            'symbol': symbol,
+                                            'strike': '-',
+                                            'expiry': '-',
+                                            'option_type': 'REJECTION',
+                                            'action': 'REJECTED',
+                                            'quantity': 0,
+                                            'price': 0.0,
+                                            'value': 0.0,
+                                            'spot_price': 0.0,
+                                            'lot_size': 0,
+                                            'commission': 0.0,
+                                            'leg_pnl': '-',
+                                            'position_pnl': '-',
+                                            'reason': rejection_reason.replace('REJECTED: ', ''),
+                                            'row_class': 'rejection-row'
+                                        })
+                                except:
+                                    continue
+
+        except Exception as e:
+            # Log warning but don't break the report generation
+            print(f"Warning: Could not extract rejection entries: {e}")
+
+        return rejection_entries
+
     def _prepare_monthly_breakdown(self) -> List[Dict[str, Any]]:
         """Prepare monthly performance breakdown"""
         if self.results.daily_values.empty:
@@ -1332,6 +1411,18 @@ class HTMLReportGenerator:
                                 </tbody>
                             </table>
                         </div>
+
+                        <!-- Trade Log Legend -->
+                        <div class="mt-3">
+                            <small class="text-muted">
+                                <strong>Legend:</strong>
+                                <span class="badge bg-success me-1">Entry</span> Position opening trades |
+                                <span class="badge bg-warning me-1">Exit</span> Position closing trades |
+                                <span class="badge bg-danger me-1">Rejection</span> Position entry rejections
+                                <br>
+                                <strong>Rejection Reasons:</strong> Entry window closed, Missing data, Premium filters, Position limits, etc.
+                            </small>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1715,28 +1806,42 @@ class HTMLReportGenerator:
             background-color: #e8f5e8 !important;
             border-color: #c3e6c3 !important;
         }
-        
+
         #tradeTable tbody tr.exit-row,
         #tradeTable tbody tr.exit-row td {
             background-color: #fff3e0 !important;
             border-color: #ffe0b3 !important;
         }
-        
+
+        #tradeTable tbody tr.rejection-row,
+        #tradeTable tbody tr.rejection-row td {
+            background-color: #f8d7da !important;
+            border-color: #f5c6cb !important;
+            font-style: italic;
+        }
+
         #tradeTable tbody tr.entry-row:hover,
         #tradeTable tbody tr.entry-row:hover td {
             background-color: #d4edda !important;
             border-color: #b8d4bb !important;
         }
-        
+
         #tradeTable tbody tr.exit-row:hover,
         #tradeTable tbody tr.exit-row:hover td {
             background-color: #ffe4b5 !important;
             border-color: #ffd699 !important;
         }
-        
+
+        #tradeTable tbody tr.rejection-row:hover,
+        #tradeTable tbody tr.rejection-row:hover td {
+            background-color: #f1b0b7 !important;
+            border-color: #eaa2a8 !important;
+        }
+
         /* Ensure text remains readable */
         #tradeTable tbody tr.entry-row td,
-        #tradeTable tbody tr.exit-row td {
+        #tradeTable tbody tr.exit-row td,
+        #tradeTable tbody tr.rejection-row td {
             color: #333 !important;
         }
         
@@ -1833,16 +1938,18 @@ class HTMLReportGenerator:
                         { data: 'value', title: 'Value', render: function(data) { return '₹' + data.toLocaleString(); } },
                         { data: 'lot_size', title: 'Lot Size' },
                         { data: 'commission', title: 'Commission', render: function(data) { return '₹' + data.toFixed(0); } },
-                        { data: 'leg_pnl', title: 'Leg P&L', render: function(data) { 
+                        { data: 'leg_pnl', title: 'Leg P&L', render: function(data, type, row) {
+                            if (row.option_type === 'REJECTION') return '<span class="text-muted">-</span>';
                             if (data === 'Open') return '<span class="text-muted">Open</span>';
                             if (data === 'No Entry') return '<span class="text-warning">No Entry</span>';
-                            if (data.startsWith('₹-')) return '<span class="text-danger">' + data + '</span>';
-                            if (data.startsWith('₹')) return '<span class="text-success">' + data + '</span>';
+                            if (typeof data === 'string' && data.startsWith('₹-')) return '<span class="text-danger">' + data + '</span>';
+                            if (typeof data === 'string' && data.startsWith('₹')) return '<span class="text-success">' + data + '</span>';
                             return data;
                         }},
-                        { data: 'position_pnl', title: 'Position P&L', render: function(data) { 
+                        { data: 'position_pnl', title: 'Position P&L', render: function(data, type, row) {
+                            if (row.option_type === 'REJECTION') return '<span class="text-muted">-</span>';
                             if (data === '₹0') return '<span class="text-muted">₹0</span>';
-                            if (data.startsWith('₹-')) return '<span class="text-danger">' + data + '</span>';
+                            if (typeof data === 'string' && data.startsWith('₹-')) return '<span class="text-danger">' + data + '</span>';
                             return '<span class="text-success">' + data + '</span>';
                         }},
                         { data: 'reason', title: 'Reason', width: '200px' }
@@ -1872,7 +1979,7 @@ class HTMLReportGenerator:
                         this.api().columns([1, 4, 5]).every(function () {
                             var column = this;
                             var title = column.header().textContent;
-                            
+
                             // Create filter dropdown for Symbol, Type, and Action columns
                             if (title === 'Symbol' || title === 'Type' || title === 'Action') {
                                 var select = $('<select class="form-control form-control-sm"><option value="">All ' + title + 's</option></select>')

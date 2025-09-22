@@ -1,0 +1,923 @@
+INFO:skas_backtest.config.config_loader:Successfully loaded config from: config/middle_way_config.yaml
+INFO:skas_backtest.config.config_loader:Created strategy config for RELIANCE
+INFO:skas_backtest.config.config_loader:Created backtest config with capital: ₹5,000,000
+INFO:skas_backtest.config.config_loader:Created parallel config - Workers: 8, Batch: 5
+INFO:MiddleWayBacktest:================================================================================
+INFO:MiddleWayBacktest:MIDDLE WAY STRATEGY CONFIG-BASED BACKTEST
+INFO:MiddleWayBacktest:================================================================================
+INFO:MiddleWayBacktest:Period: 2024-01-01 to 2024-03-31
+INFO:MiddleWayBacktest:Stocks: HDFCBANK, ICICIBANK, RELIANCE, INFY, BHARTIARTL, LT, ITC, TCS, SBIN, AXISBANK, KOTAKBANK, HINDUNILVR, BAJFINANCE, ZOMATO, MARUTI, SUNPHARMA, NTPC, HCLTECH, ULTRACEMCO, TITAN, TATAMOTORS, BEL, TATASTEEL, POWERGRID, WIPRO (25 stocks)
+INFO:MiddleWayBacktest:================================================================================
+INFO:MiddleWayBacktest:Enhanced Configuration:
+INFO:MiddleWayBacktest:  Initial Capital: ₹5,000,000
+INFO:MiddleWayBacktest:  Capital per Stock: ₹200,000
+INFO:MiddleWayBacktest:  Portfolio Stop Loss: 2.0%
+INFO:MiddleWayBacktest:  Position Profit Target: 80.0%
+INFO:MiddleWayBacktest:  Leg Profit Target: 80.0%
+INFO:MiddleWayBacktest:  Adjustment Strike Offset: 5.0%
+INFO:MiddleWayBacktest:  Adjustment Buffer: 10.0%
+INFO:MiddleWayBacktest:  Max Adjustments: 2
+INFO:MiddleWayBacktest:  Leg Stop Loss: Enabled
+INFO:MiddleWayBacktest:  Leg Stop Loss Limit: 300%
+INFO:MiddleWayBacktest:
+INFO:MiddleWayBacktest:Initializing backtest components...
+INFO:MiddleWayBacktest:✓ Strategy initialized: MiddleWayStrategy
+INFO:MiddleWayBacktest:✓ Data manager initialized
+INFO:MiddleWayBacktest:✓ Backtest engine initialized
+INFO:MiddleWayBacktest:
+INFO:MiddleWayBacktest:Starting backtest execution...
+INFO:skas_backtest.strategies.middle_way_strategy:Initializing Middle Way Strategy
+INFO:skas_backtest.strategies.middle_way_strategy:Trading symbols: HDFCBANK, ICICIBANK, RELIANCE, INFY, BHARTIARTL, LT, ITC, TCS, SBIN, AXISBANK, KOTAKBANK, HINDUNILVR, BAJFINANCE, ZOMATO, MARUTI, SUNPHARMA, NTPC, HCLTECH, ULTRACEMCO, TITAN, TATAMOTORS, BEL, TATASTEEL, POWERGRID, WIPRO
+INFO:skas_backtest.strategies.middle_way_strategy:Capital per stock: ₹200000
+INFO:skas_backtest.strategies.middle_way_strategy:New month detected: January 2024
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: HDFCBANK Strangle | Delta-based entry: ~30% delta options | Spot: ₹1698.10
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@1825 x1 @ ₹0.23 (Premium: ₹126)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@1575 x1 @ ₹0.07 (Premium: ₹39)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹165 | Margin: ₹233,489 | Exposure: ₹933,955
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: HDFCBANK premium ₹165 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: ICICIBANK Strangle | Delta-based entry: ~30% delta options | Spot: ₹999.40
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@1075 x1 @ ₹0.67 (Premium: ₹922)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@930 x1 @ ₹0.40 (Premium: ₹549)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹1,471 | Margin: ₹343,544 | Exposure: ₹1,374,175
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: ICICIBANK premium ₹1,471 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: RELIANCE Strangle | Delta-based entry: ~30% delta options | Spot: ₹2590.25
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@2750 x1 @ ₹1.70 (Premium: ₹426)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@2400 x1 @ ₹0.22 (Premium: ₹55)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹480 | Margin: ₹161,891 | Exposure: ₹647,562
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: RELIANCE premium ₹480 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: INFY Strangle | Delta-based entry: ~30% delta options | Spot: ₹1551.35
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@1650 x1 @ ₹13.21 (Premium: ₹3,964)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@1450 x1 @ ₹8.65 (Premium: ₹2,595)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹6,559 | Margin: ₹116,351 | Exposure: ₹465,405
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: INFY premium ₹6,559 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: BHARTIARTL Strangle | Delta-based entry: ~30% delta options | Spot: ₹1013.05
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@1075 x1 @ ₹2.78 (Premium: ₹5,007)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@940 x1 @ ₹0.85 (Premium: ₹1,526)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹6,533 | Margin: ₹455,872 | Exposure: ₹1,823,490
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: BHARTIARTL premium ₹6,533 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: LT Strangle | Delta-based entry: ~30% delta options | Spot: ₹3525.45
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@3750 x1 @ ₹8.18 (Premium: ₹1,840)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@3300 x1 @ ₹4.26 (Premium: ₹959)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹2,800 | Margin: ₹198,307 | Exposure: ₹793,226
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: LT premium ₹2,800 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: ITC Strangle | Delta-based entry: ~30% delta options | Spot: ₹468.05
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@500 x1 @ ₹0.78 (Premium: ₹1,244)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@435 x1 @ ₹0.33 (Premium: ₹523)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹1,768 | Margin: ₹187,220 | Exposure: ₹748,880
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: ITC premium ₹1,768 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: TCS Strangle | Delta-based entry: ~30% delta options | Spot: ₹3811.10
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@4100 x1 @ ₹14.81 (Premium: ₹4,444)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@3550 x1 @ ₹11.32 (Premium: ₹3,397)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹7,841 | Margin: ₹285,832 | Exposure: ₹1,143,330
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: TCS premium ₹7,841 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: SBIN Strangle | Delta-based entry: ~30% delta options | Spot: ₹641.35
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@690 x1 @ ₹2.02 (Premium: ₹3,025)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@600 x1 @ ₹1.79 (Premium: ₹2,678)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹5,703 | Margin: ₹240,506 | Exposure: ₹962,025
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: SBIN premium ₹5,703 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: AXISBANK Strangle | Delta-based entry: ~30% delta options | Spot: ₹1097.70
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@1175 x1 @ ₹0.58 (Premium: ₹700)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@1025 x1 @ ₹0.30 (Premium: ₹355)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹1,055 | Margin: ₹329,310 | Exposure: ₹1,317,240
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: AXISBANK premium ₹1,055 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: KOTAKBANK Strangle | Delta-based entry: ~30% delta options | Spot: ₹1909.15
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@2050 x1 @ ₹0.31 (Premium: ₹123)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@1775 x1 @ ₹0.11 (Premium: ₹46)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹169 | Margin: ₹190,915 | Exposure: ₹763,660
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: KOTAKBANK premium ₹169 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: HINDUNILVR Strangle | Delta-based entry: ~30% delta options | Spot: ₹2654.75
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@2850 x1 @ ₹0.63 (Premium: ₹188)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@2450 x1 @ ₹0.12 (Premium: ₹36)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹224 | Margin: ₹199,106 | Exposure: ₹796,425
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: HINDUNILVR premium ₹224 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: BAJFINANCE Strangle | Delta-based entry: ~30% delta options | Spot: ₹7299.05
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@7800 x1 @ ₹16.86 (Premium: ₹4,215)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@6800 x1 @ ₹8.94 (Premium: ₹2,236)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹6,451 | Margin: ₹456,191 | Exposure: ₹1,824,762
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: BAJFINANCE premium ₹6,451 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: ZOMATO Strangle | Delta-based entry: ~30% delta options | Spot: ₹124.50
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@132.5 x1 @ ₹1.81 (Premium: ₹3,618)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@115.0 x1 @ ₹1.04 (Premium: ₹2,076)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹5,693 | Margin: ₹62,250 | Exposure: ₹249,000
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: ZOMATO premium ₹5,693 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: MARUTI Strangle | Delta-based entry: ~30% delta options | Spot: ₹10283.30
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@11000 x1 @ ₹6.89 (Premium: ₹689)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@9600 x1 @ ₹3.40 (Premium: ₹340)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹1,029 | Margin: ₹257,082 | Exposure: ₹1,028,330
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: MARUTI premium ₹1,029 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: SUNPHARMA Strangle | Delta-based entry: ~30% delta options | Spot: ₹1260.25
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@1350 x1 @ ₹0.24 (Premium: ₹96)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@1175 x1 @ ₹0.09 (Premium: ₹37)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹133 | Margin: ₹126,025 | Exposure: ₹504,100
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: SUNPHARMA premium ₹133 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: NTPC Strangle | Delta-based entry: ~30% delta options | Spot: ₹309.75
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@330 x1 @ ₹3.41 (Premium: ₹13,628)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@290 x1 @ ₹2.54 (Premium: ₹10,149)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹23,777 | Margin: ₹309,750 | Exposure: ₹1,239,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: HCLTECH Strangle | Delta-based entry: ~30% delta options | Spot: ₹1483.75
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@1600 x1 @ ₹11.58 (Premium: ₹3,473)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@1375 x1 @ ₹8.72 (Premium: ₹2,615)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹6,089 | Margin: ₹111,281 | Exposure: ₹445,125
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: HCLTECH premium ₹6,089 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: ULTRACEMCO Strangle | Delta-based entry: ~30% delta options | Spot: ₹10464.00
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@11200 x1 @ ₹38.65 (Premium: ₹5,798)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@9700 x1 @ ₹19.95 (Premium: ₹2,992)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹8,790 | Margin: ₹392,400 | Exposure: ₹1,569,600
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: ULTRACEMCO premium ₹8,790 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: TITAN Strangle | Delta-based entry: ~30% delta options | Spot: ₹3677.15
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@3950 x1 @ ₹1.98 (Premium: ₹593)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@3400 x1 @ ₹0.64 (Premium: ₹192)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹784 | Margin: ₹275,786 | Exposure: ₹1,103,145
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: TITAN premium ₹784 < minimum ₹12,000
+WARNING:nse_options.cache.decorators:No data available for TATAMOTORS gap 2023-12-16 to 2023-12-17
+WARNING:nse_options.cache.decorators:No data available for TATAMOTORS gap 2023-12-16 to 2023-12-17
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: TATAMOTORS Strangle | Delta-based entry: ~30% delta options | Spot: ₹790.60
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@850 x1 @ ₹1.85 (Premium: ₹3,697)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@740 x1 @ ₹1.61 (Premium: ₹3,230)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹6,927 | Margin: ₹395,300 | Exposure: ₹1,581,200
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: TATAMOTORS premium ₹6,927 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: BEL Strangle | Delta-based entry: ~30% delta options | Spot: ₹184.95
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@197.5 x1 @ ₹1.46 (Premium: ₹2,927)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@172.5 x1 @ ₹1.00 (Premium: ₹2,004)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹4,931 | Margin: ₹92,475 | Exposure: ₹369,900
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: BEL premium ₹4,931 < minimum ₹12,000
+WARNING:nse_options.cache.decorators:No data available for TATASTEEL gap 2023-12-02 to 2023-12-03
+WARNING:nse_options.cache.decorators:No data available for TATASTEEL gap 2023-12-09 to 2023-12-10
+WARNING:nse_options.cache.decorators:No data available for TATASTEEL gap 2023-12-16 to 2023-12-17
+WARNING:nse_options.cache.decorators:No data available for TATASTEEL gap 2023-12-02 to 2023-12-03
+WARNING:nse_options.cache.decorators:No data available for TATASTEEL gap 2023-12-09 to 2023-12-10
+WARNING:nse_options.cache.decorators:No data available for TATASTEEL gap 2023-12-16 to 2023-12-17
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: TATASTEEL Strangle | Delta-based entry: ~30% delta options | Spot: ₹139.85
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@150.0 x1 @ ₹0.34 (Premium: ₹269)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@130.0 x1 @ ₹0.20 (Premium: ₹157)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹426 | Margin: ₹27,970 | Exposure: ₹111,880
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: TATASTEEL premium ₹426 < minimum ₹12,000
+WARNING:nse_options.cache.decorators:No data available for POWERGRID gap 2023-12-09 to 2023-12-10
+WARNING:nse_options.cache.decorators:No data available for POWERGRID gap 2023-12-16 to 2023-12-17
+WARNING:nse_options.cache.decorators:No data available for POWERGRID gap 2023-12-09 to 2023-12-10
+WARNING:nse_options.cache.decorators:No data available for POWERGRID gap 2023-12-16 to 2023-12-17
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: POWERGRID Strangle | Delta-based entry: ~30% delta options | Spot: ₹238.25
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@255 x1 @ ₹1.13 (Premium: ₹2,259)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@220 x1 @ ₹0.54 (Premium: ₹1,079)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹3,339 | Margin: ₹119,125 | Exposure: ₹476,500
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: POWERGRID premium ₹3,339 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: WIPRO Strangle | Delta-based entry: ~30% delta options | Spot: ₹477.15
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@510 x1 @ ₹4.75 (Premium: ₹5,702)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@445 x1 @ ₹3.45 (Premium: ₹4,138)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹9,841 | Margin: ₹143,145 | Exposure: ₹572,580
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: WIPRO premium ₹9,841 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:Dynamic hedge sizing: Total exposure ₹1,239,000, Coverage 100%, NIFTY exposure per lot ₹1,087,095, Required lots: 1
+INFO:skas_backtest.strategies.middle_way_strategy:🛡️  Hedge Entry Details:
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ Symbol: NIFTY | Spot: ₹21741.9 | Expiry: 2024-01-25
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ Call: BUY 22600 @ ₹38.87
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ Put: BUY 20850 @ ₹16.59
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹2,773 | Lots: 1
+INFO:skas_backtest.strategies.middle_way_strategy:🛡️  Hedge Entry: NIFTY long strangle on 2024-01-01
+INFO:skas_backtest.strategies.middle_way_strategy:Put leg profit booking: NTPC Put@290, Profit: ₹8,310 (82%)
+INFO:skas_backtest.strategies.middle_way_strategy:Hedge exit: 80% loss threshold reached (P&L: ₹-2,291)
+INFO:skas_backtest.strategies.middle_way_strategy:🛡️  Hedge Exit Details:
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ Call: SELL 22600 @ ₹4.64 | Entry: ₹38.87 | P&L: ₹-1,712
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ Put: SELL 20850 @ ₹5.01 | Entry: ₹16.59 | P&L: ₹-579
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Hedge P&L: ₹-2,291 | Days Held: 10
+INFO:skas_backtest.strategies.middle_way_strategy:🛡️  Hedge Exit: Closing NIFTY hedge on 2024-01-11
+INFO:skas_backtest.strategies.middle_way_strategy:Call leg profit booking: NTPC Call@330, Profit: ₹11,158 (82%)
+INFO:skas_backtest.strategies.middle_way_strategy:================================================================================
+INFO:skas_backtest.strategies.middle_way_strategy:📊 POSITION SUMMARY: NTPC (2024-01-01 → 2024-01-16)
+INFO:skas_backtest.strategies.middle_way_strategy:================================================================================
+INFO:skas_backtest.strategies.middle_way_strategy:Position Type: STRANGLE | Days Held: 15
+INFO:skas_backtest.strategies.middle_way_strategy:Entry Spot: ₹309.75 | Exit Spot: ₹311.50
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Premium Collected: ₹23,777
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Margin Deployed: ₹309,750
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Exposure: ₹1,239,000
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Total P&L: ₹19,468
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Premium Retention: +81.9% (kept ₹19,468 of ₹23,777)
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Return on Margin: +6.3%
+INFO:skas_backtest.strategies.middle_way_strategy:└─ Return on Exposure: +1.6% | Status: 🎉 WIN
+INFO:skas_backtest.strategies.middle_way_strategy:================================================================================
+INFO:MiddleWayBacktest:Progress: 20.0% - 2024-01-17
+INFO:skas_backtest.strategies.middle_way_strategy:New month detected: February 2024
+INFO:skas_backtest.strategies.middle_way_strategy:
+🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️  MONTHLY SUMMARY 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 
+INFO:skas_backtest.strategies.middle_way_strategy:Month: February 2024
+INFO:skas_backtest.strategies.middle_way_strategy:Positions: 2 | Wins: 1 | Losses: 1
+INFO:skas_backtest.strategies.middle_way_strategy:Win Rate: 50.0% | Total P&L: ₹17,177
+INFO:skas_backtest.strategies.middle_way_strategy:Best Trade: NTPC +₹19,468
+INFO:skas_backtest.strategies.middle_way_strategy:Worst Trade: NIFTY ₹-2,291
+INFO:skas_backtest.strategies.middle_way_strategy:🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 
+
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: HDFCBANK Strangle | Delta-based entry: ~30% delta options | Spot: ₹1466.35
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@1575 x1 @ ₹25.62 (Premium: ₹14,092)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@1375 x1 @ ₹23.19 (Premium: ₹12,753)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹26,844 | Margin: ₹201,623 | Exposure: ₹806,492
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: ICICIBANK Strangle | Delta-based entry: ~30% delta options | Spot: ₹1025.15
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@1100 x1 @ ₹3.44 (Premium: ₹4,733)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@950 x1 @ ₹1.81 (Premium: ₹2,488)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹7,221 | Margin: ₹352,395 | Exposure: ₹1,409,581
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: ICICIBANK premium ₹7,221 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: RELIANCE Strangle | Delta-based entry: ~30% delta options | Spot: ₹2853.30
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@3050 x1 @ ₹25.09 (Premium: ₹6,272)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@2650 x1 @ ₹15.53 (Premium: ₹3,882)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹10,153 | Margin: ₹178,331 | Exposure: ₹713,325
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: RELIANCE premium ₹10,153 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: INFY Strangle | Delta-based entry: ~30% delta options | Spot: ₹1657.05
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@1775 x1 @ ₹19.67 (Premium: ₹5,902)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@1550 x1 @ ₹15.88 (Premium: ₹4,765)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹10,668 | Margin: ₹124,279 | Exposure: ₹497,115
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: INFY premium ₹10,668 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: BHARTIARTL Strangle | Delta-based entry: ~30% delta options | Spot: ₹1151.20
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@1225 x1 @ ₹8.75 (Premium: ₹15,751)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@1075 x1 @ ₹5.31 (Premium: ₹9,565)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹25,316 | Margin: ₹518,040 | Exposure: ₹2,072,160
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: LT Strangle | Delta-based entry: ~30% delta options | Spot: ₹3398.00
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@3650 x1 @ ₹26.88 (Premium: ₹6,047)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@3150 x1 @ ₹17.80 (Premium: ₹4,004)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹10,051 | Margin: ₹191,138 | Exposure: ₹764,550
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: LT premium ₹10,051 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: ITC Strangle | Delta-based entry: ~30% delta options | Spot: ₹442.90
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@475 x1 @ ₹0.95 (Premium: ₹1,515)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@410 x1 @ ₹0.41 (Premium: ₹655)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹2,170 | Margin: ₹177,160 | Exposure: ₹708,640
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: ITC premium ₹2,170 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: TCS Strangle | Delta-based entry: ~30% delta options | Spot: ₹3854.15
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@4100 x1 @ ₹14.97 (Premium: ₹4,490)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@3600 x1 @ ₹7.62 (Premium: ₹2,287)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹6,777 | Margin: ₹289,061 | Exposure: ₹1,156,245
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: TCS premium ₹6,777 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: SBIN Strangle | Delta-based entry: ~30% delta options | Spot: ₹647.65
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@690 x1 @ ₹5.20 (Premium: ₹7,793)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@600 x1 @ ₹2.64 (Premium: ₹3,955)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹11,747 | Margin: ₹242,869 | Exposure: ₹971,475
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: SBIN premium ₹11,747 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: AXISBANK Strangle | Delta-based entry: ~30% delta options | Spot: ₹1084.25
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@1150 x1 @ ₹9.58 (Premium: ₹11,494)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@1000 x1 @ ₹3.78 (Premium: ₹4,536)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹16,030 | Margin: ₹325,275 | Exposure: ₹1,301,100
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: KOTAKBANK Strangle | Delta-based entry: ~30% delta options | Spot: ₹1822.75
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@1950 x1 @ ₹8.53 (Premium: ₹3,410)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@1700 x1 @ ₹5.42 (Premium: ₹2,169)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹5,580 | Margin: ₹182,275 | Exposure: ₹729,100
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: KOTAKBANK premium ₹5,580 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: HINDUNILVR Strangle | Delta-based entry: ~30% delta options | Spot: ₹2473.60
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@2650 x1 @ ₹15.78 (Premium: ₹4,734)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@2300 x1 @ ₹10.10 (Premium: ₹3,030)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹7,764 | Margin: ₹185,520 | Exposure: ₹742,080
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: HINDUNILVR premium ₹7,764 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: BAJFINANCE Strangle | Delta-based entry: ~30% delta options | Spot: ₹6743.30
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@7200 x1 @ ₹48.90 (Premium: ₹12,226)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@6300 x1 @ ₹33.19 (Premium: ₹8,298)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹20,524 | Margin: ₹421,456 | Exposure: ₹1,685,825
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: ZOMATO Strangle | Delta-based entry: ~30% delta options | Spot: ₹140.55
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@150.0 x1 @ ₹2.57 (Premium: ₹5,141)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@130.0 x1 @ ₹1.66 (Premium: ₹3,328)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹8,470 | Margin: ₹70,275 | Exposure: ₹281,100
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: ZOMATO premium ₹8,470 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: MARUTI Strangle | Delta-based entry: ~30% delta options | Spot: ₹10637.95
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@11400 x1 @ ₹49.94 (Premium: ₹4,994)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@9900 x1 @ ₹31.39 (Premium: ₹3,139)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹8,133 | Margin: ₹265,949 | Exposure: ₹1,063,795
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: MARUTI premium ₹8,133 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: SUNPHARMA Strangle | Delta-based entry: ~30% delta options | Spot: ₹1407.95
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@1500 x1 @ ₹11.52 (Premium: ₹4,606)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@1300 x1 @ ₹5.33 (Premium: ₹2,131)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹6,737 | Margin: ₹140,795 | Exposure: ₹563,180
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: SUNPHARMA premium ₹6,737 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: NTPC Strangle | Delta-based entry: ~30% delta options | Spot: ₹322.00
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@345 x1 @ ₹3.12 (Premium: ₹12,480)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@300 x1 @ ₹2.26 (Premium: ₹9,054)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹21,533 | Margin: ₹322,000 | Exposure: ₹1,288,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: HCLTECH Strangle | Delta-based entry: ~30% delta options | Spot: ₹1577.40
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@1700 x1 @ ₹11.21 (Premium: ₹3,362)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@1475 x1 @ ₹10.06 (Premium: ₹3,018)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹6,379 | Margin: ₹118,305 | Exposure: ₹473,220
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: HCLTECH premium ₹6,379 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: ULTRACEMCO Strangle | Delta-based entry: ~30% delta options | Spot: ₹9922.30
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@10600 x1 @ ₹75.27 (Premium: ₹11,290)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@9200 x1 @ ₹42.11 (Premium: ₹6,317)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹17,608 | Margin: ₹372,086 | Exposure: ₹1,488,345
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: TITAN Strangle | Delta-based entry: ~30% delta options | Spot: ₹3627.45
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@3900 x1 @ ₹17.76 (Premium: ₹5,327)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@3350 x1 @ ₹9.77 (Premium: ₹2,930)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹8,258 | Margin: ₹272,059 | Exposure: ₹1,088,235
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: TITAN premium ₹8,258 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: TATAMOTORS Strangle | Delta-based entry: ~30% delta options | Spot: ₹878.50
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@940 x1 @ ₹3.06 (Premium: ₹6,119)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@820 x1 @ ₹1.92 (Premium: ₹3,836)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹9,955 | Margin: ₹439,250 | Exposure: ₹1,757,000
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: TATAMOTORS premium ₹9,955 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: BEL Strangle | Delta-based entry: ~30% delta options | Spot: ₹183.40
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@195.0 x1 @ ₹1.08 (Premium: ₹2,155)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@170.0 x1 @ ₹0.46 (Premium: ₹920)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹3,075 | Margin: ₹91,700 | Exposure: ₹366,800
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: BEL premium ₹3,075 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: TATASTEEL Strangle | Delta-based entry: ~30% delta options | Spot: ₹134.80
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@145.0 x1 @ ₹0.74 (Premium: ₹595)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@125.0 x1 @ ₹0.49 (Premium: ₹390)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹984 | Margin: ₹26,960 | Exposure: ₹107,840
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: TATASTEEL premium ₹984 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: POWERGRID Strangle | Delta-based entry: ~30% delta options | Spot: ₹265.80
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@285 x1 @ ₹0.88 (Premium: ₹1,764)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@245 x1 @ ₹0.36 (Premium: ₹714)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹2,478 | Margin: ₹132,900 | Exposure: ₹531,600
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: POWERGRID premium ₹2,478 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: WIPRO Strangle | Delta-based entry: ~30% delta options | Spot: ₹471.35
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@500 x1 @ ₹6.73 (Premium: ₹8,079)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@440 x1 @ ₹4.33 (Premium: ₹5,191)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹13,271 | Margin: ₹141,405 | Exposure: ₹565,620
+INFO:skas_backtest.strategies.middle_way_strategy:Dynamic hedge sizing: Total exposure ₹9,207,542, Coverage 100%, NIFTY exposure per lot ₹1,084,872, Required lots: 8
+INFO:skas_backtest.strategies.middle_way_strategy:🛡️  Hedge Entry Details:
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ Symbol: NIFTY | Spot: ₹21697.5 | Expiry: 2024-02-29
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ Call: BUY 22550 @ ₹112.90
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ Put: BUY 20850 @ ₹68.74
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹72,653 | Lots: 8
+INFO:skas_backtest.strategies.middle_way_strategy:🛡️  Hedge Entry: NIFTY long strangle on 2024-02-01
+INFO:MiddleWayBacktest:Progress: 40.0% - 2024-02-05
+INFO:skas_backtest.strategies.middle_way_strategy:Call leg profit booking: HDFCBANK Call@1575, Profit: ₹12,287 (87%)
+INFO:skas_backtest.strategies.middle_way_strategy:Put leg profit booking: WIPRO Put@440, Profit: ₹4,185 (81%)
+INFO:skas_backtest.strategies.middle_way_strategy:Call leg profit booking: BHARTIARTL Call@1225, Profit: ₹12,620 (80%)
+INFO:skas_backtest.strategies.middle_way_strategy:Put leg profit booking: NTPC Put@300, Profit: ₹8,600 (95%)
+INFO:skas_backtest.strategies.middle_way_strategy:Call leg profit booking: BAJFINANCE Call@7200, Profit: ₹10,818 (88%)
+INFO:skas_backtest.strategies.middle_way_strategy:Put leg profit booking: ULTRACEMCO Put@9200, Profit: ₹5,094 (81%)
+WARNING:skas_backtest.strategies.middle_way_strategy:Call leg stop loss: WIPRO Call@500, Loss: ₹-46,058 (570%)
+INFO:skas_backtest.strategies.middle_way_strategy:================================================================================
+INFO:skas_backtest.strategies.middle_way_strategy:📊 POSITION SUMMARY: WIPRO (2024-02-01 → 2024-02-16)
+INFO:skas_backtest.strategies.middle_way_strategy:================================================================================
+INFO:skas_backtest.strategies.middle_way_strategy:Position Type: STRANGLE | Days Held: 15
+INFO:skas_backtest.strategies.middle_way_strategy:Entry Spot: ₹471.35 | Exit Spot: ₹543.00
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Premium Collected: ₹13,271
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Margin Deployed: ₹141,405
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Exposure: ₹565,620
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Total P&L: ₹-41,873
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Premium Retention: -315.5% (kept ₹-41,873 of ₹13,271)
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Return on Margin: -29.6%
+INFO:skas_backtest.strategies.middle_way_strategy:└─ Return on Exposure: -7.4% | Status: 💸 LOSS
+INFO:skas_backtest.strategies.middle_way_strategy:================================================================================
+INFO:skas_backtest.strategies.middle_way_strategy:Call leg profit booking: AXISBANK Call@1150, Profit: ₹10,161 (88%)
+INFO:skas_backtest.strategies.middle_way_strategy:Call leg profit booking: ULTRACEMCO Call@10600, Profit: ₹9,344 (83%)
+INFO:skas_backtest.strategies.middle_way_strategy:================================================================================
+INFO:skas_backtest.strategies.middle_way_strategy:📊 POSITION SUMMARY: ULTRACEMCO (2024-02-01 → 2024-02-19)
+INFO:skas_backtest.strategies.middle_way_strategy:================================================================================
+INFO:skas_backtest.strategies.middle_way_strategy:Position Type: STRANGLE | Days Held: 18
+INFO:skas_backtest.strategies.middle_way_strategy:Entry Spot: ₹9922.30 | Exit Spot: ₹9902.20
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Premium Collected: ₹17,608
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Margin Deployed: ₹372,086
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Exposure: ₹1,488,345
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Total P&L: ₹14,438
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Premium Retention: +82.0% (kept ₹14,438 of ₹17,608)
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Return on Margin: +3.9%
+INFO:skas_backtest.strategies.middle_way_strategy:└─ Return on Exposure: +1.0% | Status: 🎉 WIN
+INFO:skas_backtest.strategies.middle_way_strategy:================================================================================
+INFO:skas_backtest.strategies.middle_way_strategy:Put leg profit booking: HDFCBANK Put@1375, Profit: ₹12,451 (98%)
+INFO:skas_backtest.strategies.middle_way_strategy:================================================================================
+INFO:skas_backtest.strategies.middle_way_strategy:📊 POSITION SUMMARY: HDFCBANK (2024-02-01 → 2024-02-20)
+INFO:skas_backtest.strategies.middle_way_strategy:================================================================================
+INFO:skas_backtest.strategies.middle_way_strategy:Position Type: STRANGLE | Days Held: 19
+INFO:skas_backtest.strategies.middle_way_strategy:Entry Spot: ₹1466.35 | Exit Spot: ₹1454.30
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Premium Collected: ₹26,844
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Margin Deployed: ₹201,623
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Exposure: ₹806,492
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Total P&L: ₹24,738
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Premium Retention: +92.2% (kept ₹24,738 of ₹26,844)
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Return on Margin: +12.3%
+INFO:skas_backtest.strategies.middle_way_strategy:└─ Return on Exposure: +3.1% | Status: 🎉 WIN
+INFO:skas_backtest.strategies.middle_way_strategy:================================================================================
+INFO:skas_backtest.strategies.middle_way_strategy:Put leg profit booking: BHARTIARTL Put@1075, Profit: ₹8,421 (88%)
+INFO:skas_backtest.strategies.middle_way_strategy:================================================================================
+INFO:skas_backtest.strategies.middle_way_strategy:📊 POSITION SUMMARY: BHARTIARTL (2024-02-01 → 2024-02-20)
+INFO:skas_backtest.strategies.middle_way_strategy:================================================================================
+INFO:skas_backtest.strategies.middle_way_strategy:Position Type: STRANGLE | Days Held: 19
+INFO:skas_backtest.strategies.middle_way_strategy:Entry Spot: ₹1151.20 | Exit Spot: ₹1143.95
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Premium Collected: ₹25,316
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Margin Deployed: ₹518,040
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Exposure: ₹2,072,160
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Total P&L: ₹21,041
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Premium Retention: +83.1% (kept ₹21,041 of ₹25,316)
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Return on Margin: +4.1%
+INFO:skas_backtest.strategies.middle_way_strategy:└─ Return on Exposure: +1.0% | Status: 🎉 WIN
+INFO:skas_backtest.strategies.middle_way_strategy:================================================================================
+INFO:skas_backtest.strategies.middle_way_strategy:Put leg profit booking: AXISBANK Put@1000, Profit: ₹4,001 (88%)
+INFO:skas_backtest.strategies.middle_way_strategy:================================================================================
+INFO:skas_backtest.strategies.middle_way_strategy:📊 POSITION SUMMARY: AXISBANK (2024-02-01 → 2024-02-20)
+INFO:skas_backtest.strategies.middle_way_strategy:================================================================================
+INFO:skas_backtest.strategies.middle_way_strategy:Position Type: STRANGLE | Days Held: 19
+INFO:skas_backtest.strategies.middle_way_strategy:Entry Spot: ₹1084.25 | Exit Spot: ₹1088.60
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Premium Collected: ₹16,030
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Margin Deployed: ₹325,275
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Exposure: ₹1,301,100
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Total P&L: ₹14,161
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Premium Retention: +88.3% (kept ₹14,161 of ₹16,030)
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Return on Margin: +4.4%
+INFO:skas_backtest.strategies.middle_way_strategy:└─ Return on Exposure: +1.1% | Status: 🎉 WIN
+INFO:skas_backtest.strategies.middle_way_strategy:================================================================================
+INFO:skas_backtest.strategies.middle_way_strategy:Hedge exit: 80% loss threshold reached (P&L: ₹-64,430)
+INFO:skas_backtest.strategies.middle_way_strategy:🛡️  Hedge Exit Details:
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ Call: SELL 22550 @ ₹20.52 | Entry: ₹112.90 | P&L: ₹-36,950
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ Put: SELL 20850 @ ₹0.04 | Entry: ₹68.74 | P&L: ₹-27,480
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Hedge P&L: ₹-64,430 | Days Held: 20
+INFO:skas_backtest.strategies.middle_way_strategy:🛡️  Hedge Exit: Closing NIFTY hedge on 2024-02-21
+INFO:MiddleWayBacktest:Progress: 60.0% - 2024-02-22
+INFO:skas_backtest.strategies.middle_way_strategy:Put leg profit booking: BAJFINANCE Put@6300, Profit: ₹7,720 (93%)
+INFO:skas_backtest.strategies.middle_way_strategy:================================================================================
+INFO:skas_backtest.strategies.middle_way_strategy:📊 POSITION SUMMARY: BAJFINANCE (2024-02-01 → 2024-02-23)
+INFO:skas_backtest.strategies.middle_way_strategy:================================================================================
+INFO:skas_backtest.strategies.middle_way_strategy:Position Type: STRANGLE | Days Held: 22
+INFO:skas_backtest.strategies.middle_way_strategy:Entry Spot: ₹6743.30 | Exit Spot: ₹6697.85
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Premium Collected: ₹20,524
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Margin Deployed: ₹421,456
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Exposure: ₹1,685,825
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Total P&L: ₹18,538
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Premium Retention: +90.3% (kept ₹18,538 of ₹20,524)
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Return on Margin: +4.4%
+INFO:skas_backtest.strategies.middle_way_strategy:└─ Return on Exposure: +1.1% | Status: 🎉 WIN
+INFO:skas_backtest.strategies.middle_way_strategy:================================================================================
+INFO:skas_backtest.strategies.middle_way_strategy:Call leg profit booking: NTPC Call@345, Profit: ₹11,169 (89%)
+INFO:skas_backtest.strategies.middle_way_strategy:================================================================================
+INFO:skas_backtest.strategies.middle_way_strategy:📊 POSITION SUMMARY: NTPC (2024-02-01 → 2024-02-27)
+INFO:skas_backtest.strategies.middle_way_strategy:================================================================================
+INFO:skas_backtest.strategies.middle_way_strategy:Position Type: STRANGLE | Days Held: 26
+INFO:skas_backtest.strategies.middle_way_strategy:Entry Spot: ₹322.00 | Exit Spot: ₹336.10
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Premium Collected: ₹21,533
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Margin Deployed: ₹322,000
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Exposure: ₹1,288,000
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Total P&L: ₹19,769
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Premium Retention: +91.8% (kept ₹19,769 of ₹21,533)
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Return on Margin: +6.1%
+INFO:skas_backtest.strategies.middle_way_strategy:└─ Return on Exposure: +1.5% | Status: 🎉 WIN
+INFO:skas_backtest.strategies.middle_way_strategy:================================================================================
+INFO:skas_backtest.strategies.middle_way_strategy:New month detected: March 2024
+INFO:skas_backtest.strategies.middle_way_strategy:
+🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️  MONTHLY SUMMARY 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 
+INFO:skas_backtest.strategies.middle_way_strategy:Month: March 2024
+INFO:skas_backtest.strategies.middle_way_strategy:Positions: 8 | Wins: 6 | Losses: 2
+INFO:skas_backtest.strategies.middle_way_strategy:Win Rate: 75.0% | Total P&L: ₹6,382
+INFO:skas_backtest.strategies.middle_way_strategy:Best Trade: HDFCBANK +₹24,738
+INFO:skas_backtest.strategies.middle_way_strategy:Worst Trade: NIFTY ₹-64,430
+INFO:skas_backtest.strategies.middle_way_strategy:🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 🗓️ 
+
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: HDFCBANK Strangle | Delta-based entry: ~30% delta options | Spot: ₹1430.75
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@1525 x1 @ ₹4.15 (Premium: ₹2,282)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@1325 x1 @ ₹1.46 (Premium: ₹803)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹3,085 | Margin: ₹196,728 | Exposure: ₹786,912
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: HDFCBANK premium ₹3,085 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: ICICIBANK Strangle | Delta-based entry: ~30% delta options | Spot: ₹1086.90
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@1175 x1 @ ₹4.34 (Premium: ₹5,971)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@1000 x1 @ ₹2.49 (Premium: ₹3,429)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹9,400 | Margin: ₹373,622 | Exposure: ₹1,494,488
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: ICICIBANK premium ₹9,400 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: RELIANCE Strangle | Delta-based entry: ~30% delta options | Spot: ₹2984.25
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@3200 x1 @ ₹3.60 (Premium: ₹901)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@2800 x1 @ ₹2.90 (Premium: ₹724)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹1,625 | Margin: ₹186,516 | Exposure: ₹746,062
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: RELIANCE premium ₹1,625 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: INFY Strangle | Delta-based entry: ~30% delta options | Spot: ₹1654.70
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@1775 x1 @ ₹3.76 (Premium: ₹1,127)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@1550 x1 @ ₹2.94 (Premium: ₹883)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹2,010 | Margin: ₹124,102 | Exposure: ₹496,410
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: INFY premium ₹2,010 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: BHARTIARTL Strangle | Delta-based entry: ~30% delta options | Spot: ₹1128.70
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@1200 x1 @ ₹4.36 (Premium: ₹7,839)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@1050 x1 @ ₹1.84 (Premium: ₹3,309)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹11,148 | Margin: ₹507,915 | Exposure: ₹2,031,660
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: BHARTIARTL premium ₹11,148 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: LT Strangle | Delta-based entry: ~30% delta options | Spot: ₹3633.50
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@3900 x1 @ ₹26.48 (Premium: ₹5,958)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@3400 x1 @ ₹22.01 (Premium: ₹4,952)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹10,910 | Margin: ₹204,384 | Exposure: ₹817,538
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: LT premium ₹10,910 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: ITC Strangle | Delta-based entry: ~30% delta options | Spot: ₹409.50
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@440 x1 @ ₹1.77 (Premium: ₹2,829)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@380 x1 @ ₹1.11 (Premium: ₹1,770)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹4,599 | Margin: ₹163,800 | Exposure: ₹655,200
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: ITC premium ₹4,599 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: TCS Strangle | Delta-based entry: ~30% delta options | Spot: ₹4094.35
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@4400 x1 @ ₹19.45 (Premium: ₹5,834)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@3800 x1 @ ₹12.51 (Premium: ₹3,753)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹9,587 | Margin: ₹307,076 | Exposure: ₹1,228,305
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: TCS premium ₹9,587 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: SBIN Strangle | Delta-based entry: ~30% delta options | Spot: ₹769.15
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@820 x1 @ ₹9.45 (Premium: ₹14,169)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@720 x1 @ ₹7.07 (Premium: ₹10,604)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹24,773 | Margin: ₹288,431 | Exposure: ₹1,153,725
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: AXISBANK Strangle | Delta-based entry: ~30% delta options | Spot: ₹1099.25
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@1175 x1 @ ₹7.72 (Premium: ₹9,269)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@1025 x1 @ ₹5.15 (Premium: ₹6,180)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹15,449 | Margin: ₹329,775 | Exposure: ₹1,319,100
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: KOTAKBANK Strangle | Delta-based entry: ~30% delta options | Spot: ₹1727.70
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@1850 x1 @ ₹7.19 (Premium: ₹2,875)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@1600 x1 @ ₹3.61 (Premium: ₹1,443)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹4,318 | Margin: ₹172,770 | Exposure: ₹691,080
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: KOTAKBANK premium ₹4,318 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: HINDUNILVR Strangle | Delta-based entry: ~30% delta options | Spot: ₹2409.70
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@2600 x1 @ ₹0.36 (Premium: ₹107)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@2250 x1 @ ₹0.29 (Premium: ₹88)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹195 | Margin: ₹180,728 | Exposure: ₹722,910
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: HINDUNILVR premium ₹195 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: BAJFINANCE Strangle | Delta-based entry: ~30% delta options | Spot: ₹6571.45
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@7000 x1 @ ₹27.62 (Premium: ₹6,904)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@6100 x1 @ ₹12.06 (Premium: ₹3,015)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹9,919 | Margin: ₹410,716 | Exposure: ₹1,642,862
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: BAJFINANCE premium ₹9,919 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: ZOMATO Strangle | Delta-based entry: ~30% delta options | Spot: ₹166.50
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@177.5 x1 @ ₹1.78 (Premium: ₹3,551)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@155.0 x1 @ ₹1.14 (Premium: ₹2,281)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹5,832 | Margin: ₹83,250 | Exposure: ₹333,000
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: ZOMATO premium ₹5,832 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: MARUTI Strangle | Delta-based entry: ~30% delta options | Spot: ₹11620.95
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@12400 x1 @ ₹105.60 (Premium: ₹10,560)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@10800 x1 @ ₹64.26 (Premium: ₹6,426)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹16,986 | Margin: ₹290,524 | Exposure: ₹1,162,095
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: SUNPHARMA Strangle | Delta-based entry: ~30% delta options | Spot: ₹1559.25
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@1675 x1 @ ₹3.12 (Premium: ₹1,247)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@1450 x1 @ ₹1.84 (Premium: ₹736)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹1,983 | Margin: ₹155,925 | Exposure: ₹623,700
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: SUNPHARMA premium ₹1,983 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: NTPC Strangle | Delta-based entry: ~30% delta options | Spot: ₹343.50
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@370 x1 @ ₹2.17 (Premium: ₹8,690)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@320 x1 @ ₹1.75 (Premium: ₹6,980)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹15,670 | Margin: ₹343,500 | Exposure: ₹1,374,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: HCLTECH Strangle | Delta-based entry: ~30% delta options | Spot: ₹1644.10
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@1750 x1 @ ₹11.99 (Premium: ₹3,597)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@1525 x1 @ ₹5.99 (Premium: ₹1,797)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹5,394 | Margin: ₹123,308 | Exposure: ₹493,230
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: HCLTECH premium ₹5,394 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: ULTRACEMCO Strangle | Delta-based entry: ~30% delta options | Spot: ₹10135.50
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@10800 x1 @ ₹32.70 (Premium: ₹4,905)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@9400 x1 @ ₹12.65 (Premium: ₹1,898)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹6,803 | Margin: ₹380,081 | Exposure: ₹1,520,325
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: ULTRACEMCO premium ₹6,803 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: TITAN Strangle | Delta-based entry: ~30% delta options | Spot: ₹3765.90
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@4050 x1 @ ₹12.17 (Premium: ₹3,650)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@3500 x1 @ ₹7.96 (Premium: ₹2,389)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹6,039 | Margin: ₹282,442 | Exposure: ₹1,129,770
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: TITAN premium ₹6,039 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: TATAMOTORS Strangle | Delta-based entry: ~30% delta options | Spot: ₹977.40
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@1050 x1 @ ₹5.84 (Premium: ₹11,684)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@910 x1 @ ₹4.24 (Premium: ₹8,489)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹20,172 | Margin: ₹488,700 | Exposure: ₹1,954,800
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: BEL Strangle | Delta-based entry: ~30% delta options | Spot: ₹205.60
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@220 x1 @ ₹2.42 (Premium: ₹4,839)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@190.0 x1 @ ₹1.47 (Premium: ₹2,944)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹7,783 | Margin: ₹102,800 | Exposure: ₹411,200
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: BEL premium ₹7,783 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: TATASTEEL Strangle | Delta-based entry: ~30% delta options | Spot: ₹149.95
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@160.0 x1 @ ₹1.40 (Premium: ₹1,123)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@140.0 x1 @ ₹0.97 (Premium: ₹774)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹1,898 | Margin: ₹29,990 | Exposure: ₹119,960
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: TATASTEEL premium ₹1,898 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: POWERGRID Strangle | Delta-based entry: ~30% delta options | Spot: ₹287.70
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@310 x1 @ ₹3.36 (Premium: ₹6,721)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@270 x1 @ ₹3.28 (Premium: ₹6,554)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹13,275 | Margin: ₹143,850 | Exposure: ₹575,400
+INFO:skas_backtest.strategies.middle_way_strategy:📈 ENTRY: WIPRO Strangle | Delta-based entry: ~30% delta options | Spot: ₹519.10
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Call@560 x1 @ ₹4.05 (Premium: ₹4,857)
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ SELL Put@485 x1 @ ₹3.68 (Premium: ₹4,416)
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹9,273 | Margin: ₹155,730 | Exposure: ₹622,920
+WARNING:skas_backtest.strategies.middle_way_strategy:Position filtered out: WIPRO premium ₹9,273 < minimum ₹12,000
+INFO:skas_backtest.strategies.middle_way_strategy:Dynamic hedge sizing: Total exposure ₹7,539,120, Coverage 100%, NIFTY exposure per lot ₹1,116,938, Required lots: 6
+INFO:skas_backtest.strategies.middle_way_strategy:🛡️  Hedge Entry Details:
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ Symbol: NIFTY | Spot: ₹22338.8 | Expiry: 2024-03-28
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ Call: BUY 23250 @ ₹33.68
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ Put: BUY 21450 @ ₹15.58
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Premium: ₹14,778 | Lots: 6
+INFO:skas_backtest.strategies.middle_way_strategy:🛡️  Hedge Entry: NIFTY long strangle on 2024-03-01
+INFO:skas_backtest.strategies.middle_way_strategy:Put leg profit booking: TATAMOTORS Put@910, Profit: ₹7,209 (85%)
+INFO:skas_backtest.strategies.middle_way_strategy:Put leg profit booking: AXISBANK Put@1025, Profit: ₹5,177 (84%)
+INFO:skas_backtest.strategies.middle_way_strategy:Put leg profit booking: SBIN Put@720, Profit: ₹9,132 (86%)
+INFO:nse_options.option_calculator:No data for NIFTY as of 2024-03-08, using previous trading day 2024-03-07: ₹22493.55
+INFO:nse_options.option_calculator:No data for NIFTY as of 2024-03-08, using previous trading day 2024-03-07: ₹22493.55
+INFO:nse_options.option_calculator:No data for NIFTY as of 2024-03-08, using previous trading day 2024-03-07: ₹22493.55
+INFO:nse_options.option_calculator:No data for NIFTY as of 2024-03-08, using previous trading day 2024-03-07: ₹22493.55
+INFO:skas_backtest.strategies.middle_way_strategy:Call leg profit booking: MARUTI Call@12400, Profit: ₹9,516 (90%)
+INFO:skas_backtest.strategies.middle_way_strategy:Hedge exit: 80% loss threshold reached (P&L: ₹-12,183)
+INFO:skas_backtest.strategies.middle_way_strategy:🛡️  Hedge Exit Details:
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ Call: SELL 23250 @ ₹5.93 | Entry: ₹33.68 | P&L: ₹-8,323
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ Put: SELL 21450 @ ₹2.72 | Entry: ₹15.58 | P&L: ₹-3,860
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Total Hedge P&L: ₹-12,183 | Days Held: 10
+INFO:skas_backtest.strategies.middle_way_strategy:🛡️  Hedge Exit: Closing NIFTY hedge on 2024-03-11
+INFO:MiddleWayBacktest:Progress: 80.0% - 2024-03-12
+INFO:skas_backtest.strategies.middle_way_strategy:Call leg profit booking: SBIN Call@820, Profit: ₹13,349 (94%)
+INFO:skas_backtest.strategies.middle_way_strategy:================================================================================
+INFO:skas_backtest.strategies.middle_way_strategy:📊 POSITION SUMMARY: SBIN (2024-03-01 → 2024-03-12)
+INFO:skas_backtest.strategies.middle_way_strategy:================================================================================
+INFO:skas_backtest.strategies.middle_way_strategy:Position Type: STRANGLE | Days Held: 11
+INFO:skas_backtest.strategies.middle_way_strategy:Entry Spot: ₹769.15 | Exit Spot: ₹759.70
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Premium Collected: ₹24,773
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Margin Deployed: ₹288,431
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Exposure: ₹1,153,725
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Total P&L: ₹22,481
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Premium Retention: +90.7% (kept ₹22,481 of ₹24,773)
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Return on Margin: +7.8%
+INFO:skas_backtest.strategies.middle_way_strategy:└─ Return on Exposure: +1.9% | Status: 🎉 WIN
+INFO:skas_backtest.strategies.middle_way_strategy:================================================================================
+INFO:skas_backtest.strategies.middle_way_strategy:Call leg profit booking: AXISBANK Call@1175, Profit: ₹8,027 (87%)
+INFO:skas_backtest.strategies.middle_way_strategy:================================================================================
+INFO:skas_backtest.strategies.middle_way_strategy:📊 POSITION SUMMARY: AXISBANK (2024-03-01 → 2024-03-12)
+INFO:skas_backtest.strategies.middle_way_strategy:================================================================================
+INFO:skas_backtest.strategies.middle_way_strategy:Position Type: STRANGLE | Days Held: 11
+INFO:skas_backtest.strategies.middle_way_strategy:Entry Spot: ₹1099.25 | Exit Spot: ₹1097.00
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Premium Collected: ₹15,449
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Margin Deployed: ₹329,775
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Exposure: ₹1,319,100
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Total P&L: ₹13,204
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Premium Retention: +85.5% (kept ₹13,204 of ₹15,449)
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Return on Margin: +4.0%
+INFO:skas_backtest.strategies.middle_way_strategy:└─ Return on Exposure: +1.0% | Status: 🎉 WIN
+INFO:skas_backtest.strategies.middle_way_strategy:================================================================================
+INFO:skas_backtest.strategies.middle_way_strategy:Call leg profit booking: POWERGRID Call@310, Profit: ₹5,467 (81%)
+INFO:skas_backtest.strategies.middle_way_strategy:Call leg profit booking: NTPC Call@370, Profit: ₹7,915 (91%)
+WARNING:skas_backtest.strategies.middle_way_strategy:Put leg stop loss: NTPC Put@320, Loss: ₹-21,275 (305%)
+INFO:skas_backtest.strategies.middle_way_strategy:================================================================================
+INFO:skas_backtest.strategies.middle_way_strategy:📊 POSITION SUMMARY: NTPC (2024-03-01 → 2024-03-13)
+INFO:skas_backtest.strategies.middle_way_strategy:================================================================================
+INFO:skas_backtest.strategies.middle_way_strategy:Position Type: STRANGLE | Days Held: 12
+INFO:skas_backtest.strategies.middle_way_strategy:Entry Spot: ₹343.50 | Exit Spot: ₹322.50
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Premium Collected: ₹15,670
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Margin Deployed: ₹343,500
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Exposure: ₹1,374,000
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Total P&L: ₹-13,359
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Premium Retention: -85.3% (kept ₹-13,359 of ₹15,670)
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Return on Margin: -3.9%
+INFO:skas_backtest.strategies.middle_way_strategy:└─ Return on Exposure: -1.0% | Status: 💸 LOSS
+INFO:skas_backtest.strategies.middle_way_strategy:================================================================================
+INFO:skas_backtest.strategies.middle_way_strategy:Call leg profit booking: TATAMOTORS Call@1050, Profit: ₹9,997 (86%)
+INFO:skas_backtest.strategies.middle_way_strategy:================================================================================
+INFO:skas_backtest.strategies.middle_way_strategy:📊 POSITION SUMMARY: TATAMOTORS (2024-03-01 → 2024-03-14)
+INFO:skas_backtest.strategies.middle_way_strategy:================================================================================
+INFO:skas_backtest.strategies.middle_way_strategy:Position Type: STRANGLE | Days Held: 13
+INFO:skas_backtest.strategies.middle_way_strategy:Entry Spot: ₹977.40 | Exit Spot: ₹967.75
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Premium Collected: ₹20,172
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Margin Deployed: ₹488,700
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Exposure: ₹1,954,800
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Total P&L: ₹17,206
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Premium Retention: +85.3% (kept ₹17,206 of ₹20,172)
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Return on Margin: +3.5%
+INFO:skas_backtest.strategies.middle_way_strategy:└─ Return on Exposure: +0.9% | Status: 🎉 WIN
+INFO:skas_backtest.strategies.middle_way_strategy:================================================================================
+INFO:skas_backtest.strategies.middle_way_strategy:Put leg profit booking: MARUTI Put@10800, Profit: ₹6,282 (98%)
+INFO:skas_backtest.strategies.middle_way_strategy:================================================================================
+INFO:skas_backtest.strategies.middle_way_strategy:📊 POSITION SUMMARY: MARUTI (2024-03-01 → 2024-03-18)
+INFO:skas_backtest.strategies.middle_way_strategy:================================================================================
+INFO:skas_backtest.strategies.middle_way_strategy:Position Type: STRANGLE | Days Held: 17
+INFO:skas_backtest.strategies.middle_way_strategy:Entry Spot: ₹11620.95 | Exit Spot: ₹11636.30
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Premium Collected: ₹16,986
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Margin Deployed: ₹290,524
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Exposure: ₹1,162,095
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Total P&L: ₹15,798
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Premium Retention: +93.0% (kept ₹15,798 of ₹16,986)
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Return on Margin: +5.4%
+INFO:skas_backtest.strategies.middle_way_strategy:└─ Return on Exposure: +1.4% | Status: 🎉 WIN
+INFO:skas_backtest.strategies.middle_way_strategy:================================================================================
+INFO:skas_backtest.strategies.middle_way_strategy:================================================================================
+INFO:skas_backtest.strategies.middle_way_strategy:📊 POSITION SUMMARY: POWERGRID (2024-03-01 → 2024-03-27)
+INFO:skas_backtest.strategies.middle_way_strategy:================================================================================
+INFO:skas_backtest.strategies.middle_way_strategy:Position Type: STRANGLE | Days Held: 26
+INFO:skas_backtest.strategies.middle_way_strategy:Entry Spot: ₹287.70 | Exit Spot: ₹270.25
+INFO:skas_backtest.strategies.middle_way_strategy:├─ PUT@270: P&L ₹3,064 (+46.7%)
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Premium Collected: ₹13,275
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Margin Deployed: ₹143,850
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Exposure: ₹575,400
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Total P&L: ₹3,064
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Premium Retention: +23.1% (kept ₹3,064 of ₹13,275)
+INFO:skas_backtest.strategies.middle_way_strategy:├─ Return on Margin: +2.1%
+INFO:skas_backtest.strategies.middle_way_strategy:└─ Return on Exposure: +0.5% | Status: 🎉 WIN
+INFO:skas_backtest.strategies.middle_way_strategy:================================================================================
+INFO:skas_backtest.strategies.middle_way_strategy:📉 EXIT: POWERGRID strangle | Reason: Expiry exit T-1 | Spot: ₹270.25
+INFO:skas_backtest.strategies.middle_way_strategy:  ├─ BUY Put@270 x1 | Entry: ₹3.28 → Exit: ₹1.75 | Leg P&L: ₹3,064
+INFO:skas_backtest.strategies.middle_way_strategy:  └─ Position P&L: ₹3,064 | Days Held: 26 | Win: ✅
+INFO:MiddleWayBacktest:Progress: 100.0% - 2024-03-29
+
+📁 Loading configuration from: config/middle_way_config.yaml
+📊 Running config-based backtest:
+   Period: 2024-01-01 to 2024-03-31
+   Stocks: HDFCBANK, ICICIBANK, RELIANCE, INFY, BHARTIARTL, LT, ITC, TCS, SBIN, AXISBANK, KOTAKBANK, HINDUNILVR, BAJFINANCE, ZOMATO, MARUTI, SUNPHARMA, NTPC, HCLTECH, ULTRACEMCO, TITAN, TATAMOTORS, BEL, TATASTEEL, POWERGRID, WIPRO (25 stocks)
+   Strategy Config: HDFCBANK
+   Adjustment Offset: 5.0%
+   Leg Stop Loss: Enabled
+   Leg Stop Loss %: 300%
+   Log Level: ERROR
+✅ SELL NTPC CALL@330 x1 @ ₹3.41
+   Portfolio Value: ₹4,999,973 | Cash: ₹5,013,599
+✅ SELL NTPC PUT@290 x1 @ ₹2.54
+   Portfolio Value: ₹4,999,948 | Cash: ₹5,023,720
+✅ BUY NIFTY CALL@22600 x1 @ ₹38.88
+   Portfolio Value: ₹4,999,927 | Cash: ₹5,021,756
+✅ BUY NIFTY PUT@20850 x1 @ ₹16.60
+   Portfolio Value: ₹4,999,907 | Cash: ₹5,020,905
+✅ BUY NTPC PUT@290 x1 @ ₹0.46
+   Portfolio Value: ₹5,002,604 | Cash: ₹5,019,045
+✅ SELL NIFTY CALL@22600 x1 @ ₹4.64
+   Portfolio Value: ₹5,011,959 | Cash: ₹5,019,257
+✅ SELL NIFTY PUT@20850 x1 @ ₹5.01
+   Portfolio Value: ₹5,011,939 | Cash: ₹5,019,487
+✅ BUY NTPC CALL@330 x1 @ ₹0.62
+   Portfolio Value: ₹5,016,995 | Cash: ₹5,016,995
+✅ SELL HDFCBANK CALL@1575 x1 @ ₹25.62
+   Portfolio Value: ₹5,016,968 | Cash: ₹5,031,057
+✅ SELL HDFCBANK PUT@1375 x1 @ ₹23.18
+   Portfolio Value: ₹5,016,942 | Cash: ₹5,043,781
+✅ SELL BHARTIARTL CALL@1225 x1 @ ₹8.75
+   Portfolio Value: ₹5,016,914 | Cash: ₹5,059,501
+✅ SELL BHARTIARTL PUT@1075 x1 @ ₹5.31
+   Portfolio Value: ₹5,016,889 | Cash: ₹5,069,039
+✅ SELL AXISBANK CALL@1150 x1 @ ₹9.58
+   Portfolio Value: ₹5,016,864 | Cash: ₹5,080,505
+✅ SELL AXISBANK PUT@1000 x1 @ ₹3.78
+   Portfolio Value: ₹5,016,841 | Cash: ₹5,085,018
+✅ SELL BAJFINANCE CALL@7200 x1 @ ₹48.89
+   Portfolio Value: ₹5,016,815 | Cash: ₹5,097,215
+✅ SELL BAJFINANCE PUT@6300 x1 @ ₹33.19
+   Portfolio Value: ₹5,016,791 | Cash: ₹5,105,488
+✅ SELL NTPC CALL@345 x1 @ ₹3.12
+   Portfolio Value: ₹5,016,765 | Cash: ₹5,117,939
+✅ SELL NTPC PUT@300 x1 @ ₹2.26
+   Portfolio Value: ₹5,016,740 | Cash: ₹5,126,966
+✅ SELL ULTRACEMCO CALL@10600 x1 @ ₹75.25
+   Slippage: ₹-0.02 (-0.02%) | Value: ₹11,288 | Commission: ₹26
+   Portfolio Value: ₹5,016,715 | Cash: ₹5,138,229
+✅ SELL ULTRACEMCO PUT@9200 x1 @ ₹42.11
+   Portfolio Value: ₹5,016,692 | Cash: ₹5,144,521
+✅ SELL WIPRO CALL@500 x1 @ ₹6.73
+   Portfolio Value: ₹5,016,667 | Cash: ₹5,152,575
+✅ SELL WIPRO PUT@440 x1 @ ₹4.33
+   Portfolio Value: ₹5,016,645 | Cash: ₹5,157,743
+✅ BUY NIFTY CALL@22550 x8 @ ₹112.92
+   Slippage: ₹+0.02 (+0.02%) | Value: ₹45,167 | Commission: ₹43
+   Portfolio Value: ₹5,016,602 | Cash: ₹5,112,533
+✅ BUY NIFTY PUT@20850 x8 @ ₹68.75
+   Slippage: ₹+0.01 (+0.02%) | Value: ₹27,500 | Commission: ₹34
+   Portfolio Value: ₹5,016,569 | Cash: ₹5,084,999
+✅ BUY HDFCBANK CALL@1575 x1 @ ₹3.28
+   Portfolio Value: ₹5,033,576 | Cash: ₹5,083,173
+✅ BUY WIPRO PUT@440 x1 @ ₹0.84
+   Portfolio Value: ₹5,033,555 | Cash: ₹5,082,145
+✅ BUY BHARTIARTL CALL@1225 x1 @ ₹1.74
+   Portfolio Value: ₹5,016,888 | Cash: ₹5,078,993
+✅ BUY NTPC PUT@300 x1 @ ₹0.11
+   Portfolio Value: ₹5,007,928 | Cash: ₹5,078,519
+✅ BUY BAJFINANCE CALL@7200 x1 @ ₹5.63
+   Portfolio Value: ₹4,997,960 | Cash: ₹5,077,090
+✅ BUY ULTRACEMCO PUT@9200 x1 @ ₹8.16
+   Portfolio Value: ₹4,997,939 | Cash: ₹5,075,846
+✅ BUY WIPRO CALL@500 x1 @ ₹45.12
+   Portfolio Value: ₹4,997,881 | Cash: ₹5,021,651
+✅ BUY AXISBANK CALL@1150 x1 @ ₹1.11
+   Portfolio Value: ₹5,011,507 | Cash: ₹5,020,297
+✅ BUY ULTRACEMCO CALL@10600 x1 @ ₹12.98
+   Portfolio Value: ₹5,011,486 | Cash: ₹5,018,330
+✅ BUY HDFCBANK PUT@1375 x1 @ ₹0.55
+   Portfolio Value: ₹5,012,056 | Cash: ₹5,018,008
+✅ BUY BHARTIARTL PUT@1075 x1 @ ₹0.64
+   Portfolio Value: ₹5,012,035 | Cash: ₹5,016,843
+✅ BUY AXISBANK PUT@1000 x1 @ ₹0.45
+   Portfolio Value: ₹5,012,015 | Cash: ₹5,016,286
+✅ SELL NIFTY CALL@22550 x8 @ ₹20.52
+   Portfolio Value: ₹5,010,299 | Cash: ₹5,024,469
+✅ SELL NIFTY PUT@20850 x8 @ ₹0.04
+   Portfolio Value: ₹5,010,279 | Cash: ₹5,024,464
+✅ BUY BAJFINANCE PUT@6300 x1 @ ₹2.31
+   Portfolio Value: ₹5,013,437 | Cash: ₹5,023,865
+✅ BUY NTPC CALL@345 x1 @ ₹0.33
+   Portfolio Value: ₹5,022,533 | Cash: ₹5,022,533
+✅ SELL SBIN CALL@820 x1 @ ₹9.44
+   Portfolio Value: ₹5,022,506 | Cash: ₹5,036,673
+✅ SELL SBIN PUT@720 x1 @ ₹7.07
+   Portfolio Value: ₹5,022,481 | Cash: ₹5,047,249
+✅ SELL AXISBANK CALL@1175 x1 @ ₹7.72
+   Portfolio Value: ₹5,022,456 | Cash: ₹5,056,491
+✅ SELL AXISBANK PUT@1025 x1 @ ₹5.15
+   Portfolio Value: ₹5,022,433 | Cash: ₹5,062,647
+✅ SELL MARUTI CALL@12400 x1 @ ₹105.58
+   Slippage: ₹-0.02 (-0.02%) | Value: ₹10,558 | Commission: ₹25
+   Portfolio Value: ₹5,022,408 | Cash: ₹5,073,179
+✅ SELL MARUTI PUT@10800 x1 @ ₹64.24
+   Slippage: ₹-0.01 (-0.02%) | Value: ₹6,424 | Commission: ₹23
+   Portfolio Value: ₹5,022,385 | Cash: ₹5,079,581
+✅ SELL NTPC CALL@370 x1 @ ₹2.17
+   Portfolio Value: ₹5,022,360 | Cash: ₹5,088,245
+✅ SELL NTPC PUT@320 x1 @ ₹1.74
+   Portfolio Value: ₹5,022,337 | Cash: ₹5,095,200
+✅ SELL TATAMOTORS CALL@1050 x1 @ ₹5.84
+   Portfolio Value: ₹5,022,311 | Cash: ₹5,106,856
+✅ SELL TATAMOTORS PUT@910 x1 @ ₹4.24
+   Portfolio Value: ₹5,022,287 | Cash: ₹5,115,318
+✅ SELL POWERGRID CALL@310 x1 @ ₹3.36
+   Portfolio Value: ₹5,022,263 | Cash: ₹5,122,014
+✅ SELL POWERGRID PUT@270 x1 @ ₹3.28
+   Portfolio Value: ₹5,022,240 | Cash: ₹5,128,544
+✅ BUY NIFTY CALL@23250 x6 @ ₹33.68
+   Portfolio Value: ₹5,022,215 | Cash: ₹5,118,414
+✅ BUY NIFTY PUT@21450 x6 @ ₹15.59
+   Portfolio Value: ₹5,022,193 | Cash: ₹5,113,715
+✅ BUY TATAMOTORS PUT@910 x1 @ ₹0.64
+   Portfolio Value: ₹5,016,427 | Cash: ₹5,112,415
+✅ BUY AXISBANK PUT@1025 x1 @ ₹0.84
+   Portfolio Value: ₹5,032,173 | Cash: ₹5,111,390
+✅ BUY SBIN PUT@720 x1 @ ₹0.98
+   Portfolio Value: ₹5,027,431 | Cash: ₹5,109,898
+✅ BUY MARUTI CALL@12400 x1 @ ₹10.44
+   Portfolio Value: ₹5,069,229 | Cash: ₹5,108,833
+✅ SELL NIFTY CALL@23250 x6 @ ₹5.93
+   Portfolio Value: ₹5,069,207 | Cash: ₹5,110,592
+✅ SELL NIFTY PUT@21450 x6 @ ₹2.72
+   Portfolio Value: ₹5,069,187 | Cash: ₹5,111,386
+✅ BUY SBIN CALL@820 x1 @ ₹0.55
+   Portfolio Value: ₹5,085,620 | Cash: ₹5,110,545
+✅ BUY AXISBANK CALL@1175 x1 @ ₹1.03
+   Portfolio Value: ₹5,085,600 | Cash: ₹5,109,283
+✅ BUY POWERGRID CALL@310 x1 @ ₹0.63
+   Portfolio Value: ₹5,085,579 | Cash: ₹5,108,009
+✅ BUY NTPC CALL@370 x1 @ ₹0.19
+   Portfolio Value: ₹5,052,900 | Cash: ₹5,107,213
+✅ BUY NTPC PUT@320 x1 @ ₹7.07
+   Portfolio Value: ₹5,052,860 | Cash: ₹5,078,918
+✅ BUY TATAMOTORS CALL@1050 x1 @ ₹0.84
+   Portfolio Value: ₹5,057,719 | Cash: ₹5,077,211
+✅ BUY MARUTI PUT@10800 x1 @ ₹1.44
+   Portfolio Value: ₹5,059,373 | Cash: ₹5,077,047
+✅ BUY POWERGRID PUT@270 x1 @ ₹1.75
+   Portfolio Value: ₹5,073,534 | Cash: ₹5,073,534
+
+================================================================================
+API PERFORMANCE ANALYSIS
+================================================================================
+API PERFORMANCE SUMMARY
+================================================================================
+API Call                       Count    Avg(ms)  Min(ms)  Max(ms)  Total(s)  Cache Hit%
+───────────────────────────────────────────────────────────────────────────────────────
+get_lot_size                   146      302.2    217.1    2274.8   44.12     0.0       
+get_typical_strikes            156      266.4    172.4    2279.1   41.57     0.0       
+option_calculator.calculate_premium 836      18.3     8.8      71.8     15.31     0.0       
+nse_fetcher.get_historical_data 1625     8.0      4.5      250.4    13.07     0.0       
+nse_fetcher.get_eod_price      248      2.1      0.9      24.3     0.53      0.0       
+get_monthly_expiry             78       0.0      0.0      0.0      0.00      0.0       
+get_stock_price                0        0.0      0.0      0.0      0.00      100.0     
+get_option_price               0        0.0      0.0      0.0      0.00      100.0     
+───────────────────────────────────────────────────────────────────────────────────────
+Total API Time: 114.60s (99.8% of runtime)
+Total API Calls: 3089
+Overall Cache Hit Rate: 65.7%
+Runtime: 114.87s
+
+SLOWEST API CALLS:
+────────────────────────────────────────
+ 1. get_typical_strikes       2279.1ms - AXISBANK 1160.1475
+ 2. get_lot_size              2274.8ms - BAJFINANCE 2024-02-23
+ 3. get_typical_strikes       1227.3ms - TATAMOTORS 735.2579999999999
+ 4. get_typical_strikes        714.1ms - BAJFINANCE 6271.268999999999
+ 5. get_lot_size               680.9ms - BEL 2024-01-01
+ 6. get_typical_strikes        673.9ms - HCLTECH 1759.187
+ 7. get_typical_strikes        628.8ms - BHARTIARTL 1070.616
+ 8. get_lot_size               577.7ms - NTPC 2024-02-27
+ 9. get_lot_size               529.5ms - ZOMATO 2024-01-01
+10. get_lot_size               515.2ms - BHARTIARTL 2024-02-01INFO:MiddleWayBacktest:✓ Backtest completed in 0:01:54.869213
+INFO:MiddleWayBacktest:
+INFO:MiddleWayBacktest:
+================================================================================
+🎯 BACKTEST PERFORMANCE SUMMARY
+================================================================================
+📅 Period: 2024-01-01 to 2024-03-31 (90 days)
+💰 Initial Capital: ₹5,000,000
+💰 Final Value: ₹5,073,534
+📈 Total P&L: ₹73,534 (+1.47%)
+
+📊 TRADING STATISTICS
+----------------------------------------
+Total Trades: 68
+Winning Trades: 68
+Losing Trades: 0
+Win Rate: 100.0%
+
+🏆 TOP TRADES
+----------------------------------------
+  SignalAction.BUY NTPC OptionType.CALL@370 @ ₹0.19
+  SignalAction.BUY NTPC OptionType.PUT@320 @ ₹7.07
+  SignalAction.BUY TATAMOTORS OptionType.CALL@1050 @ ₹0.84
+  SignalAction.BUY MARUTI OptionType.PUT@10800 @ ₹1.44
+  SignalAction.BUY POWERGRID OptionType.PUT@270 @ ₹1.75
+
+⚠️  RISK METRICS
+----------------------------------------
+Maximum Drawdown: 0.71%
+Volatility: 0.03%
+Sharpe Ratio: -0.05
+
+📅 MONTHLY PERFORMANCE
+----------------------------------------
+  2024-01: Monthly: +0.3% (₹17,171) | Cumulative: +0.3% (₹17,171)
+  2024-02: Monthly: +0.1% (₹6,324) | Cumulative: +0.5% (₹23,495)
+  2024-03: Monthly: +1.0% (₹51,644) | Cumulative: +1.5% (₹75,139)
+
+🚀 API PERFORMANCE HIGHLIGHTS
+----------------------------------------
+  Total API Time: 114.60s (99.8% of runtime)
+  Total API Calls: 3089
+  Overall Cache Hit Rate: 65.7%
+
+================================================================================
+✅ BACKTEST COMPLETE
+================================================================================
+INFO:MiddleWayBacktest:Generating interactive HTML report...
+INFO:MiddleWayBacktest:✓ Interactive HTML report saved to: results/middle_way_config_HDFCBANK_ICICIBANK_RELIANCE_plus22_20250922_144923.html
+INFO:MiddleWayBacktest:Results saved to: results/middle_way_config_HDFCBANK_ICICIBANK_RELIANCE_plus22_20250922_144923.json
+
+================================================================================
+✅ Backtest completed successfully

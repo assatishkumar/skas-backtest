@@ -1,0 +1,187 @@
+
+📁 Loading configuration from: config/middle_way_config.yaml
+📊 Running config-based backtest:
+   Period: 2024-01-01 to 2024-03-31
+   Stocks: HDFCBANK, ICICIBANK, RELIANCE, INFY, BHARTIARTL, LT, ITC, TCS, SBIN, AXISBANK, KOTAKBANK, HINDUNILVR, BAJFINANCE, ZOMATO, MARUTI, SUNPHARMA, NTPC, HCLTECH, ULTRACEMCO, TITAN, TATAMOTORS, BEL, TATASTEEL, POWERGRID, WIPRO (25 stocks)
+   Strategy Config: HDFCBANK
+   Adjustment Offset: 5.0%
+   Leg Stop Loss: Enabled
+   Leg Stop Loss %: 300%
+   Log Level: ERROR
+✅ SELL NTPC CALL@330 x1 @ ₹3.41
+   Portfolio Value: ₹4,999,973 | Cash: ₹5,013,599
+✅ SELL NTPC PUT@290 x1 @ ₹2.54
+   Portfolio Value: ₹4,999,948 | Cash: ₹5,023,720
+✅ BUY NIFTY CALL@22600 x1 @ ₹38.88
+   Portfolio Value: ₹4,999,927 | Cash: ₹5,021,756
+✅ BUY NIFTY PUT@20850 x1 @ ₹16.60
+   Portfolio Value: ₹4,999,907 | Cash: ₹5,020,905
+✅ BUY NTPC PUT@290 x1 @ ₹0.46
+   Portfolio Value: ₹5,002,604 | Cash: ₹5,019,045
+✅ SELL NIFTY CALL@22600 x1 @ ₹4.64
+   Portfolio Value: ₹5,011,959 | Cash: ₹5,019,257
+✅ SELL NIFTY PUT@20850 x1 @ ₹5.01
+   Portfolio Value: ₹5,011,939 | Cash: ₹5,019,487
+✅ BUY NTPC CALL@330 x1 @ ₹0.62
+   Portfolio Value: ₹5,016,995 | Cash: ₹5,016,995
+✅ SELL HDFCBANK CALL@1575 x1 @ ₹25.62
+   Portfolio Value: ₹5,016,968 | Cash: ₹5,031,057
+✅ SELL HDFCBANK PUT@1375 x1 @ ₹23.18
+   Portfolio Value: ₹5,016,942 | Cash: ₹5,043,781
+✅ SELL BHARTIARTL CALL@1225 x1 @ ₹8.75
+   Portfolio Value: ₹5,016,914 | Cash: ₹5,059,501
+✅ SELL BHARTIARTL PUT@1075 x1 @ ₹5.31
+   Portfolio Value: ₹5,016,889 | Cash: ₹5,069,039
+✅ SELL AXISBANK CALL@1150 x1 @ ₹9.58
+   Portfolio Value: ₹5,016,864 | Cash: ₹5,080,505
+✅ SELL AXISBANK PUT@1000 x1 @ ₹3.78
+   Portfolio Value: ₹5,016,841 | Cash: ₹5,085,018
+✅ SELL BAJFINANCE CALL@7200 x1 @ ₹48.89
+   Portfolio Value: ₹5,016,815 | Cash: ₹5,097,215
+✅ SELL BAJFINANCE PUT@6300 x1 @ ₹33.19
+   Portfolio Value: ₹5,016,791 | Cash: ₹5,105,488
+✅ SELL NTPC CALL@345 x1 @ ₹3.12
+   Portfolio Value: ₹5,016,765 | Cash: ₹5,117,939
+✅ SELL NTPC PUT@300 x1 @ ₹2.26
+   Portfolio Value: ₹5,016,740 | Cash: ₹5,126,966
+✅ SELL ULTRACEMCO CALL@10600 x1 @ ₹75.25
+   Slippage: ₹-0.02 (-0.02%) | Value: ₹11,288 | Commission: ₹26
+   Portfolio Value: ₹5,016,715 | Cash: ₹5,138,229
+✅ SELL ULTRACEMCO PUT@9200 x1 @ ₹42.11
+   Portfolio Value: ₹5,016,692 | Cash: ₹5,144,521
+✅ SELL WIPRO CALL@500 x1 @ ₹6.73
+   Portfolio Value: ₹5,016,667 | Cash: ₹5,152,575
+✅ SELL WIPRO PUT@440 x1 @ ₹4.33
+   Portfolio Value: ₹5,016,645 | Cash: ₹5,157,743
+✅ BUY NIFTY CALL@22550 x8 @ ₹112.92
+   Slippage: ₹+0.02 (+0.02%) | Value: ₹45,167 | Commission: ₹43
+   Portfolio Value: ₹5,016,602 | Cash: ₹5,112,533
+✅ BUY NIFTY PUT@20850 x8 @ ₹68.75
+   Slippage: ₹+0.01 (+0.02%) | Value: ₹27,500 | Commission: ₹34
+   Portfolio Value: ₹5,016,569 | Cash: ₹5,084,999
+✅ BUY HDFCBANK CALL@1575 x1 @ ₹3.28
+   Portfolio Value: ₹5,033,576 | Cash: ₹5,083,173
+✅ BUY WIPRO PUT@440 x1 @ ₹0.84
+   Portfolio Value: ₹5,033,555 | Cash: ₹5,082,145
+✅ BUY BHARTIARTL CALL@1225 x1 @ ₹1.74
+   Portfolio Value: ₹5,016,888 | Cash: ₹5,078,993
+✅ BUY NTPC PUT@300 x1 @ ₹0.11
+   Portfolio Value: ₹5,007,928 | Cash: ₹5,078,519
+✅ BUY BAJFINANCE CALL@7200 x1 @ ₹5.63
+   Portfolio Value: ₹4,997,960 | Cash: ₹5,077,090
+✅ BUY ULTRACEMCO PUT@9200 x1 @ ₹8.16
+   Portfolio Value: ₹4,997,939 | Cash: ₹5,075,846
+✅ BUY WIPRO CALL@500 x1 @ ₹45.12
+   Portfolio Value: ₹4,997,881 | Cash: ₹5,021,651
+✅ BUY AXISBANK CALL@1150 x1 @ ₹1.11
+   Portfolio Value: ₹5,011,507 | Cash: ₹5,020,297
+✅ BUY ULTRACEMCO CALL@10600 x1 @ ₹12.98
+   Portfolio Value: ₹5,011,486 | Cash: ₹5,018,330
+✅ BUY HDFCBANK PUT@1375 x1 @ ₹0.55
+   Portfolio Value: ₹5,012,056 | Cash: ₹5,018,008
+✅ BUY BHARTIARTL PUT@1075 x1 @ ₹0.64
+   Portfolio Value: ₹5,012,035 | Cash: ₹5,016,843
+✅ BUY AXISBANK PUT@1000 x1 @ ₹0.45
+   Portfolio Value: ₹5,012,015 | Cash: ₹5,016,286
+✅ SELL NIFTY CALL@22550 x8 @ ₹20.52
+   Portfolio Value: ₹5,010,299 | Cash: ₹5,024,469
+✅ SELL NIFTY PUT@20850 x8 @ ₹0.04
+   Portfolio Value: ₹5,010,279 | Cash: ₹5,024,464
+✅ BUY BAJFINANCE PUT@6300 x1 @ ₹2.31
+   Portfolio Value: ₹5,013,437 | Cash: ₹5,023,865
+✅ BUY NTPC CALL@345 x1 @ ₹0.33
+   Portfolio Value: ₹5,022,533 | Cash: ₹5,022,533
+✅ SELL SBIN CALL@820 x1 @ ₹9.44
+   Portfolio Value: ₹5,022,506 | Cash: ₹5,036,673
+✅ SELL SBIN PUT@720 x1 @ ₹7.07
+   Portfolio Value: ₹5,022,481 | Cash: ₹5,047,249
+✅ SELL AXISBANK CALL@1175 x1 @ ₹7.72
+   Portfolio Value: ₹5,022,456 | Cash: ₹5,056,491
+✅ SELL AXISBANK PUT@1025 x1 @ ₹5.15
+   Portfolio Value: ₹5,022,433 | Cash: ₹5,062,647
+✅ SELL MARUTI CALL@12400 x1 @ ₹105.58
+   Slippage: ₹-0.02 (-0.02%) | Value: ₹10,558 | Commission: ₹25
+   Portfolio Value: ₹5,022,408 | Cash: ₹5,073,179
+✅ SELL MARUTI PUT@10800 x1 @ ₹64.24
+   Slippage: ₹-0.01 (-0.02%) | Value: ₹6,424 | Commission: ₹23
+   Portfolio Value: ₹5,022,385 | Cash: ₹5,079,581
+✅ SELL NTPC CALL@370 x1 @ ₹2.17
+   Portfolio Value: ₹5,022,360 | Cash: ₹5,088,245
+✅ SELL NTPC PUT@320 x1 @ ₹1.74
+   Portfolio Value: ₹5,022,337 | Cash: ₹5,095,200
+✅ SELL TATAMOTORS CALL@1050 x1 @ ₹5.84
+   Portfolio Value: ₹5,022,311 | Cash: ₹5,106,856
+✅ SELL TATAMOTORS PUT@910 x1 @ ₹4.24
+   Portfolio Value: ₹5,022,287 | Cash: ₹5,115,318
+✅ SELL POWERGRID CALL@310 x1 @ ₹3.36
+   Portfolio Value: ₹5,022,263 | Cash: ₹5,122,014
+✅ SELL POWERGRID PUT@270 x1 @ ₹3.28
+   Portfolio Value: ₹5,022,240 | Cash: ₹5,128,544
+✅ BUY NIFTY CALL@23250 x6 @ ₹33.68
+   Portfolio Value: ₹5,022,215 | Cash: ₹5,118,414
+✅ BUY NIFTY PUT@21450 x6 @ ₹15.59
+   Portfolio Value: ₹5,022,193 | Cash: ₹5,113,715
+✅ BUY TATAMOTORS PUT@910 x1 @ ₹0.64
+   Portfolio Value: ₹5,016,427 | Cash: ₹5,112,415
+✅ BUY AXISBANK PUT@1025 x1 @ ₹0.84
+   Portfolio Value: ₹5,032,173 | Cash: ₹5,111,390
+✅ BUY SBIN PUT@720 x1 @ ₹0.98
+   Portfolio Value: ₹5,027,431 | Cash: ₹5,109,898
+✅ BUY MARUTI CALL@12400 x1 @ ₹10.44
+   Portfolio Value: ₹5,069,229 | Cash: ₹5,108,833
+✅ SELL NIFTY CALL@23250 x6 @ ₹5.93
+   Portfolio Value: ₹5,069,207 | Cash: ₹5,110,592
+✅ SELL NIFTY PUT@21450 x6 @ ₹2.72
+   Portfolio Value: ₹5,069,187 | Cash: ₹5,111,386
+✅ BUY SBIN CALL@820 x1 @ ₹0.55
+   Portfolio Value: ₹5,085,620 | Cash: ₹5,110,545
+✅ BUY AXISBANK CALL@1175 x1 @ ₹1.03
+   Portfolio Value: ₹5,085,600 | Cash: ₹5,109,283
+✅ BUY POWERGRID CALL@310 x1 @ ₹0.63
+   Portfolio Value: ₹5,085,579 | Cash: ₹5,108,009
+✅ BUY NTPC CALL@370 x1 @ ₹0.19
+   Portfolio Value: ₹5,052,900 | Cash: ₹5,107,213
+✅ BUY NTPC PUT@320 x1 @ ₹7.07
+   Portfolio Value: ₹5,052,860 | Cash: ₹5,078,918
+✅ BUY TATAMOTORS CALL@1050 x1 @ ₹0.84
+   Portfolio Value: ₹5,057,719 | Cash: ₹5,077,211
+✅ BUY MARUTI PUT@10800 x1 @ ₹1.44
+   Portfolio Value: ₹5,059,373 | Cash: ₹5,077,047
+✅ BUY POWERGRID PUT@270 x1 @ ₹1.75
+   Portfolio Value: ₹5,073,534 | Cash: ₹5,073,534
+
+================================================================================
+API PERFORMANCE ANALYSIS
+================================================================================
+API PERFORMANCE SUMMARY
+================================================================================
+API Call                       Count    Avg(ms)  Min(ms)  Max(ms)  Total(s)  Cache Hit%
+───────────────────────────────────────────────────────────────────────────────────────
+get_typical_strikes            156      446.4    212.4    1616.1   69.63     0.0       
+get_lot_size                   146      462.1    284.7    1044.4   67.47     0.0       
+option_calculator.calculate_premium 836      17.8     9.2      67.2     14.85     0.0       
+nse_fetcher.get_historical_data 1625     8.2      4.6      467.2    13.32     0.0       
+nse_fetcher.get_eod_price      248      2.0      0.8      17.0     0.50      0.0       
+get_monthly_expiry             78       0.0      0.0      0.0      0.00      0.0       
+get_stock_price                0        0.0      0.0      0.0      0.00      100.0     
+get_option_price               0        0.0      0.0      0.0      0.00      100.0     
+───────────────────────────────────────────────────────────────────────────────────────
+Total API Time: 165.77s (99.8% of runtime)
+Total API Calls: 3089
+Overall Cache Hit Rate: 65.9%
+Runtime: 166.04s
+
+SLOWEST API CALLS:
+────────────────────────────────────────
+ 1. get_typical_strikes       1616.1ms - ITC 500.81350000000003
+ 2. get_typical_strikes       1580.2ms - KOTAKBANK 1775.5095
+ 3. get_typical_strikes       1468.7ms - SBIN 596.4555
+ 4. get_typical_strikes       1204.3ms - AXISBANK 1176.1975
+ 5. get_lot_size              1044.4ms - AXISBANK 2024-02-01
+ 6. get_lot_size               890.1ms - ICICIBANK 2024-02-01
+ 7. get_lot_size               803.4ms - ULTRACEMCO 2024-02-19
+ 8. get_lot_size               730.1ms - BHARTIARTL 2024-02-01
+ 9. get_lot_size               717.2ms - HDFCBANK 2024-02-09
+10. get_typical_strikes        670.8ms - LT 3887.8450000000003
+================================================================================
+✅ Backtest completed successfully

@@ -73,8 +73,8 @@ class MiddleWayConfig:
     enable_leg_profit_booking: bool = True
     leg_profit_target_pct: float = 0.80  # Book profit when 80% of max profit captured
     
-    # Adjustment trigger buffer
-    adjustment_trigger_buffer_pct: float = 0.00  # 0% = at strike, 0.01 = 1% buffer
+    # Adjustment trigger buffer (updated to use new Phase 1 improvement)
+    adjustment_trigger_buffer_pct: float = 0.10  # 10% buffer before triggering adjustments
     
     # Premium threshold configuration
     min_leg_premium_pct: float = 0.05  # Skip leg if premium < 5% of total
@@ -99,6 +99,30 @@ class MiddleWayConfig:
     hedge_rebalance_frequency: str = "monthly"  # Frequency of hedge rebalancing
     hedge_exit_days_before_expiry: int = 1  # Exit hedge T-1 before expiry
     hedge_stop_loss_pct: float = 0.80  # Exit hedge at 80% loss to prevent excessive drag
+
+    # ENTRY STRATEGY: Configurable strike selection methods
+    entry_strategy: str = "prev_month_range"  # Available: "prev_month_range", "delta_based", "fixed_otm", "atr_based", "hybrid"
+
+    # Delta-based strategy parameters
+    target_call_delta: float = 0.30  # 30-delta for call options
+    target_put_delta: float = 0.30   # 30-delta for put options (will be -0.30 in calculations)
+
+    # Fixed OTM strategy parameters
+    call_otm_pct: float = 0.05  # 5% OTM for call options
+    put_otm_pct: float = 0.05   # 5% OTM for put options
+
+    # ATR-based strategy parameters
+    atr_periods: int = 14        # Number of periods for ATR calculation
+    atr_multiplier: float = 1.5  # ATR multiplier for strike placement
+
+    # Hybrid strategy parameters
+    prefer_delta: bool = True           # Prefer delta-based when available
+    fallback_to_prev_month: bool = True # Fallback to prev month range if delta fails
+
+    # Phase 1 improvements
+    min_premium_per_lot: float = 12000       # Minimum ₹12K total premium per lot
+    min_premium_per_leg: float = 4000        # Minimum ₹4K premium per individual leg
+    enable_premium_filters: bool = True      # Enable premium quality filters
 
 
 @dataclass
@@ -191,10 +215,17 @@ class MiddleWayStrategy(Strategy):
         self.monthly_pnl = {}
         self.total_trades = 0
         self.winning_trades = 0
-        
+
         # Enhanced monthly tracking
         self.monthly_stats = {}  # Detailed monthly statistics
         self.completed_positions = []  # Store completed positions for analysis
+
+        # Rejection tracking for HTML reports
+        self.rejection_log = {}  # Daily rejection entries for HTML reporting
+
+        # Enhanced hedge tracking for dynamic rebalancing
+        self.hedge_rebalance_history = {}  # Track hedge adjustments by date
+        self.last_hedge_rebalance_date = None  # Prevent excessive rebalancing
     
     def get_symbols(self) -> List[str]:
         """Return symbols this strategy trades."""
@@ -264,9 +295,16 @@ class MiddleWayStrategy(Strategy):
             hedge_signals = self._generate_hedge_signals(current_date)
             signals.extend(hedge_signals)
             
+            # Add any rejection entries for this date to analytics
+            if current_date.isoformat() in self.rejection_log:
+                for symbol, rejection_data in self.rejection_log[current_date.isoformat()].items():
+                    if symbol not in analytics:
+                        analytics[symbol] = {}
+                    analytics[symbol].update(rejection_data)
+
             # Update position analytics
             analytics['portfolio'] = self._get_portfolio_analytics(current_date)
-            
+
             return StrategyResult(
                 signals=signals,
                 analytics=analytics,
@@ -280,11 +318,15 @@ class MiddleWayStrategy(Strategy):
     def _on_new_month(self, current_date: date) -> None:
         """Handle new month initialization."""
         self.logger.info(f"New month detected: {current_date.strftime('%B %Y')}")
-        
+
+        # Log comprehensive month-end summary before resetting
+        if self.current_month and hasattr(self, 'entries_this_month'):
+            self._log_monthly_position_summary(current_date)
+
         # Log monthly summary for previous month
         if self.current_month:
             self._log_monthly_summary(current_date)
-        
+
         # Reset monthly tracking
         self.entries_this_month = {}  # Reset entries for all stocks
     
@@ -294,10 +336,25 @@ class MiddleWayStrategy(Strategy):
         
         try:
             # Check if we should enter new positions
-            if symbol not in self.entries_this_month and self._should_enter_new_position(symbol, current_date):
-                entry_signals = self._generate_entry_signals(symbol, current_date)
-                signals.extend(entry_signals)
-                self.entries_this_month[symbol] = True
+            if symbol not in self.entries_this_month:
+                should_enter, rejection_reason = self._should_enter_new_position(symbol, current_date)
+
+                if should_enter:
+                    entry_signals = self._generate_entry_signals(symbol, current_date)
+                    signals.extend(entry_signals)
+                    self.entries_this_month[symbol] = True
+
+                    # Log successful entry attempt
+                    self.logger.info(f"📈 ENTRY ATTEMPT: {symbol} | {rejection_reason}")
+                else:
+                    # Log rejection with detailed reason
+                    self.logger.warning(f"❌ ENTRY REJECTED: {symbol} | Reason: {rejection_reason} | Date: {current_date}")
+
+                    # Mark as attempted to avoid repeated rejections and store for HTML report
+                    self.entries_this_month[symbol] = f"REJECTED: {rejection_reason}"
+
+                    # Store rejection for HTML report visibility
+                    self._store_rejection(symbol, current_date, rejection_reason)
             
             # Update existing positions with current market prices
             if symbol in self.positions:
@@ -313,32 +370,66 @@ class MiddleWayStrategy(Strategy):
         
         return signals
     
-    def _should_enter_new_position(self, symbol: str, current_date: date) -> bool:
-        """Check if we should enter a new position."""
-        
+    def _should_enter_new_position(self, symbol: str, current_date: date) -> Tuple[bool, str]:
+        """Check if we should enter a new position.
+
+        Returns:
+            Tuple[bool, str]: (should_enter, rejection_reason)
+        """
+
         # Don't enter if we already have a position
         if symbol in self.positions:
-            return False
-        
+            return False, "Existing position already active"
+
         # Only enter on first few trading days of the month
         month_start = date(current_date.year, current_date.month, 1)
         trading_dates = self.data_manager.get_trading_dates(month_start, current_date)
-        
+
         if len(trading_dates) > 3:  # Only enter in first 3 trading days
-            return False
-        
+            return False, f"Entry window closed - Day {len(trading_dates)} of month (limit: 3 days)"
+
         # Check if we have sufficient data for previous month
         prev_high, prev_low = self.data_manager.get_previous_month_range(symbol, current_date)
         if not prev_high or not prev_low:
-            self.logger.warning(f"No previous month data for {symbol}")
-            return False
-        
-        return True
+            return False, "Missing previous month high/low data"
+
+        return True, "Entry conditions met"
     
     def _generate_entry_signals(self, symbol: str, current_date: date) -> List[TradingSignal]:
-        """Generate entry signals for new strangle position."""
+        """Generate entry signals using the configured entry strategy."""
         signals = []
-        
+
+        try:
+            # Dispatch to the appropriate entry strategy
+            entry_strategy = self.strategy_config.entry_strategy.lower()
+
+            if entry_strategy == "prev_month_range":
+                signals = self._generate_entry_signals_prev_month_range(symbol, current_date)
+            elif entry_strategy == "delta_based":
+                signals = self._generate_entry_signals_delta_based(symbol, current_date)
+            elif entry_strategy == "fixed_otm":
+                signals = self._generate_entry_signals_fixed_otm(symbol, current_date)
+            elif entry_strategy == "atr_based":
+                signals = self._generate_entry_signals_atr_based(symbol, current_date)
+            elif entry_strategy == "hybrid":
+                signals = self._generate_entry_signals_hybrid(symbol, current_date)
+            else:
+                self.logger.warning(f"Unknown entry strategy: {entry_strategy}, falling back to prev_month_range")
+                signals = self._generate_entry_signals_prev_month_range(symbol, current_date)
+
+            # Apply premium filters if enabled
+            if self.strategy_config.enable_premium_filters and signals:
+                signals = self._apply_premium_filters(signals, symbol, current_date)
+
+        except Exception as e:
+            self.logger.error(f"Error generating entry signals for {symbol}: {e}")
+
+        return signals
+
+    def _generate_entry_signals_prev_month_range(self, symbol: str, current_date: date) -> List[TradingSignal]:
+        """Generate entry signals using previous month's high and low (current implementation)."""
+        signals = []
+
         try:
             # Get previous month's high and low
             prev_high, prev_low = self.data_manager.get_previous_month_range(symbol, current_date)
@@ -545,9 +636,343 @@ class MiddleWayStrategy(Strategy):
             
         except Exception as e:
             self.logger.error(f"Error generating entry signals for {symbol}: {e}")
-        
+
         return signals
-    
+
+    def _generate_entry_signals_delta_based(self, symbol: str, current_date: date) -> List[TradingSignal]:
+        """Generate entry signals using delta-based strike selection."""
+        signals = []
+
+        try:
+            # Get current month's expiry
+            expiry = self.data_manager.get_monthly_expiry(current_date.year, current_date.month)
+            if not expiry:
+                self.logger.error(f"Cannot get expiry for {current_date}")
+                return signals
+
+            # Get current spot price
+            spot_price = self.data_manager.get_stock_price(symbol, current_date)
+            if not spot_price:
+                self.logger.error(f"Cannot get spot price for {symbol}")
+                return signals
+
+            # Try to find strikes based on target deltas
+            target_call_delta = self.strategy_config.target_call_delta
+            target_put_delta = -self.strategy_config.target_put_delta  # Put deltas are negative
+
+            call_strike = None
+            put_strike = None
+
+            # For now, use approximation: delta ≈ distance from ATM
+            # This is a simplified approach - in production you'd use actual delta calculations
+            # Delta ~30 typically corresponds to ~5-10% OTM depending on volatility and time to expiry
+
+            # Approximate OTM percentage for 30-delta options (simplified)
+            approx_otm_pct = 0.07  # ~7% OTM for 30-delta options
+
+            call_target_price = spot_price * (1 + approx_otm_pct)
+            put_target_price = spot_price * (1 - approx_otm_pct)
+
+            call_strike = self.data_manager.find_closest_strike(symbol, call_target_price, expiry, current_date)
+            put_strike = self.data_manager.find_closest_strike(symbol, put_target_price, expiry, current_date)
+
+            if not call_strike or not put_strike:
+                self.logger.warning(f"Cannot find delta-based strikes for {symbol}, falling back to ATM")
+                # Fallback to ATM strikes
+                atm_strike = self.data_manager.get_atm_strike(symbol, expiry, current_date)
+                if atm_strike:
+                    # Find nearest OTM strikes
+                    from nse_options.utils import get_typical_strikes
+                    try:
+                        strikes = get_typical_strikes(symbol, spot_price)
+                        if strikes:
+                            otm_calls = [s for s in strikes if s > spot_price]
+                            otm_puts = [s for s in strikes if s < spot_price]
+                            call_strike = min(otm_calls) if otm_calls else atm_strike
+                            put_strike = max(otm_puts) if otm_puts else atm_strike
+                    except:
+                        call_strike = put_strike = atm_strike
+
+            # Get option prices
+            call_price = self.data_manager.get_option_price(symbol, call_strike, expiry, "call", current_date)
+            put_price = self.data_manager.get_option_price(symbol, put_strike, expiry, "put", current_date)
+
+            if not call_price or not put_price:
+                self.logger.warning(f"Cannot get option prices for {symbol}, using estimated prices")
+                call_price = call_price or max(10, (call_strike - spot_price) * 0.05)
+                put_price = put_price or max(10, (spot_price - put_strike) * 0.05)
+
+            # Use the common position creation logic
+            signals = self._create_strangle_position(
+                symbol, current_date, expiry, spot_price,
+                call_strike, put_strike, call_price, put_price,
+                entry_reason=f"Delta-based entry: ~{target_call_delta:.0%} delta options"
+            )
+
+        except Exception as e:
+            self.logger.error(f"Error generating delta-based entry signals for {symbol}: {e}")
+
+        return signals
+
+    def _generate_entry_signals_fixed_otm(self, symbol: str, current_date: date) -> List[TradingSignal]:
+        """Generate entry signals using fixed OTM percentages."""
+        signals = []
+
+        try:
+            # Get current month's expiry
+            expiry = self.data_manager.get_monthly_expiry(current_date.year, current_date.month)
+            if not expiry:
+                self.logger.error(f"Cannot get expiry for {current_date}")
+                return signals
+
+            # Get current spot price
+            spot_price = self.data_manager.get_stock_price(symbol, current_date)
+            if not spot_price:
+                self.logger.error(f"Cannot get spot price for {symbol}")
+                return signals
+
+            # Calculate OTM strikes
+            call_otm_pct = self.strategy_config.call_otm_pct
+            put_otm_pct = self.strategy_config.put_otm_pct
+
+            call_target_price = spot_price * (1 + call_otm_pct)
+            put_target_price = spot_price * (1 - put_otm_pct)
+
+            call_strike = self.data_manager.find_closest_strike(symbol, call_target_price, expiry, current_date)
+            put_strike = self.data_manager.find_closest_strike(symbol, put_target_price, expiry, current_date)
+
+            if not call_strike or not put_strike:
+                self.logger.error(f"Cannot find fixed OTM strikes for {symbol}")
+                return signals
+
+            # Get option prices
+            call_price = self.data_manager.get_option_price(symbol, call_strike, expiry, "call", current_date)
+            put_price = self.data_manager.get_option_price(symbol, put_strike, expiry, "put", current_date)
+
+            if not call_price or not put_price:
+                self.logger.warning(f"Cannot get option prices for {symbol}, using estimated prices")
+                call_price = call_price or max(10, (call_strike - spot_price) * 0.05)
+                put_price = put_price or max(10, (spot_price - put_strike) * 0.05)
+
+            # Use the common position creation logic
+            signals = self._create_strangle_position(
+                symbol, current_date, expiry, spot_price,
+                call_strike, put_strike, call_price, put_price,
+                entry_reason=f"Fixed OTM entry: {call_otm_pct:.1%} call, {put_otm_pct:.1%} put"
+            )
+
+        except Exception as e:
+            self.logger.error(f"Error generating fixed OTM entry signals for {symbol}: {e}")
+
+        return signals
+
+    def _generate_entry_signals_hybrid(self, symbol: str, current_date: date) -> List[TradingSignal]:
+        """Generate entry signals using hybrid approach (delta preferred, fallback to prev month)."""
+        signals = []
+
+        try:
+            if self.strategy_config.prefer_delta:
+                # Try delta-based first
+                signals = self._generate_entry_signals_delta_based(symbol, current_date)
+
+                # If delta-based fails and fallback is enabled, try prev month range
+                if not signals and self.strategy_config.fallback_to_prev_month:
+                    self.logger.info(f"Delta-based entry failed for {symbol}, falling back to prev month range")
+                    signals = self._generate_entry_signals_prev_month_range(symbol, current_date)
+            else:
+                # Try prev month range first
+                signals = self._generate_entry_signals_prev_month_range(symbol, current_date)
+
+                # If prev month fails, try delta-based
+                if not signals:
+                    self.logger.info(f"Prev month range entry failed for {symbol}, trying delta-based")
+                    signals = self._generate_entry_signals_delta_based(symbol, current_date)
+
+        except Exception as e:
+            self.logger.error(f"Error generating hybrid entry signals for {symbol}: {e}")
+
+        return signals
+
+    def _generate_entry_signals_atr_based(self, symbol: str, current_date: date) -> List[TradingSignal]:
+        """Generate entry signals using ATR-based strike selection."""
+        signals = []
+
+        try:
+            # ATR-based implementation would require historical price data
+            # For now, fallback to fixed OTM as a placeholder
+            self.logger.info(f"ATR-based strategy not fully implemented, using fixed OTM for {symbol}")
+            signals = self._generate_entry_signals_fixed_otm(symbol, current_date)
+
+        except Exception as e:
+            self.logger.error(f"Error generating ATR-based entry signals for {symbol}: {e}")
+
+        return signals
+
+    def _create_strangle_position(self, symbol: str, current_date: date, expiry: date, spot_price: float,
+                                 call_strike: float, put_strike: float, call_price: float, put_price: float,
+                                 entry_reason: str) -> List[TradingSignal]:
+        """Common method to create strangle position and generate signals."""
+        signals = []
+
+        try:
+            # Calculate position size
+            lot_size = self.data_manager.get_lot_size(symbol, current_date)
+            quantity = self.strategy_config.lots_per_stock_position
+
+            # Calculate proper margin and premium
+            exposure = lot_size * quantity * spot_price
+            margin_deployed = exposure * self.strategy_config.margin_percentage
+            total_premium = call_price + put_price
+            premium_collected = total_premium * lot_size * quantity
+
+            # Create position state
+            position = PositionState(
+                symbol=symbol,
+                entry_date=current_date,
+                expiry=expiry,
+                position_type=PositionType.STRANGLE,
+                call_strike=call_strike,
+                put_strike=put_strike,
+                call_premium=call_price,
+                put_premium=put_price,
+                call_quantity=-quantity,  # Short position
+                put_quantity=-quantity,   # Short position
+                lot_size=lot_size,
+                entry_spot_price=spot_price,
+                current_spot_price=spot_price,
+                current_call_premium=call_price,
+                current_put_premium=put_price,
+                margin_deployed=margin_deployed,
+                exposure=exposure
+            )
+
+            # Store premium collected for profit target calculation
+            position.metadata['premium_collected'] = premium_collected
+
+            self.positions[symbol] = position
+
+            # Generate sell signals
+            call_signal = TradingSignal(
+                symbol=symbol,
+                strike=call_strike,
+                expiry=expiry,
+                option_type=OptionType.CALL,
+                action=SignalAction.SELL,
+                quantity=quantity,
+                reason=f"{entry_reason} - Sell call@{call_strike}",
+                metadata={'position_type': 'strangle_entry', 'leg': 'call'}
+            )
+            signals.append(call_signal)
+
+            put_signal = TradingSignal(
+                symbol=symbol,
+                strike=put_strike,
+                expiry=expiry,
+                option_type=OptionType.PUT,
+                action=SignalAction.SELL,
+                quantity=quantity,
+                reason=f"{entry_reason} - Sell put@{put_strike}",
+                metadata={'position_type': 'strangle_entry', 'leg': 'put'}
+            )
+            signals.append(put_signal)
+
+            # Log entry details
+            self.logger.info(f"📈 ENTRY: {symbol} Strangle | {entry_reason} | Spot: ₹{spot_price:.2f}")
+            self.logger.info(f"  ├─ SELL Call@{call_strike} x{quantity} @ ₹{call_price:.2f} (Premium: ₹{call_price * quantity * lot_size:,.0f})")
+            self.logger.info(f"  ├─ SELL Put@{put_strike} x{quantity} @ ₹{put_price:.2f} (Premium: ₹{put_price * quantity * lot_size:,.0f})")
+            self.logger.info(f"  └─ Total Premium: ₹{premium_collected:,.0f} | Margin: ₹{margin_deployed:,.0f} | Exposure: ₹{exposure:,.0f}")
+
+        except Exception as e:
+            self.logger.error(f"Error creating strangle position for {symbol}: {e}")
+
+        return signals
+
+    def _apply_premium_filters(self, signals: List[TradingSignal], symbol: str, current_date: date) -> List[TradingSignal]:
+        """Apply premium quality filters to entry signals."""
+        if not signals:
+            return signals
+
+        try:
+            # Get position for premium calculation
+            position = self.positions.get(symbol)
+            if not position:
+                return signals
+
+            # Calculate total premium per lot
+            total_premium_per_lot = 0
+            if position.call_premium:
+                total_premium_per_lot += position.call_premium * position.lot_size
+            if position.put_premium:
+                total_premium_per_lot += position.put_premium * position.lot_size
+
+            # Check minimum premium per lot
+            min_premium_per_lot = self.strategy_config.min_premium_per_lot
+            if total_premium_per_lot < min_premium_per_lot:
+                shortfall = min_premium_per_lot - total_premium_per_lot
+                shortfall_pct = (shortfall / min_premium_per_lot) * 100
+
+                self.logger.warning(f"🚫 PREMIUM FILTER REJECTION: {symbol}")
+                self.logger.warning(f"  ├─ Total Premium: ₹{total_premium_per_lot:,.0f}")
+                self.logger.warning(f"  ├─ Required Minimum: ₹{min_premium_per_lot:,.0f}")
+                self.logger.warning(f"  ├─ Shortfall: ₹{shortfall:,.0f} ({shortfall_pct:.1f}% below threshold)")
+                self.logger.warning(f"  ├─ Call Premium: ₹{(position.call_premium * position.lot_size) if position.call_premium else 0:,.0f}")
+                self.logger.warning(f"  └─ Put Premium: ₹{(position.put_premium * position.lot_size) if position.put_premium else 0:,.0f}")
+
+                # Remove position and return empty signals
+                if symbol in self.positions:
+                    del self.positions[symbol]
+
+                # Store premium filter rejection for HTML reporting
+                rejection_reason = f"Premium filter: Total ₹{total_premium_per_lot:,.0f} < minimum ₹{min_premium_per_lot:,.0f} ({shortfall_pct:.1f}% below threshold)"
+                self._store_rejection(symbol, current_date, rejection_reason)
+
+                return []
+
+            # Check individual leg minimums
+            min_leg_premium = self.strategy_config.min_premium_per_leg
+            filtered_signals = []
+
+            for signal in signals:
+                if signal.option_type == OptionType.CALL and position.call_premium:
+                    leg_premium = position.call_premium * position.lot_size
+                    if leg_premium >= min_leg_premium:
+                        filtered_signals.append(signal)
+                    else:
+                        self.logger.info(f"Call leg filtered: {symbol} premium ₹{leg_premium:,.0f} < minimum ₹{min_leg_premium:,.0f}")
+                        # Remove call from position
+                        position.call_strike = None
+                        position.call_premium = None
+                        position.call_quantity = 0
+
+                elif signal.option_type == OptionType.PUT and position.put_premium:
+                    leg_premium = position.put_premium * position.lot_size
+                    if leg_premium >= min_leg_premium:
+                        filtered_signals.append(signal)
+                    else:
+                        self.logger.info(f"Put leg filtered: {symbol} premium ₹{leg_premium:,.0f} < minimum ₹{min_leg_premium:,.0f}")
+                        # Remove put from position
+                        position.put_strike = None
+                        position.put_premium = None
+                        position.put_quantity = 0
+
+            # If both legs are filtered out, remove position
+            if position.call_quantity == 0 and position.put_quantity == 0:
+                self.logger.warning(f"Both legs filtered out for {symbol}, removing position")
+                if symbol in self.positions:
+                    del self.positions[symbol]
+
+                # Store leg filter rejection for HTML reporting
+                rejection_reason = f"Individual leg filter: Both legs below minimum ₹{min_leg_premium:,.0f} per leg"
+                self._store_rejection(symbol, current_date, rejection_reason)
+
+                return []
+
+            return filtered_signals
+
+        except Exception as e:
+            self.logger.error(f"Error applying premium filters for {symbol}: {e}")
+            return signals
+
     def _check_existing_position(self, symbol: str, current_date: date) -> List[TradingSignal]:
         """Check existing position for adjustments or exits."""
         signals = []
@@ -1289,35 +1714,56 @@ class MiddleWayStrategy(Strategy):
     
     def _generate_hedge_signals(self, current_date: date) -> List[TradingSignal]:
         """
-        Generate hedge signals for NIFTY positions.
-        
+        Generate hedge signals for NIFTY positions with dynamic rebalancing.
+
         Strategy: Monthly long strangle on NIFTY (4% OTM call and put)
-        - Entry: First 3 trading days of each month
+        - Entry: First 3 trading days of each month with conservative sizing
+        - Rebalancing: Days 2-3 to adjust hedge based on actual portfolio exposure
         - Exit: T-1 before monthly expiry or at 80% loss
         """
         signals = []
-        
+
         try:
             # Check if hedge is enabled
             if not hasattr(self.strategy_config, 'hedge_symbol') or not self.strategy_config.hedge_symbol:
                 return signals
-                
+
             # Entry logic: Enter hedge if no current hedge position and we're in first 3 trading days
             if not self.hedge_position:
                 if self._should_enter_hedge_position(current_date):
                     hedge_entry_signals = self._create_hedge_entry_signals(current_date)
                     signals.extend(hedge_entry_signals)
                     self.logger.info(f"🛡️  Hedge Entry: NIFTY long strangle on {current_date}")
-                    
+
+            # Rebalancing logic: Adjust hedge quantity based on actual portfolio exposure
+            elif self._should_rebalance_hedge_position(current_date):
+                # Enhanced rebalancing logging
+                current_hedge_lots = self._get_current_hedge_lots()
+                required_hedge_lots = self._calculate_required_hedge_lots(current_date)
+                active_positions = len(self.positions)
+                total_portfolio_exposure = sum(p.exposure for p in self.positions.values())
+
+                self.logger.info(f"🔄 HEDGE REBALANCING TRIGGERED - {current_date}")
+                self.logger.info(f"  ├─ Portfolio Status: {active_positions} active positions, ₹{total_portfolio_exposure:,.0f} total exposure")
+                self.logger.info(f"  ├─ Current Hedge: {current_hedge_lots} lots")
+                self.logger.info(f"  ├─ Required Hedge: {required_hedge_lots} lots")
+                self.logger.info(f"  └─ Adjustment: {required_hedge_lots - current_hedge_lots:+d} lots needed")
+
+                hedge_rebalance_signals = self._create_hedge_rebalance_signals(current_date)
+                signals.extend(hedge_rebalance_signals)
+
+                if hedge_rebalance_signals:
+                    self.logger.info(f"🛡️  Hedge Rebalancing Complete: {len(hedge_rebalance_signals)} signals generated")
+
             # Exit logic: Check if we should exit existing hedge position
             elif self._should_exit_hedge_position(current_date):
                 hedge_exit_signals = self._create_hedge_exit_signals(current_date)
                 signals.extend(hedge_exit_signals)
                 self.logger.info(f"🛡️  Hedge Exit: Closing NIFTY hedge on {current_date}")
-                
+
         except Exception as e:
             self.logger.error(f"Error generating hedge signals: {e}")
-            
+
         return signals
     
     def _should_enter_hedge_position(self, current_date: date) -> bool:
@@ -1413,32 +1859,74 @@ class MiddleWayStrategy(Strategy):
                 
             # Calculate dynamic hedge lot sizing based on total portfolio exposure
             lot_size = self.data_manager.get_lot_size(symbol, current_date)
-            
+
+            # 🔍 DETAILED HEDGE CALCULATION DEBUG LOGGING
+            self.logger.info(f"🛡️  HEDGE CALCULATION DEBUG - {current_date}")
+            self.logger.info(f"  ├─ NIFTY Spot Price: ₹{spot_price:,.2f}")
+            self.logger.info(f"  ├─ NIFTY Lot Size: {lot_size}")
+
             # Calculate total portfolio exposure from all active stock positions
             total_exposure = 0
-            for position in self.positions.values():
+            active_positions_count = len(self.positions)
+
+            self.logger.info(f"  ├─ Active Stock Positions: {active_positions_count}")
+
+            for i, (pos_symbol, position) in enumerate(self.positions.items(), 1):
+                self.logger.info(f"  ├─ Stock {i}/{active_positions_count}: {pos_symbol}")
+                self.logger.info(f"  │   ├─ Exposure: ₹{position.exposure:,.0f}")
+                self.logger.info(f"  │   ├─ Lot Size: {position.lot_size}")
+                self.logger.info(f"  │   ├─ Spot Price: ₹{position.current_spot_price:,.2f}")
+                self.logger.info(f"  │   └─ Calculation: {position.lot_size} × 1 × ₹{position.current_spot_price:,.2f} = ₹{position.exposure:,.0f}")
                 total_exposure += position.exposure
 
-            # If no current positions, estimate based on strategy configuration
-            if total_exposure == 0:
-                # Estimate exposure: number of stocks * actual exposure per stock (₹700,000)
-                # Each stock position has exposure of approximately ₹700,000 (not just capital allocation)
-                exposure_per_stock = 700000  # ₹7 lakhs exposure per stock position
-                estimated_exposure = len(self.strategy_config.stock_list) * exposure_per_stock
-                total_exposure = estimated_exposure
-                self.logger.info(f"No current positions - estimating exposure based on {len(self.strategy_config.stock_list)} stocks × ₹{exposure_per_stock:,.0f}: ₹{total_exposure:,.0f}")
+            self.logger.info(f"  ├─ Total Exposure from Active Positions: ₹{total_exposure:,.0f}")
 
-            # Calculate hedge lots to cover 100% of total exposure for proper portfolio protection
-            hedge_coverage_ratio = 1.0  # 100% coverage as hedge
+            # If no current positions, estimate based on dynamic calculation
+            if total_exposure == 0:
+                # Calculate dynamic exposure: spot_price × lot_size for each stock
+                estimated_exposure = 0
+                for stock_symbol in self.strategy_config.stock_list:
+                    stock_spot_price = self.data_manager.get_stock_price(stock_symbol, current_date)
+                    stock_lot_size = self.data_manager.get_lot_size(stock_symbol, current_date)
+
+                    if stock_spot_price and stock_lot_size:
+                        # Exposure per stock = spot_price × lot_size × expected_lots_per_position
+                        expected_lots_per_position = self.strategy_config.lots_per_stock_position
+                        stock_exposure = stock_spot_price * stock_lot_size * expected_lots_per_position
+                        estimated_exposure += stock_exposure
+
+                total_exposure = estimated_exposure
+                avg_exposure_per_stock = estimated_exposure / len(self.strategy_config.stock_list) if len(self.strategy_config.stock_list) > 0 else 0
+                self.logger.info(f"No current positions - calculated dynamic exposure: {len(self.strategy_config.stock_list)} stocks, avg ₹{avg_exposure_per_stock:,.0f} per stock, total ₹{total_exposure:,.0f}")
+
+            # 🔄 CONSERVATIVE INITIAL HEDGE SIZING (will be rebalanced dynamically)
+            # Start with minimum conservative sizing since we'll rebalance on Days 2-3
             nifty_exposure_per_lot = spot_price * lot_size
 
-            # Calculate required lots with minimum of 1 lot
-            calculated_lots = max(1, int((total_exposure * hedge_coverage_ratio) / nifty_exposure_per_lot))
+            self.logger.info(f"  ├─ HEDGE CALCULATION BREAKDOWN:")
+            self.logger.info(f"  │   ├─ Strategy: Conservative initial sizing + dynamic rebalancing")
+            self.logger.info(f"  │   ├─ NIFTY Exposure Per Lot: ₹{spot_price:,.2f} × {lot_size} = ₹{nifty_exposure_per_lot:,.0f}")
+            self.logger.info(f"  │   └─ Current Active Positions: {len(self.positions)} (for reference)")
 
-            # Cap at reasonable maximum to prevent over-hedging (max 20 lots)
-            lots = min(calculated_lots, 20)
+            # Conservative initial sizing: Start with 1-2 lots regardless of current exposure
+            # This solves the timing issue where hedge is sized before most stock positions exist
+            if len(self.positions) == 0:
+                # No active positions yet - start with minimal hedge
+                lots = 1
+                self.logger.info(f"  ├─ Initial Hedge: 1 lot (no active positions yet)")
+                self.logger.info(f"  ├─ Rebalancing Plan: Will adjust on Days 2-3 based on actual portfolio exposure")
+            else:
+                # Some positions exist - conservative sizing based on current exposure
+                calculated_lots = max(1, int((total_exposure * 0.5) / nifty_exposure_per_lot))  # 50% initial coverage
+                lots = min(calculated_lots, 3)  # Cap initial hedge at 3 lots
+                self.logger.info(f"  ├─ Initial Hedge: {lots} lot(s) (50% conservative coverage)")
+                self.logger.info(f"  ├─ Full Coverage Would Be: {max(1, int(total_exposure / nifty_exposure_per_lot))} lots")
+                self.logger.info(f"  ├─ Rebalancing Plan: Will adjust to full coverage on Days 2-3")
 
-            self.logger.info(f"Dynamic hedge sizing: Total exposure ₹{total_exposure:,.0f}, Coverage {hedge_coverage_ratio:.0%}, NIFTY exposure per lot ₹{nifty_exposure_per_lot:,.0f}, Required lots: {lots}")
+            self.logger.info(f"  └─ 🎯 CONSERVATIVE INITIAL HEDGE: {lots} lot{'s' if lots != 1 else ''}")
+
+            # This is intentionally conservative - rebalancing will fix any under-hedging
+            self.logger.info(f"  ⚡ DYNAMIC REBALANCING: Hedge will auto-adjust on trading days 2-3 of month")
             
             self.hedge_position = PositionState(
                 symbol=symbol,
@@ -1972,3 +2460,327 @@ class MiddleWayStrategy(Strategy):
             
         except Exception as e:
             self.logger.error(f"Error logging monthly summary: {e}")
+
+    def _log_monthly_position_summary(self, current_date: date) -> None:
+        """Log comprehensive position entry summary for the month."""
+        try:
+            if not hasattr(self, 'entries_this_month') or not self.entries_this_month:
+                return
+
+            year, month = self.current_month
+            month_name = current_date.replace(day=1, month=month).strftime('%B %Y')
+
+            # Count successful entries vs rejections
+            successful_entries = 0
+            rejections = {}
+            total_stocks = len(self.strategy_config.stock_list)
+
+            for symbol, entry_status in self.entries_this_month.items():
+                if entry_status is True:
+                    successful_entries += 1
+                elif isinstance(entry_status, str) and entry_status.startswith("REJECTED:"):
+                    reason = entry_status.replace("REJECTED: ", "")
+                    if reason not in rejections:
+                        rejections[reason] = []
+                    rejections[reason].append(symbol)
+
+            # Calculate statistics
+            total_attempted = len(self.entries_this_month)
+            not_attempted = total_stocks - total_attempted
+            rejection_count = total_attempted - successful_entries
+            success_rate = (successful_entries / total_stocks * 100) if total_stocks > 0 else 0
+
+            self.logger.info(f"\n📊 MONTHLY POSITION SUMMARY - {month_name}")
+            self.logger.info(f"{'='*60}")
+            self.logger.info(f"Total Stocks in Universe: {total_stocks}")
+            self.logger.info(f"Entry Attempts: {total_attempted}")
+            self.logger.info(f"Successful Entries: {successful_entries}")
+            self.logger.info(f"Rejections: {rejection_count}")
+            self.logger.info(f"Not Attempted: {not_attempted}")
+            self.logger.info(f"Success Rate: {success_rate:.1f}%")
+
+            # Detail rejection reasons
+            if rejections:
+                self.logger.info(f"\n🚫 REJECTION BREAKDOWN:")
+                for reason, symbols in rejections.items():
+                    self.logger.info(f"  ├─ {reason}: {len(symbols)} stocks")
+                    symbol_list = ', '.join(symbols)
+                    if len(symbol_list) > 80:  # Truncate long lists
+                        symbol_list = symbol_list[:77] + "..."
+                    self.logger.info(f"  │   └─ Stocks: {symbol_list}")
+
+            # Hedge information
+            if hasattr(self, 'hedge_position') and self.hedge_position:
+                hedge_qty = self.hedge_position.call_quantity
+                self.logger.info(f"\n🛡️  HEDGE STATUS:")
+                self.logger.info(f"  ├─ NIFTY Hedge Quantity: {hedge_qty} lot{'s' if hedge_qty != 1 else ''}")
+                self.logger.info(f"  └─ Coverage for {successful_entries} active positions")
+
+            self.logger.info(f"{'='*60}\n")
+
+        except Exception as e:
+            self.logger.error(f"Error logging monthly position summary: {e}")
+
+    def _store_rejection(self, symbol: str, current_date: date, rejection_reason: str) -> None:
+        """Store rejection information for HTML reporting."""
+        try:
+            date_key = current_date.isoformat()
+            if date_key not in self.rejection_log:
+                self.rejection_log[date_key] = {}
+
+            self.rejection_log[date_key][symbol] = {
+                'rejection_reason': rejection_reason,
+                'rejection_date': date_key,
+                'current_spot': self.data_manager.get_stock_price(symbol, current_date) or 0.0
+            }
+
+            # Debug log
+            self.logger.debug(f"📝 STORED REJECTION: {symbol} on {date_key} -> {rejection_reason}")
+
+        except Exception as e:
+            self.logger.error(f"Error storing rejection for {symbol}: {e}")
+
+    def _should_rebalance_hedge_position(self, current_date: date) -> bool:
+        """Check if hedge position should be rebalanced based on portfolio exposure changes."""
+        try:
+            if not self.hedge_position:
+                return False
+
+            # Only rebalance on specific days of the month (Days 2-3)
+            month_start = date(current_date.year, current_date.month, 1)
+            trading_dates = self.data_manager.get_trading_dates(month_start, current_date)
+            trading_day_of_month = len(trading_dates)
+
+            # Rebalance on Days 2-3 when most stock positions should be established
+            if trading_day_of_month not in [2, 3]:
+                return False
+
+            # Prevent excessive rebalancing (max once per day)
+            if self.last_hedge_rebalance_date == current_date:
+                return False
+
+            # Only rebalance if we have sufficient active positions
+            if len(self.positions) < 2:
+                self.logger.debug(f"Hedge rebalancing skipped: Only {len(self.positions)} active positions")
+                return False
+
+            # Calculate current vs required hedge lots
+            current_hedge_lots = self._get_current_hedge_lots()
+            required_hedge_lots = self._calculate_required_hedge_lots(current_date)
+
+            if current_hedge_lots <= 0 or required_hedge_lots <= 0:
+                return False
+
+            # Calculate rebalancing threshold (25% difference triggers rebalance)
+            rebalance_threshold = 0.25
+            lots_difference = abs(required_hedge_lots - current_hedge_lots)
+            difference_pct = lots_difference / current_hedge_lots
+
+            if difference_pct >= rebalance_threshold:
+                self.logger.info(f"🔄 HEDGE REBALANCE TRIGGER:")
+                self.logger.info(f"  ├─ Current Hedge: {current_hedge_lots} lots")
+                self.logger.info(f"  ├─ Required Hedge: {required_hedge_lots} lots")
+                self.logger.info(f"  ├─ Difference: {lots_difference} lots ({difference_pct:.1%})")
+                self.logger.info(f"  └─ Threshold: {rebalance_threshold:.1%} - REBALANCING TRIGGERED")
+                return True
+
+            self.logger.debug(f"Hedge rebalancing not needed: {difference_pct:.1%} difference < {rebalance_threshold:.1%} threshold")
+            return False
+
+        except Exception as e:
+            self.logger.error(f"Error checking hedge rebalance condition: {e}")
+            return False
+
+    def _get_current_hedge_lots(self) -> int:
+        """Get the current total hedge lots across all hedge positions."""
+        if not self.hedge_position:
+            return 0
+
+        # For now, we track hedge as a single position, but this could be extended
+        # to track multiple hedge entries if needed
+        return max(self.hedge_position.call_quantity, self.hedge_position.put_quantity)
+
+    def _calculate_required_hedge_lots(self, current_date: date) -> int:
+        """Calculate the required hedge lots based on current portfolio exposure."""
+        try:
+            if not self.hedge_position:
+                return 0
+
+            symbol = self.strategy_config.hedge_symbol
+            spot_price = self.data_manager.get_stock_price(symbol, current_date)
+            lot_size = self.data_manager.get_lot_size(symbol, current_date)
+
+            if not spot_price or not lot_size:
+                return 0
+
+            # Calculate total exposure from all active stock positions
+            total_exposure = 0
+            for position in self.positions.values():
+                total_exposure += position.exposure
+
+            if total_exposure == 0:
+                return 1  # Minimum hedge
+
+            # Calculate required hedge lots for 100% coverage
+            hedge_coverage_ratio = 1.0
+            nifty_exposure_per_lot = spot_price * lot_size
+            calculated_lots = max(1, int((total_exposure * hedge_coverage_ratio) / nifty_exposure_per_lot))
+
+            # Cap at reasonable maximum to prevent over-hedging
+            required_lots = min(calculated_lots, 20)
+
+            self.logger.debug(f"Required hedge calculation: {total_exposure:,.0f} exposure / {nifty_exposure_per_lot:,.0f} per lot = {required_lots} lots")
+            return required_lots
+
+        except Exception as e:
+            self.logger.error(f"Error calculating required hedge lots: {e}")
+            return 0
+
+    def _create_hedge_rebalance_signals(self, current_date: date) -> List[TradingSignal]:
+        """Create signals to rebalance existing NIFTY hedge position."""
+        signals = []
+
+        try:
+            if not self.hedge_position:
+                self.logger.warning(f"No hedge position to rebalance on {current_date}")
+                return signals
+
+            current_lots = self._get_current_hedge_lots()
+            required_lots = self._calculate_required_hedge_lots(current_date)
+
+            if current_lots <= 0 or required_lots <= 0:
+                self.logger.warning(f"Invalid lot calculation: current={current_lots}, required={required_lots}")
+                return signals
+
+            # Calculate the adjustment needed
+            lots_difference = required_lots - current_lots
+            abs_difference = abs(lots_difference)
+
+            # Log rebalancing decision
+            self.logger.info(f"🔄 HEDGE REBALANCING ANALYSIS - {current_date}")
+            self.logger.info(f"  ├─ Current Hedge: {current_lots} lots")
+            self.logger.info(f"  ├─ Required Hedge: {required_lots} lots")
+            self.logger.info(f"  ├─ Adjustment Needed: {lots_difference:+d} lots")
+
+            symbol = self.strategy_config.hedge_symbol
+            position = self.hedge_position
+
+            if lots_difference > 0:
+                # Need to INCREASE hedge exposure (BUY more hedge)
+                self.logger.info(f"  ├─ Action: INCREASE hedge by {abs_difference} lots")
+
+                # Get current market prices for the existing strikes
+                if position.call_strike and position.put_strike:
+                    call_price = self.data_manager.get_option_price(symbol, position.call_strike, position.expiry, "call", current_date)
+                    put_price = self.data_manager.get_option_price(symbol, position.put_strike, position.expiry, "put", current_date)
+
+                    if call_price and put_price:
+                        # Generate BUY signals to increase hedge exposure
+                        call_signal = TradingSignal(
+                            symbol=symbol,
+                            strike=position.call_strike,
+                            expiry=position.expiry,
+                            option_type=OptionType.CALL,
+                            action=SignalAction.BUY,
+                            quantity=abs_difference,
+                            reason=f"Hedge rebalance: Increase call hedge by {abs_difference} lots (current: {current_lots} → target: {required_lots})",
+                            metadata={"position_type": "hedge_rebalance", "hedge_leg": "call", "rebalance_type": "increase"}
+                        )
+
+                        put_signal = TradingSignal(
+                            symbol=symbol,
+                            strike=position.put_strike,
+                            expiry=position.expiry,
+                            option_type=OptionType.PUT,
+                            action=SignalAction.BUY,
+                            quantity=abs_difference,
+                            reason=f"Hedge rebalance: Increase put hedge by {abs_difference} lots (current: {current_lots} → target: {required_lots})",
+                            metadata={"position_type": "hedge_rebalance", "hedge_leg": "put", "rebalance_type": "increase"}
+                        )
+
+                        signals.extend([call_signal, put_signal])
+
+                        # Update hedge position quantities
+                        position.call_quantity += abs_difference
+                        position.put_quantity += abs_difference
+
+                        # Log detailed rebalancing action
+                        total_premium = (call_price + put_price) * abs_difference * position.lot_size
+                        self.logger.info(f"  ├─ BUY {abs_difference} Call@{position.call_strike} @ ₹{call_price:.2f}")
+                        self.logger.info(f"  ├─ BUY {abs_difference} Put@{position.put_strike} @ ₹{put_price:.2f}")
+                        self.logger.info(f"  └─ Additional Premium: ₹{total_premium:,.0f}")
+
+            elif lots_difference < 0:
+                # Need to DECREASE hedge exposure (SELL some hedge)
+                self.logger.info(f"  ├─ Action: DECREASE hedge by {abs_difference} lots")
+
+                # Get current market prices for the existing strikes
+                if position.call_strike and position.put_strike:
+                    call_price = self.data_manager.get_option_price(symbol, position.call_strike, position.expiry, "call", current_date)
+                    put_price = self.data_manager.get_option_price(symbol, position.put_strike, position.expiry, "put", current_date)
+
+                    if call_price and put_price:
+                        # Ensure we don't sell more than we have
+                        sellable_lots = min(abs_difference, current_lots)
+
+                        # Generate SELL signals to decrease hedge exposure
+                        call_signal = TradingSignal(
+                            symbol=symbol,
+                            strike=position.call_strike,
+                            expiry=position.expiry,
+                            option_type=OptionType.CALL,
+                            action=SignalAction.SELL,
+                            quantity=sellable_lots,
+                            reason=f"Hedge rebalance: Decrease call hedge by {sellable_lots} lots (current: {current_lots} → target: {required_lots})",
+                            metadata={"position_type": "hedge_rebalance", "hedge_leg": "call", "rebalance_type": "decrease"}
+                        )
+
+                        put_signal = TradingSignal(
+                            symbol=symbol,
+                            strike=position.put_strike,
+                            expiry=position.expiry,
+                            option_type=OptionType.PUT,
+                            action=SignalAction.SELL,
+                            quantity=sellable_lots,
+                            reason=f"Hedge rebalance: Decrease put hedge by {sellable_lots} lots (current: {current_lots} → target: {required_lots})",
+                            metadata={"position_type": "hedge_rebalance", "hedge_leg": "put", "rebalance_type": "decrease"}
+                        )
+
+                        signals.extend([call_signal, put_signal])
+
+                        # Update hedge position quantities
+                        position.call_quantity = max(0, position.call_quantity - sellable_lots)
+                        position.put_quantity = max(0, position.put_quantity - sellable_lots)
+
+                        # Log detailed rebalancing action
+                        proceeds = (call_price + put_price) * sellable_lots * position.lot_size
+                        self.logger.info(f"  ├─ SELL {sellable_lots} Call@{position.call_strike} @ ₹{call_price:.2f}")
+                        self.logger.info(f"  ├─ SELL {sellable_lots} Put@{position.put_strike} @ ₹{put_price:.2f}")
+                        self.logger.info(f"  └─ Proceeds: ₹{proceeds:,.0f}")
+
+            else:
+                # No adjustment needed
+                self.logger.info(f"  └─ Action: NO CHANGE required (perfect balance)")
+                return signals
+
+            # Record rebalancing activity for tracking
+            self.hedge_rebalance_history[current_date] = {
+                'previous_lots': current_lots,
+                'new_lots': required_lots,
+                'adjustment': lots_difference,
+                'action': 'increase' if lots_difference > 0 else 'decrease',
+                'active_positions': len(self.positions),
+                'total_exposure': sum(p.exposure for p in self.positions.values())
+            }
+
+            # Update last rebalance date to prevent excessive rebalancing
+            self.last_hedge_rebalance_date = current_date
+
+            # Final confirmation log
+            final_hedge_lots = self._get_current_hedge_lots()
+            self.logger.info(f"🎯 HEDGE REBALANCING COMPLETE: {current_lots} → {final_hedge_lots} lots")
+
+        except Exception as e:
+            self.logger.error(f"Error creating hedge rebalance signals: {e}")
+
+        return signals

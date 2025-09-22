@@ -1,0 +1,4573 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Middle Way Strategy Backtest Report (2024-01-01 to 2024-03-31)</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- DataTables CSS -->
+    <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+    
+    <!-- Chart.js for additional charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Plotly.js for interactive charts -->
+    <script src="https://cdn.plot.ly/plotly-2.26.0.min.js"></script>
+    
+    <!-- Custom CSS -->
+    <style>
+        
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .metric-card {
+            transition: transform 0.2s;
+            border: none;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .metric-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        
+        .card {
+            border: none;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 1rem;
+        }
+        
+        .card-header {
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .table th {
+            border-top: none;
+            font-weight: 600;
+            background-color: #f8f9fa;
+        }
+        
+        .navbar-brand {
+            font-weight: 600;
+        }
+        
+        .text-success {
+            color: #28a745 !important;
+        }
+        
+        .text-danger {
+            color: #dc3545 !important;
+        }
+        
+        .text-warning {
+            color: #ffc107 !important;
+        }
+        
+        #tradeTable_wrapper {
+            font-size: 0.9rem;
+        }
+        
+        .dataTables_info, .dataTables_paginate {
+            font-size: 0.85rem;
+        }
+        
+        /* Trade row color coding - stronger selectors to override Bootstrap */
+        #tradeTable tbody tr.entry-row,
+        #tradeTable tbody tr.entry-row td {
+            background-color: #e8f5e8 !important;
+            border-color: #c3e6c3 !important;
+        }
+
+        #tradeTable tbody tr.exit-row,
+        #tradeTable tbody tr.exit-row td {
+            background-color: #fff3e0 !important;
+            border-color: #ffe0b3 !important;
+        }
+
+        #tradeTable tbody tr.rejection-row,
+        #tradeTable tbody tr.rejection-row td {
+            background-color: #f8d7da !important;
+            border-color: #f5c6cb !important;
+            font-style: italic;
+        }
+
+        #tradeTable tbody tr.entry-row:hover,
+        #tradeTable tbody tr.entry-row:hover td {
+            background-color: #d4edda !important;
+            border-color: #b8d4bb !important;
+        }
+
+        #tradeTable tbody tr.exit-row:hover,
+        #tradeTable tbody tr.exit-row:hover td {
+            background-color: #ffe4b5 !important;
+            border-color: #ffd699 !important;
+        }
+
+        #tradeTable tbody tr.rejection-row:hover,
+        #tradeTable tbody tr.rejection-row:hover td {
+            background-color: #f1b0b7 !important;
+            border-color: #eaa2a8 !important;
+        }
+
+        /* Ensure text remains readable */
+        #tradeTable tbody tr.entry-row td,
+        #tradeTable tbody tr.exit-row td,
+        #tradeTable tbody tr.rejection-row td {
+            color: #333 !important;
+        }
+        
+        @media print {
+            .navbar, .card-header button, .dataTables_wrapper .dataTables_filter,
+            .dataTables_wrapper .dataTables_length, .dataTables_wrapper .dataTables_info,
+            .dataTables_wrapper .dataTables_paginate {
+                display: none !important;
+            }
+            
+            .card {
+                box-shadow: none !important;
+                border: 1px solid #dee2e6 !important;
+            }
+        }
+        
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <span class="navbar-brand">SKAS Backtest Report</span>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text">Generated: 2025-09-22 16:07:39</span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid py-4">
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <h1 class="display-6 text-center">Middle Way Strategy Backtest Report (2024-01-01 to 2024-03-31)</h1>
+                <p class="text-center text-muted">
+                    Period: 2024-01-01 to 2024-03-31 
+                    (90 days)
+                </p>
+            </div>
+        </div>
+
+        <!-- Performance Summary Cards -->
+        <div class="row mb-4">
+            <div class="col-lg-3 col-md-6 mb-3">
+                <div class="card metric-card h-100">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">Total Return</h5>
+                        <h3 class="text-success">
+                            +1.45%
+                        </h3>
+                        <p class="text-muted">₹72,730</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-3">
+                <div class="card metric-card h-100">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">Sharpe Ratio</h5>
+                        <h3 class="text-danger">
+                            -0.07
+                        </h3>
+                        <p class="text-muted">Risk-adjusted return</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-3">
+                <div class="card metric-card h-100">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">Max Drawdown</h5>
+                        <h3 class="text-danger">
+                            0.71%
+                        </h3>
+                        <p class="text-muted">Worst decline</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-3">
+                <div class="card metric-card h-100">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">Win Rate</h5>
+                        <h3 class="text-success">
+                            100.0%
+                        </h3>
+                        <p class="text-muted">72/72 trades</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="row mb-4">
+            <div class="col-lg-8 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Portfolio Performance</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="portfolioChart" style="height: 400px;"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Win/Loss Distribution</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="winRateChart" style="height: 400px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Daily Returns Distribution</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="returnsChart" style="height: 350px;"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Drawdown Analysis</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="drawdownChart" style="height: 350px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Monthly Performance -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Monthly Performance Breakdown</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-lg-8">
+                                <div id="monthlyHeatmap" style="height: 200px;"></div>
+                            </div>
+                            <div class="col-lg-4">
+                                <div class="table-responsive">
+                                    <table class="table table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>Month</th>
+                                                <th>Return</th>
+                                                <th>P&L</th>
+                                                <th>Cumulative P&L</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            
+                <tr>
+                    <td>2024-01</td>
+                    <td class="text-success">+0.3%</td>
+                    <td class="text-success">₹17,171</td>
+                    <td class="text-success"><strong>₹17,171</strong></td>
+                </tr>
+            
+                <tr>
+                    <td>2024-02</td>
+                    <td class="text-success">+0.1%</td>
+                    <td class="text-success">₹3,673</td>
+                    <td class="text-success"><strong>₹20,844</strong></td>
+                </tr>
+            
+                <tr>
+                    <td>2024-03</td>
+                    <td class="text-success">+1.1%</td>
+                    <td class="text-success">₹53,572</td>
+                    <td class="text-success"><strong>₹74,415</strong></td>
+                </tr>
+            
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stock-wise Performance Analysis -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Stock-wise Performance Analysis</h5>
+                    </div>
+                    <div class="card-body">
+                        <!-- Summary Cards Row -->
+                        <div class="row mb-4">
+                            
+                    <div class="col-lg-3 col-md-6 mb-3">
+                        <div class="card metric-card bg-success text-white">
+                            <div class="card-body text-center">
+                                <h6 class="card-title">🏆 Best Performer</h6>
+                                <h4 class="mb-1">AXISBANK</h4>
+                                <p class="mb-0">₹27,180</p>
+                                <small>Win Rate: 50.0%</small>
+                            </div>
+                        </div>
+                    </div>
+                
+                    <div class="col-lg-3 col-md-6 mb-3">
+                        <div class="card metric-card bg-danger text-white">
+                            <div class="card-body text-center">
+                                <h6 class="card-title">📉 Worst Performer</h6>
+                                <h4 class="mb-1">WIPRO</h4>
+                                <p class="mb-0">₹-42,001</p>
+                                <small>Win Rate: 50.0%</small>
+                            </div>
+                        </div>
+                    </div>
+                
+                    <div class="col-lg-3 col-md-6 mb-3">
+                        <div class="card metric-card bg-info text-white">
+                            <div class="card-body text-center">
+                                <h6 class="card-title">🔄 Most Active</h6>
+                                <h4 class="mb-1">NTPC</h4>
+                                <p class="mb-0">12 trades</p>
+                                <small>P&L: ₹25,570</small>
+                            </div>
+                        </div>
+                    </div>
+                
+                    <div class="col-lg-3 col-md-6 mb-3">
+                        <div class="card metric-card bg-primary text-white">
+                            <div class="card-body text-center">
+                                <h6 class="card-title">📊 Most Consistent</h6>
+                                <h4 class="mb-1">NTPC</h4>
+                                <p class="mb-0">50.0% Win Rate</p>
+                                <small>P&L: ₹25,570</small>
+                            </div>
+                        </div>
+                    </div>
+                
+                        </div>
+                        
+                        <div class="row">
+                            <!-- Heatmap -->
+                            <div class="col-lg-8">
+                                <div id="stockPerformanceHeatmap" style="height: 400px;"></div>
+                            </div>
+                            
+                            <!-- Performance Table -->
+                            <div class="col-lg-4">
+                                <div class="table-responsive">
+                                    <h6 class="mb-3">Stock Performance Summary</h6>
+                                    
+                <table class="table table-sm table-hover">
+                    <thead>
+                        <tr>
+                            <th>Stock</th>
+                            <th>Total P&L</th>
+                            <th>Win Rate</th>
+                            <th>Trades</th>
+                            <th>Best Month</th>
+                            <th>Worst Month</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        
+                    <tr>
+                        <td><strong>AXISBANK</strong></td>
+                        <td class="text-success">₹27,180</td>
+                        <td>50.0%</td>
+                        <td>8</td>
+                        <td>
+                            <small class="text-success">+₹14,069</small><br>
+                            <small class="text-muted">(2024-02)</small>
+                        </td>
+                        <td>
+                            <small class="text-danger">₹13,112</small><br>
+                            <small class="text-muted">(2024-03)</small>
+                        </td>
+                    </tr>
+                
+                    <tr>
+                        <td><strong>NTPC</strong></td>
+                        <td class="text-success">₹25,570</td>
+                        <td>50.0%</td>
+                        <td>12</td>
+                        <td>
+                            <small class="text-success">+₹19,672</small><br>
+                            <small class="text-muted">(2024-02)</small>
+                        </td>
+                        <td>
+                            <small class="text-danger">₹-13,471</small><br>
+                            <small class="text-muted">(2024-03)</small>
+                        </td>
+                    </tr>
+                
+                    <tr>
+                        <td><strong>HDFCBANK</strong></td>
+                        <td class="text-success">₹24,637</td>
+                        <td>50.0%</td>
+                        <td>4</td>
+                        <td>
+                            <small class="text-success">+₹24,637</small><br>
+                            <small class="text-muted">(2024-02)</small>
+                        </td>
+                        <td>
+                            <small class="text-danger">₹24,637</small><br>
+                            <small class="text-muted">(2024-02)</small>
+                        </td>
+                    </tr>
+                
+                    <tr>
+                        <td><strong>SBIN</strong></td>
+                        <td class="text-success">₹22,382</td>
+                        <td>50.0%</td>
+                        <td>4</td>
+                        <td>
+                            <small class="text-success">+₹22,382</small><br>
+                            <small class="text-muted">(2024-03)</small>
+                        </td>
+                        <td>
+                            <small class="text-danger">₹22,382</small><br>
+                            <small class="text-muted">(2024-03)</small>
+                        </td>
+                    </tr>
+                
+                    <tr>
+                        <td><strong>BHARTIARTL</strong></td>
+                        <td class="text-success">₹20,940</td>
+                        <td>50.0%</td>
+                        <td>4</td>
+                        <td>
+                            <small class="text-success">+₹20,940</small><br>
+                            <small class="text-muted">(2024-02)</small>
+                        </td>
+                        <td>
+                            <small class="text-danger">₹20,940</small><br>
+                            <small class="text-muted">(2024-02)</small>
+                        </td>
+                    </tr>
+                
+                    <tr>
+                        <td><strong>BAJFINANCE</strong></td>
+                        <td class="text-success">₹18,442</td>
+                        <td>50.0%</td>
+                        <td>4</td>
+                        <td>
+                            <small class="text-success">+₹18,442</small><br>
+                            <small class="text-muted">(2024-02)</small>
+                        </td>
+                        <td>
+                            <small class="text-danger">₹18,442</small><br>
+                            <small class="text-muted">(2024-02)</small>
+                        </td>
+                    </tr>
+                
+                    <tr>
+                        <td><strong>TATAMOTORS</strong></td>
+                        <td class="text-success">₹17,110</td>
+                        <td>50.0%</td>
+                        <td>4</td>
+                        <td>
+                            <small class="text-success">+₹17,110</small><br>
+                            <small class="text-muted">(2024-03)</small>
+                        </td>
+                        <td>
+                            <small class="text-danger">₹17,110</small><br>
+                            <small class="text-muted">(2024-03)</small>
+                        </td>
+                    </tr>
+                
+                    <tr>
+                        <td><strong>MARUTI</strong></td>
+                        <td class="text-success">₹15,705</td>
+                        <td>50.0%</td>
+                        <td>4</td>
+                        <td>
+                            <small class="text-success">+₹15,705</small><br>
+                            <small class="text-muted">(2024-03)</small>
+                        </td>
+                        <td>
+                            <small class="text-danger">₹15,705</small><br>
+                            <small class="text-muted">(2024-03)</small>
+                        </td>
+                    </tr>
+                
+                    <tr>
+                        <td><strong>ULTRACEMCO</strong></td>
+                        <td class="text-success">₹14,344</td>
+                        <td>50.0%</td>
+                        <td>4</td>
+                        <td>
+                            <small class="text-success">+₹14,344</small><br>
+                            <small class="text-muted">(2024-02)</small>
+                        </td>
+                        <td>
+                            <small class="text-danger">₹14,344</small><br>
+                            <small class="text-muted">(2024-02)</small>
+                        </td>
+                    </tr>
+                
+                    <tr>
+                        <td><strong>POWERGRID</strong></td>
+                        <td class="text-success">₹8,438</td>
+                        <td>50.0%</td>
+                        <td>4</td>
+                        <td>
+                            <small class="text-success">+₹8,438</small><br>
+                            <small class="text-muted">(2024-03)</small>
+                        </td>
+                        <td>
+                            <small class="text-danger">₹8,438</small><br>
+                            <small class="text-muted">(2024-03)</small>
+                        </td>
+                    </tr>
+                
+                    <tr>
+                        <td><strong>WIPRO</strong></td>
+                        <td class="text-danger">₹-42,001</td>
+                        <td>50.0%</td>
+                        <td>4</td>
+                        <td>
+                            <small class="text-success">+₹-42,001</small><br>
+                            <small class="text-muted">(2024-02)</small>
+                        </td>
+                        <td>
+                            <small class="text-danger">₹-42,001</small><br>
+                            <small class="text-muted">(2024-02)</small>
+                        </td>
+                    </tr>
+                
+                    </tbody>
+                </table>
+            
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Detailed Monthly Breakdown -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <h6 class="mb-3">📊 Detailed Monthly P&L Breakdown by Stock</h6>
+                                
+            <div class="table-responsive" style="max-height: 500px; overflow-y: auto; position: relative;">
+                <table class="table table-sm table-bordered table-hover">
+                    <thead class="table-dark" style="position: sticky; top: 0; z-index: 1020; background-color: #212529;">
+                        <tr>
+                            <th class="sticky-left"><strong>Stock</strong></th><th class="text-center">2024-01</th><th class="text-center">2024-02</th><th class="text-center">2024-03</th><th class="text-center"><strong>Total P&L</strong></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td class="sticky-left"><strong>AXISBANK</strong></td><td class="text-center text-muted" title="Symbol: AXISBANK, Month: 2024-01, P&L: ₹0">₹0</td><td class="text-center text-success bg-light-success" title="Symbol: AXISBANK, Month: 2024-02, P&L: +₹14,069">+₹14,069<br><small class="text-muted">(4 trades)</small></td><td class="text-center text-success bg-light-success" title="Symbol: AXISBANK, Month: 2024-03, P&L: +₹13,112">+₹13,112<br><small class="text-muted">(4 trades)</small></td><td class="text-center text-success fw-bold"><strong>+₹27,180</strong></td></tr><tr><td class="sticky-left"><strong>BAJFINANCE</strong></td><td class="text-center text-muted" title="Symbol: BAJFINANCE, Month: 2024-01, P&L: ₹0">₹0</td><td class="text-center text-success bg-light-success" title="Symbol: BAJFINANCE, Month: 2024-02, P&L: +₹18,442">+₹18,442<br><small class="text-muted">(4 trades)</small></td><td class="text-center text-muted" title="Symbol: BAJFINANCE, Month: 2024-03, P&L: ₹0">₹0</td><td class="text-center text-success fw-bold"><strong>+₹18,442</strong></td></tr><tr><td class="sticky-left"><strong>BHARTIARTL</strong></td><td class="text-center text-muted" title="Symbol: BHARTIARTL, Month: 2024-01, P&L: ₹0">₹0</td><td class="text-center text-success bg-light-success" title="Symbol: BHARTIARTL, Month: 2024-02, P&L: +₹20,940">+₹20,940<br><small class="text-muted">(4 trades)</small></td><td class="text-center text-muted" title="Symbol: BHARTIARTL, Month: 2024-03, P&L: ₹0">₹0</td><td class="text-center text-success fw-bold"><strong>+₹20,940</strong></td></tr><tr><td class="sticky-left"><strong>HDFCBANK</strong></td><td class="text-center text-muted" title="Symbol: HDFCBANK, Month: 2024-01, P&L: ₹0">₹0</td><td class="text-center text-success bg-light-success" title="Symbol: HDFCBANK, Month: 2024-02, P&L: +₹24,637">+₹24,637<br><small class="text-muted">(4 trades)</small></td><td class="text-center text-muted" title="Symbol: HDFCBANK, Month: 2024-03, P&L: ₹0">₹0</td><td class="text-center text-success fw-bold"><strong>+₹24,637</strong></td></tr><tr><td class="sticky-left"><strong>MARUTI</strong></td><td class="text-center text-muted" title="Symbol: MARUTI, Month: 2024-01, P&L: ₹0">₹0</td><td class="text-center text-muted" title="Symbol: MARUTI, Month: 2024-02, P&L: ₹0">₹0</td><td class="text-center text-success bg-light-success" title="Symbol: MARUTI, Month: 2024-03, P&L: +₹15,705">+₹15,705<br><small class="text-muted">(4 trades)</small></td><td class="text-center text-success fw-bold"><strong>+₹15,705</strong></td></tr><tr><td class="sticky-left"><strong>NTPC</strong></td><td class="text-center text-success bg-light-success" title="Symbol: NTPC, Month: 2024-01, P&L: +₹19,368">+₹19,368<br><small class="text-muted">(4 trades)</small></td><td class="text-center text-success bg-light-success" title="Symbol: NTPC, Month: 2024-02, P&L: +₹19,672">+₹19,672<br><small class="text-muted">(4 trades)</small></td><td class="text-center text-danger bg-light-danger" title="Symbol: NTPC, Month: 2024-03, P&L: ₹-13,471">₹-13,471<br><small class="text-muted">(4 trades)</small></td><td class="text-center text-success fw-bold"><strong>+₹25,570</strong></td></tr><tr><td class="sticky-left"><strong>POWERGRID</strong></td><td class="text-center text-muted" title="Symbol: POWERGRID, Month: 2024-01, P&L: ₹0">₹0</td><td class="text-center text-muted" title="Symbol: POWERGRID, Month: 2024-02, P&L: ₹0">₹0</td><td class="text-center text-success bg-light-success" title="Symbol: POWERGRID, Month: 2024-03, P&L: +₹8,438">+₹8,438<br><small class="text-muted">(4 trades)</small></td><td class="text-center text-success fw-bold"><strong>+₹8,438</strong></td></tr><tr><td class="sticky-left"><strong>SBIN</strong></td><td class="text-center text-muted" title="Symbol: SBIN, Month: 2024-01, P&L: ₹0">₹0</td><td class="text-center text-muted" title="Symbol: SBIN, Month: 2024-02, P&L: ₹0">₹0</td><td class="text-center text-success bg-light-success" title="Symbol: SBIN, Month: 2024-03, P&L: +₹22,382">+₹22,382<br><small class="text-muted">(4 trades)</small></td><td class="text-center text-success fw-bold"><strong>+₹22,382</strong></td></tr><tr><td class="sticky-left"><strong>TATAMOTORS</strong></td><td class="text-center text-muted" title="Symbol: TATAMOTORS, Month: 2024-01, P&L: ₹0">₹0</td><td class="text-center text-muted" title="Symbol: TATAMOTORS, Month: 2024-02, P&L: ₹0">₹0</td><td class="text-center text-success bg-light-success" title="Symbol: TATAMOTORS, Month: 2024-03, P&L: +₹17,110">+₹17,110<br><small class="text-muted">(4 trades)</small></td><td class="text-center text-success fw-bold"><strong>+₹17,110</strong></td></tr><tr><td class="sticky-left"><strong>ULTRACEMCO</strong></td><td class="text-center text-muted" title="Symbol: ULTRACEMCO, Month: 2024-01, P&L: ₹0">₹0</td><td class="text-center text-success bg-light-success" title="Symbol: ULTRACEMCO, Month: 2024-02, P&L: +₹14,344">+₹14,344<br><small class="text-muted">(4 trades)</small></td><td class="text-center text-muted" title="Symbol: ULTRACEMCO, Month: 2024-03, P&L: ₹0">₹0</td><td class="text-center text-success fw-bold"><strong>+₹14,344</strong></td></tr><tr><td class="sticky-left"><strong>WIPRO</strong></td><td class="text-center text-muted" title="Symbol: WIPRO, Month: 2024-01, P&L: ₹0">₹0</td><td class="text-center text-danger bg-light-danger" title="Symbol: WIPRO, Month: 2024-02, P&L: ₹-42,001">₹-42,001<br><small class="text-muted">(4 trades)</small></td><td class="text-center text-muted" title="Symbol: WIPRO, Month: 2024-03, P&L: ₹0">₹0</td><td class="text-center text-danger fw-bold"><strong>₹-42,001</strong></td></tr>
+                        <tr class="table-secondary border-top-3">
+                            <td class="sticky-left"><strong>Monthly Total</strong></td><td class="text-center text-success fw-bold"><strong>+₹19,368</strong></td><td class="text-center text-success fw-bold"><strong>+₹70,104</strong></td><td class="text-center text-success fw-bold"><strong>+₹63,276</strong></td><td class="text-center text-success fw-bold"><strong>+₹152,749</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="mt-3">
+                <small class="text-muted">
+                    <strong>Legend:</strong> 
+                    <span class="text-success">Green = Profit</span> | 
+                    <span class="text-danger">Red = Loss</span> | 
+                    <span class="text-muted">Gray = No Activity</span>
+                    <br>
+                    Hover over cells to see details. Trade counts shown below P&L amounts.
+                </small>
+            </div>
+            
+            <style>
+            .sticky-left {
+                position: sticky;
+                left: 0;
+                background-color: #f8f9fa;
+                z-index: 10;
+                border-right: 2px solid #dee2e6;
+            }
+            .sticky-top {
+                position: sticky !important;
+                top: 0 !important;
+                z-index: 1020 !important;
+                background-color: #212529 !important;
+            }
+            
+            /* Enhanced sticky header support */
+            .table-responsive {
+                position: relative;
+            }
+            
+            .table thead th {
+                position: sticky;
+                top: 0;
+                z-index: 1010;
+                background-color: #212529 !important;
+                border-bottom: 2px solid #454d55;
+                color: #ffffff !important;
+            }
+            .bg-light-success {
+                background-color: rgba(40, 167, 69, 0.1) !important;
+            }
+            .bg-light-danger {
+                background-color: rgba(220, 53, 69, 0.1) !important;
+            }
+            .border-top-3 {
+                border-top: 3px solid #dee2e6 !important;
+            }
+            </style>
+            
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hedge Performance Analysis -->
+        
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">🛡️ Hedge Performance Analysis</h5>
+                        </div>
+                        <div class="card-body">
+                            <!-- Hedge Summary Cards -->
+                            <div class="row mb-4">
+                                <div class="col-lg-3 col-md-6 mb-3">
+                                    <div class="card metric-card bg-secondary text-white">
+                                        <div class="card-body text-center">
+                                            <h6 class="card-title">Total Hedge Cost</h6>
+                                            <h4 class="mb-1">₹80,019</h4>
+                                            <small>1.60% of Capital</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-lg-3 col-md-6 mb-3">
+                                    <div class="card metric-card bg-info text-white">
+                                        <div class="card-body text-center">
+                                            <h6 class="card-title">Avg Monthly Cost</h6>
+                                            <h4 class="mb-1">₹26,673</h4>
+                                            <small>Portfolio Protection</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-lg-3 col-md-6 mb-3">
+                                    <div class="card metric-card bg-warning text-white">
+                                        <div class="card-body text-center">
+                                            <h6 class="card-title">Total Hedge Trades</h6>
+                                            <h4 class="mb-1">16</h4>
+                                            <small>Win Rate: 31.2%</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-lg-3 col-md-6 mb-3">
+                                    <div class="card metric-card bg-dark text-white">
+                                        <div class="card-body text-center">
+                                            <h6 class="card-title">Total Commissions</h6>
+                                            <h4 class="mb-1">₹371</h4>
+                                            <small>Transaction Costs</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Hedge Monthly Performance Table -->
+                            <div class="row">
+                                <div class="col-12">
+                                    <h6 class="mb-3">Monthly Hedge Performance</h6>
+                                    <div class="table-responsive">
+                                        
+                <table class="table table-sm table-hover">
+                    <thead>
+                        <tr>
+                            <th>Month</th>
+                            <th>Hedge P&L</th>
+                            <th>Trades</th>
+                            <th>Protection Cost</th>
+                            <th>Commissions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        
+                        <tr>
+                            <td>2024-01</td>
+                            <td class="text-danger">₹-2,373</td>
+                            <td>4</td>
+                            <td>₹2,373</td>
+                            <td>₹82</td>
+                        </tr>
+                    
+                        <tr>
+                            <td>2024-02</td>
+                            <td class="text-danger">₹-67,259</td>
+                            <td>6</td>
+                            <td>₹67,259</td>
+                            <td>₹162</td>
+                        </tr>
+                    
+                        <tr>
+                            <td>2024-03</td>
+                            <td class="text-danger">₹-10,387</td>
+                            <td>6</td>
+                            <td>₹10,387</td>
+                            <td>₹128</td>
+                        </tr>
+                    
+                    </tbody>
+                </table>
+            
+                                    </div>
+                                    <small class="text-muted">
+                                        <strong>Note:</strong> Hedge costs represent portfolio protection premiums. 
+                                        Negative P&L indicates successful insurance cost for portfolio stability.
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+
+        <!-- Trade Log -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Trade Log</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table id="tradeTable" class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Symbol</th>
+                                        <th>Strike</th>
+                                        <th>Expiry</th>
+                                        <th>Type</th>
+                                        <th>Action</th>
+                                        <th>Quantity</th>
+                                        <th>Premium</th>
+                                        <th>Price</th>
+                                        <th>Value</th>
+                                        <th>Lot Size</th>
+                                        <th>Commission</th>
+                                        <th>Leg P&L</th>
+                                        <th>Position P&L</th>
+                                        <th>Reason</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Data populated by DataTables -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Trade Log Legend -->
+                        <div class="mt-3">
+                            <small class="text-muted">
+                                <strong>Legend:</strong>
+                                <span class="badge bg-success me-1">Entry</span> Position opening trades |
+                                <span class="badge bg-warning me-1">Exit</span> Position closing trades |
+                                <span class="badge bg-danger me-1">Rejection</span> Position entry rejections
+                                <br>
+                                <strong>Rejection Reasons:</strong> Entry window closed, Missing data, Premium filters, Position limits, etc.
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Risk Metrics and Strategy Config -->
+        <div class="row mb-4">
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Risk Metrics</h5>
+                    </div>
+                    <div class="card-body">
+                        
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Max Drawdown:</span>
+                    <strong>0.71%</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Volatility:</span>
+                    <strong>0.03</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Sharpe Ratio:</span>
+                    <strong>-0.07</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Profit Factor:</span>
+                    <strong>1.01</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Sortino Ratio:</span>
+                    <strong>0.11</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Var 95:</span>
+                    <strong>-0.25</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Max Consecutive Losses:</span>
+                    <strong>3</strong>
+                </div>
+            
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Strategy Configuration</h5>
+                    </div>
+                    <div class="card-body">
+                        
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Test Stock:</span>
+                    <strong>HDFCBANK</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Stock List:</span>
+                    <strong>HDFCBANK, ICICIBANK, RELIANCE, INFY, BHARTIARTL</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Total Capital:</span>
+                    <strong>5,000,000</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Capital Per Stock:</span>
+                    <strong>200,000</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Portfolio Stop Loss Pct:</span>
+                    <strong>2.0%</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Position Profit Target Pct:</span>
+                    <strong>80.0%</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Hedge Symbol:</span>
+                    <strong>NIFTY</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Hedge Otm Pct:</span>
+                    <strong>4.0%</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Max Adjustments Per Stock:</span>
+                    <strong>2</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Min Days Between Adjustments:</span>
+                    <strong>1</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Exit Days Before Expiry:</span>
+                    <strong>1</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Enable Leg Profit Booking:</span>
+                    <strong>1</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Leg Profit Target Pct:</span>
+                    <strong>80.0%</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Adjustment Trigger Buffer Pct:</span>
+                    <strong>10.0%</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Min Leg Premium Pct:</span>
+                    <strong>5.0%</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Skip Low Premium Legs:</span>
+                    <strong>1</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Lots Per Stock Position:</span>
+                    <strong>1</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Lots Per Hedge Position:</span>
+                    <strong>1</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Margin Percentage:</span>
+                    <strong>25.0%</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Adjustment Strike Offset Pct:</span>
+                    <strong>5.0%</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Enable Leg Stop Loss:</span>
+                    <strong>1</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Leg Stop Loss Pct:</span>
+                    <strong>3.00</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Enable Hedge:</span>
+                    <strong>1</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Hedge Rebalance Frequency:</span>
+                    <strong>monthly</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Hedge Exit Days Before Expiry:</span>
+                    <strong>1</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Hedge Stop Loss Pct:</span>
+                    <strong>80.0%</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Entry Strategy:</span>
+                    <strong>delta_based</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Target Call Delta:</span>
+                    <strong>30.0%</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Target Put Delta:</span>
+                    <strong>30.0%</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Call Otm Pct:</span>
+                    <strong>5.0%</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Put Otm Pct:</span>
+                    <strong>5.0%</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Atr Periods:</span>
+                    <strong>14</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Atr Multiplier:</span>
+                    <strong>1.50</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Prefer Delta:</span>
+                    <strong>1</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Fallback To Prev Month:</span>
+                    <strong>1</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Min Premium Per Lot:</span>
+                    <strong>12,000</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Min Premium Per Leg:</span>
+                    <strong>4,000</strong>
+                </div>
+            
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Enable Premium Filters:</span>
+                    <strong>1</strong>
+                </div>
+            
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- API Performance (Collapsible) -->
+        
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <button class="btn btn-link p-0" type="button" data-bs-toggle="collapse" 
+                                    data-bs-target="#apiPerformance" aria-expanded="false">
+                                API Performance Analysis
+                            </button>
+                        </h5>
+                    </div>
+                    <div class="collapse" id="apiPerformance">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-lg-6">
+                                    <div id="apiChart" style="height: 300px;"></div>
+                                </div>
+                                <div class="col-lg-6">
+                                    <div class="d-flex justify-content-between border-bottom py-2">
+                                        <span>Total API Time:</span>
+                                        <strong>110.53s (99.7% of runtime)</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between border-bottom py-2">
+                                        <span>Total API Calls:</span>
+                                        <strong>3105</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between border-bottom py-2">
+                                        <span>Cache Hit Rate:</span>
+                                        <strong>65.9%</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+
+    <!-- jQuery (must be loaded first) -->
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- DataTables JS -->
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+    <!-- Custom JavaScript -->
+    <script>
+        // Chart data
+        const chartData = {
+  "portfolio_performance": {
+    "data": [
+      {
+        "x": [
+          "2024-01-01",
+          "2024-01-02",
+          "2024-01-03",
+          "2024-01-04",
+          "2024-01-05",
+          "2024-01-08",
+          "2024-01-09",
+          "2024-01-10",
+          "2024-01-11",
+          "2024-01-12",
+          "2024-01-15",
+          "2024-01-16",
+          "2024-01-17",
+          "2024-01-18",
+          "2024-01-19",
+          "2024-01-22",
+          "2024-01-23",
+          "2024-01-24",
+          "2024-01-25",
+          "2024-01-26",
+          "2024-01-29",
+          "2024-01-30",
+          "2024-01-31",
+          "2024-02-01",
+          "2024-02-02",
+          "2024-02-05",
+          "2024-02-06",
+          "2024-02-07",
+          "2024-02-08",
+          "2024-02-09",
+          "2024-02-12",
+          "2024-02-13",
+          "2024-02-14",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-02-19",
+          "2024-02-20",
+          "2024-02-21",
+          "2024-02-22",
+          "2024-02-23",
+          "2024-02-26",
+          "2024-02-27",
+          "2024-02-28",
+          "2024-02-29",
+          "2024-03-01",
+          "2024-03-04",
+          "2024-03-05",
+          "2024-03-06",
+          "2024-03-07",
+          "2024-03-08",
+          "2024-03-11",
+          "2024-03-12",
+          "2024-03-13",
+          "2024-03-14",
+          "2024-03-15",
+          "2024-03-18",
+          "2024-03-19",
+          "2024-03-20",
+          "2024-03-21",
+          "2024-03-22",
+          "2024-03-25",
+          "2024-03-26",
+          "2024-03-27",
+          "2024-03-28",
+          "2024-03-29"
+        ],
+        "y": [
+          4999906.726978562,
+          5002841.603671015,
+          5005349.004148677,
+          4998816.478376886,
+          5001161.272411366,
+          5003827.549647278,
+          5002604.392412301,
+          5011005.609246516,
+          5011938.8685866175,
+          5014148.073684079,
+          5012799.478553105,
+          5016995.42672343,
+          5016995.42672343,
+          5016995.42672343,
+          5016995.42672343,
+          5016995.42672343,
+          5016995.42672343,
+          5016995.42672343,
+          5016995.42672343,
+          5016995.42672343,
+          5016995.42672343,
+          5016995.42672343,
+          5016995.42672343,
+          5016591.252672996,
+          5021762.23764006,
+          4991810.281501336,
+          4996729.990149828,
+          4998782.161531503,
+          4993703.049686166,
+          5030862.848769573,
+          5003811.336552531,
+          5014195.407943356,
+          5014086.8528132895,
+          5005235.509454165,
+          4995188.839590852,
+          5008793.174424025,
+          5009322.034243629,
+          5007586.286851262,
+          5005137.5448309,
+          5010744.1153702205,
+          5016758.068840715,
+          5019840.608766567,
+          5019840.608766567,
+          5019840.608766567,
+          5019503.761500438,
+          5028633.032217254,
+          5015622.896508353,
+          5031368.901254176,
+          5026627.161458894,
+          5025580.133466651,
+          5068383.032622282,
+          5084774.903144897,
+          5052056.508653624,
+          5056915.221042655,
+          5056907.9436899265,
+          5058569.220038172,
+          5051177.600121496,
+          5059584.791544201,
+          5068972.701190732,
+          5071038.542038827,
+          5073838.140127492,
+          5071020.041752492,
+          5072730.171666584,
+          5072730.171666584,
+          5072730.171666584
+        ],
+        "type": "scatter",
+        "mode": "lines",
+        "name": "Portfolio Value",
+        "line": {
+          "color": "#2E86AB",
+          "width": 3
+        },
+        "hovertemplate": "Date: %{x}<br>Value: \u20b9%{y:,.0f}<br>Return: %{customdata:.2f}%<extra></extra>",
+        "customdata": [
+          -0.001865460428763181,
+          0.05683207342030481,
+          0.10698008297353984,
+          -0.023670432462282478,
+          0.023225448227319867,
+          0.07655099294556304,
+          0.05208784824602306,
+          0.22011218493031337,
+          0.23877737173235045,
+          0.2829614736815728,
+          0.2559895710621029,
+          0.3399085344685987,
+          0.3399085344685987,
+          0.3399085344685987,
+          0.3399085344685987,
+          0.3399085344685987,
+          0.3399085344685987,
+          0.3399085344685987,
+          0.3399085344685987,
+          0.3399085344685987,
+          0.3399085344685987,
+          0.3399085344685987,
+          0.3399085344685987,
+          0.33182505345992747,
+          0.43524475280119107,
+          -0.16379436997327954,
+          -0.06540019700344651,
+          -0.024356769369933754,
+          -0.12593900627667085,
+          0.6172569753914513,
+          0.07622673105062916,
+          0.283908158867117,
+          0.28173705626579004,
+          0.10471018908329308,
+          -0.09622320818295703,
+          0.17586348848050462,
+          0.1864406848725863,
+          0.15172573702523484,
+          0.10275089661799372,
+          0.21488230740441008,
+          0.335161376814302,
+          0.3968121753313392,
+          0.3968121753313392,
+          0.3968121753313392,
+          0.3900752300087549,
+          0.5726606443450786,
+          0.31245793016705664,
+          0.6273780250835232,
+          0.5325432291778736,
+          0.5116026693330146,
+          1.3676606524456478,
+          1.695498062897939,
+          1.0411301730724796,
+          1.1383044208531081,
+          1.1381588737985306,
+          1.171384400763437,
+          1.023552002429925,
+          1.191695830884017,
+          1.3794540238146484,
+          1.420770840776544,
+          1.4767628025498427,
+          1.4204008350498416,
+          1.4546034333316795,
+          1.4546034333316795,
+          1.4546034333316795
+        ]
+      }
+    ],
+    "layout": {
+      "title": {
+        "text": "Portfolio Performance Over Time",
+        "x": 0.5,
+        "font": {
+          "size": 18,
+          "color": "#2c3e50"
+        }
+      },
+      "xaxis": {
+        "title": "Date",
+        "gridcolor": "#f1f3f4",
+        "showgrid": true
+      },
+      "yaxis": {
+        "title": "Portfolio Value (\u20b9)",
+        "gridcolor": "#f1f3f4",
+        "showgrid": true,
+        "tickformat": ",.0f"
+      },
+      "plot_bgcolor": "white",
+      "paper_bgcolor": "white",
+      "hovermode": "x unified",
+      "showlegend": false,
+      "margin": {
+        "l": 70,
+        "r": 40,
+        "t": 60,
+        "b": 50
+      }
+    },
+    "config": {
+      "displayModeBar": true,
+      "modeBarButtonsToRemove": [
+        "lasso2d",
+        "select2d"
+      ],
+      "displaylogo": false,
+      "toImageButtonOptions": {
+        "format": "png",
+        "filename": "portfolio_performance",
+        "height": 500,
+        "width": 1000,
+        "scale": 1
+      }
+    }
+  },
+  "daily_returns": {
+    "data": [
+      {
+        "x": [
+          0.05869862884875232,
+          0.0501195255876441,
+          -0.1305108947723066,
+          0.04690698377551872,
+          0.053313162497281574,
+          -0.024444432243941883,
+          0.16793686198646185,
+          0.018624192684590923,
+          0.044078851625828364,
+          -0.026895797873449645,
+          0.08370468813438947,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -0.008056097645225968,
+          0.10307766183477174,
+          -0.5964431353245314,
+          0.0985556014963862,
+          0.041070287682565265,
+          -0.10160698508575594,
+          0.7441331355444003,
+          -0.5377111845467519,
+          0.20752323963475483,
+          -0.0021649561142811358,
+          -0.17652951811472084,
+          -0.2007232196034714,
+          0.2723487593771834,
+          0.010558627621204408,
+          -0.034650345505882196,
+          -0.04890064554238238,
+          0.11201631302042436,
+          0.12002116516081074,
+          0.06144485908134989,
+          0.0,
+          0.0,
+          -0.006710317963898316,
+          0.18187596126209016,
+          -0.2587211201443451,
+          0.3139391670929914,
+          -0.09424353269148478,
+          -0.020829633044416873,
+          0.8517006598023569,
+          0.3234142016716124,
+          -0.6434580707011639,
+          0.09617296205435277,
+          -0.00014390893283700024,
+          0.032851623299134936,
+          -0.14612076251513395,
+          0.1664402261861042,
+          0.1855470366307843,
+          0.0407546256386393,
+          0.05520758845463103,
+          -0.05554174763109376,
+          0.03372358815407761,
+          0.0,
+          0.0
+        ],
+        "type": "histogram",
+        "name": "Daily Returns",
+        "marker": {
+          "color": "#A23B72",
+          "opacity": 0.7
+        },
+        "nbinsx": 30,
+        "hovertemplate": "Return Range: %{x:.2f}%<br>Frequency: %{y}<extra></extra>"
+      }
+    ],
+    "layout": {
+      "title": {
+        "text": "Daily Returns Distribution",
+        "x": 0.5,
+        "font": {
+          "size": 18,
+          "color": "#2c3e50"
+        }
+      },
+      "xaxis": {
+        "title": "Daily Return (%)",
+        "gridcolor": "#f1f3f4",
+        "showgrid": true
+      },
+      "yaxis": {
+        "title": "Frequency",
+        "gridcolor": "#f1f3f4",
+        "showgrid": true
+      },
+      "plot_bgcolor": "white",
+      "paper_bgcolor": "white",
+      "showlegend": false,
+      "margin": {
+        "l": 70,
+        "r": 40,
+        "t": 60,
+        "b": 50
+      }
+    },
+    "config": {
+      "displayModeBar": true,
+      "modeBarButtonsToRemove": [
+        "lasso2d",
+        "select2d"
+      ],
+      "displaylogo": false
+    }
+  },
+  "drawdown": {
+    "data": [
+      {
+        "x": [
+          "2024-01-01",
+          "2024-01-02",
+          "2024-01-03",
+          "2024-01-04",
+          "2024-01-05",
+          "2024-01-08",
+          "2024-01-09",
+          "2024-01-10",
+          "2024-01-11",
+          "2024-01-12",
+          "2024-01-15",
+          "2024-01-16",
+          "2024-01-17",
+          "2024-01-18",
+          "2024-01-19",
+          "2024-01-22",
+          "2024-01-23",
+          "2024-01-24",
+          "2024-01-25",
+          "2024-01-26",
+          "2024-01-29",
+          "2024-01-30",
+          "2024-01-31",
+          "2024-02-01",
+          "2024-02-02",
+          "2024-02-05",
+          "2024-02-06",
+          "2024-02-07",
+          "2024-02-08",
+          "2024-02-09",
+          "2024-02-12",
+          "2024-02-13",
+          "2024-02-14",
+          "2024-02-15",
+          "2024-02-16",
+          "2024-02-19",
+          "2024-02-20",
+          "2024-02-21",
+          "2024-02-22",
+          "2024-02-23",
+          "2024-02-26",
+          "2024-02-27",
+          "2024-02-28",
+          "2024-02-29",
+          "2024-03-01",
+          "2024-03-04",
+          "2024-03-05",
+          "2024-03-06",
+          "2024-03-07",
+          "2024-03-08",
+          "2024-03-11",
+          "2024-03-12",
+          "2024-03-13",
+          "2024-03-14",
+          "2024-03-15",
+          "2024-03-18",
+          "2024-03-19",
+          "2024-03-20",
+          "2024-03-21",
+          "2024-03-22",
+          "2024-03-25",
+          "2024-03-26",
+          "2024-03-27",
+          "2024-03-28",
+          "2024-03-29"
+        ],
+        "y": [
+          0.0,
+          0.0,
+          0.0,
+          -0.13051089477230537,
+          -0.0836651297210245,
+          -0.030396571750297204,
+          -0.054833573724848574,
+          0.0,
+          0.0,
+          0.0,
+          -0.026895797873448785,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -0.008056097645229963,
+          0.0,
+          -0.5964431353245276,
+          -0.4984753619477532,
+          -0.4576097995303649,
+          -0.5587518210953633,
+          0.0,
+          -0.5377111845467474,
+          -0.33130382058205315,
+          -0.33346160411401526,
+          -0.5094024640658955,
+          -0.7091031946427523,
+          -0.43868566901888495,
+          -0.42817336058389294,
+          -0.46267534254096604,
+          -0.5113497368540799,
+          -0.3999062189555141,
+          -0.2803650258982343,
+          -0.2190924367119524,
+          -0.2190924367119524,
+          -0.2190924367119524,
+          -0.22578805287671433,
+          -0.04432274580619887,
+          -0.3029291936461169,
+          0.0,
+          -0.0942435326914809,
+          -0.11505353515387147,
+          0.0,
+          0.0,
+          -0.6434580707011609,
+          -0.5479039413329887,
+          -0.548047061783107,
+          -0.5153754808402055,
+          -0.660743172772919,
+          -0.4954026890180764,
+          -0.31077485739616506,
+          -0.27014688688724287,
+          -0.21508844001413935,
+          -0.27051072376670204,
+          -0.2368783615350092,
+          -0.2368783615350092,
+          -0.2368783615350092
+        ],
+        "type": "scatter",
+        "mode": "lines",
+        "fill": "tonexty",
+        "fillcolor": "rgba(255, 82, 82, 0.3)",
+        "line": {
+          "color": "#FF5252",
+          "width": 2
+        },
+        "name": "Drawdown",
+        "hovertemplate": "Date: %{x}<br>Drawdown: %{y:.2f}%<extra></extra>"
+      }
+    ],
+    "layout": {
+      "title": {
+        "text": "Portfolio Drawdown Analysis",
+        "x": 0.5,
+        "font": {
+          "size": 18,
+          "color": "#2c3e50"
+        }
+      },
+      "xaxis": {
+        "title": "Date",
+        "gridcolor": "#f1f3f4",
+        "showgrid": true
+      },
+      "yaxis": {
+        "title": "Drawdown (%)",
+        "gridcolor": "#f1f3f4",
+        "showgrid": true,
+        "tickformat": ".2f"
+      },
+      "plot_bgcolor": "white",
+      "paper_bgcolor": "white",
+      "hovermode": "x unified",
+      "showlegend": false,
+      "margin": {
+        "l": 70,
+        "r": 40,
+        "t": 60,
+        "b": 50
+      }
+    },
+    "config": {
+      "displayModeBar": true,
+      "modeBarButtonsToRemove": [
+        "lasso2d",
+        "select2d"
+      ],
+      "displaylogo": false
+    }
+  },
+  "monthly_heatmap": {
+    "data": [
+      {
+        "z": [
+          [
+            0.34178037067493006,
+            0.06477219151229895,
+            1.0603918772686747
+          ]
+        ],
+        "x": [
+          "2024-01",
+          "2024-02",
+          "2024-03"
+        ],
+        "y": [
+          "Monthly Return"
+        ],
+        "type": "heatmap",
+        "colorscale": [
+          [
+            0,
+            "#FF4444"
+          ],
+          [
+            0.5,
+            "#FFFFFF"
+          ],
+          [
+            1,
+            "#00AA44"
+          ]
+        ],
+        "showscale": true,
+        "hovertemplate": "Month: %{x}<br>Return: %{z:.2f}%<extra></extra>",
+        "colorbar": {
+          "title": "Return (%)",
+          "titleside": "right"
+        }
+      }
+    ],
+    "layout": {
+      "title": {
+        "text": "Monthly Performance Heatmap",
+        "x": 0.5,
+        "font": {
+          "size": 18,
+          "color": "#2c3e50"
+        }
+      },
+      "xaxis": {
+        "title": "Month",
+        "tickangle": -45
+      },
+      "yaxis": {
+        "title": "",
+        "showticklabels": false
+      },
+      "plot_bgcolor": "white",
+      "paper_bgcolor": "white",
+      "margin": {
+        "l": 70,
+        "r": 40,
+        "t": 60,
+        "b": 100
+      }
+    },
+    "config": {
+      "displayModeBar": true,
+      "modeBarButtonsToRemove": [
+        "lasso2d",
+        "select2d"
+      ],
+      "displaylogo": false
+    }
+  },
+  "win_rate_pie": {
+    "data": [
+      {
+        "values": [
+          72,
+          0
+        ],
+        "labels": [
+          "Winning Trades",
+          "Losing Trades"
+        ],
+        "type": "pie",
+        "marker": {
+          "colors": [
+            "#00AA44",
+            "#FF4444"
+          ]
+        },
+        "hovertemplate": "%{label}<br>Count: %{value}<br>Percentage: %{percent}<extra></extra>",
+        "textinfo": "percent+value",
+        "textposition": "inside"
+      }
+    ],
+    "layout": {
+      "title": {
+        "text": "Win Rate: 100.0%",
+        "x": 0.5,
+        "font": {
+          "size": 18,
+          "color": "#2c3e50"
+        }
+      },
+      "plot_bgcolor": "white",
+      "paper_bgcolor": "white",
+      "showlegend": true,
+      "legend": {
+        "orientation": "h",
+        "x": 0.5,
+        "xanchor": "center",
+        "y": -0.1
+      },
+      "margin": {
+        "l": 20,
+        "r": 20,
+        "t": 60,
+        "b": 80
+      }
+    },
+    "config": {
+      "displayModeBar": false
+    }
+  },
+  "api_performance": {
+    "data": [
+      {
+        "values": [
+          158,
+          156,
+          836,
+          252,
+          78
+        ],
+        "labels": [
+          "get_lot_size",
+          "get_typical_strikes",
+          "option_calculator",
+          "nse_fetcher",
+          "get_monthly_expiry"
+        ],
+        "type": "pie",
+        "hovertemplate": "%{label}<br>Calls: %{value}<br>Percentage: %{percent}<extra></extra>",
+        "textinfo": "percent",
+        "textposition": "inside"
+      }
+    ],
+    "layout": {
+      "title": {
+        "text": "API Call Distribution",
+        "x": 0.5,
+        "font": {
+          "size": 16,
+          "color": "#2c3e50"
+        }
+      },
+      "plot_bgcolor": "white",
+      "paper_bgcolor": "white",
+      "showlegend": true,
+      "legend": {
+        "orientation": "v",
+        "x": 1.02,
+        "y": 0.5
+      },
+      "margin": {
+        "l": 20,
+        "r": 120,
+        "t": 60,
+        "b": 20
+      }
+    },
+    "config": {
+      "displayModeBar": false
+    }
+  },
+  "stock_performance_heatmap": {
+    "data": [
+      {
+        "z": [
+          [
+            0,
+            14068.542110031152,
+            13111.68101418313
+          ],
+          [
+            0,
+            18442.304389523422,
+            0
+          ],
+          [
+            0,
+            20940.12836559425,
+            0
+          ],
+          [
+            0,
+            24637.443931491365,
+            0
+          ],
+          [
+            0,
+            0,
+            15705.460164682354
+          ],
+          [
+            19368.336597267193,
+            19672.29216249648,
+            -13470.621010261584
+          ],
+          [
+            0,
+            0,
+            8438.210114801073
+          ],
+          [
+            0,
+            0,
+            22381.79557898955
+          ],
+          [
+            0,
+            0,
+            17109.946148482308
+          ],
+          [
+            0,
+            14343.889998209064,
+            0
+          ],
+          [
+            0,
+            -42000.65491490407,
+            0
+          ]
+        ],
+        "x": [
+          "2024-01",
+          "2024-02",
+          "2024-03"
+        ],
+        "y": [
+          "AXISBANK",
+          "BAJFINANCE",
+          "BHARTIARTL",
+          "HDFCBANK",
+          "MARUTI",
+          "NTPC",
+          "POWERGRID",
+          "SBIN",
+          "TATAMOTORS",
+          "ULTRACEMCO",
+          "WIPRO"
+        ],
+        "type": "heatmap",
+        "colorscale": [
+          [
+            0,
+            "#FF4444"
+          ],
+          [
+            0.5,
+            "#FFFFFF"
+          ],
+          [
+            1,
+            "#00AA44"
+          ]
+        ],
+        "showscale": true,
+        "hovertemplate": "Stock: %{y}<br>Month: %{x}<br>P&L: \u20b9%{z:,.0f}<extra></extra>",
+        "colorbar": {
+          "title": "P&L (\u20b9)",
+          "titleside": "right"
+        }
+      }
+    ],
+    "layout": {
+      "title": {
+        "text": "Stock-wise Monthly Performance",
+        "x": 0.5,
+        "font": {
+          "size": 18,
+          "color": "#2c3e50"
+        }
+      },
+      "xaxis": {
+        "title": "Month",
+        "tickangle": -45
+      },
+      "yaxis": {
+        "title": "Stock",
+        "automargin": true
+      },
+      "height": 440,
+      "margin": {
+        "l": 80,
+        "r": 50,
+        "b": 100,
+        "t": 80
+      }
+    },
+    "config": {
+      "displayModeBar": true,
+      "modeBarButtonsToRemove": [
+        "lasso2d",
+        "select2d"
+      ],
+      "responsive": true
+    }
+  }
+};
+        const tradeData = [
+  {
+    "date": "2024-01-01",
+    "symbol": "HDFCBANK",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 1698.1,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b9165 < minimum \u20b912,000 (98.6% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-01-01",
+    "symbol": "ICICIBANK",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 999.4,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b91,471 < minimum \u20b912,000 (87.7% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-01-01",
+    "symbol": "RELIANCE",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 2590.25,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b9480 < minimum \u20b912,000 (96.0% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-01-01",
+    "symbol": "INFY",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 1551.35,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b96,559 < minimum \u20b912,000 (45.3% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-01-01",
+    "symbol": "BHARTIARTL",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 1013.05,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b96,533 < minimum \u20b912,000 (45.6% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-01-01",
+    "symbol": "LT",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 3525.45,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b92,800 < minimum \u20b912,000 (76.7% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-01-01",
+    "symbol": "ITC",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 468.05,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b91,768 < minimum \u20b912,000 (85.3% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-01-01",
+    "symbol": "TCS",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 3811.1,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b97,841 < minimum \u20b912,000 (34.7% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-01-01",
+    "symbol": "SBIN",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 641.35,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b95,703 < minimum \u20b912,000 (52.5% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-01-01",
+    "symbol": "AXISBANK",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 1097.7,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b91,055 < minimum \u20b912,000 (91.2% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-01-01",
+    "symbol": "KOTAKBANK",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 1909.15,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b9169 < minimum \u20b912,000 (98.6% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-01-01",
+    "symbol": "HINDUNILVR",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 2654.75,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b9224 < minimum \u20b912,000 (98.1% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-01-01",
+    "symbol": "BAJFINANCE",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 7299.05,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b96,451 < minimum \u20b912,000 (46.2% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-01-01",
+    "symbol": "ZOMATO",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 124.5,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b95,693 < minimum \u20b912,000 (52.6% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-01-01",
+    "symbol": "MARUTI",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 10283.3,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b91,029 < minimum \u20b912,000 (91.4% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-01-01",
+    "symbol": "SUNPHARMA",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 1260.25,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b9133 < minimum \u20b912,000 (98.9% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-01-01",
+    "symbol": "HCLTECH",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 1483.75,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b96,089 < minimum \u20b912,000 (49.3% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-01-01",
+    "symbol": "ULTRACEMCO",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 10464.0,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b98,790 < minimum \u20b912,000 (26.7% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-01-01",
+    "symbol": "TITAN",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 3677.15,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b9784 < minimum \u20b912,000 (93.5% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-01-01",
+    "symbol": "TATAMOTORS",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 790.6,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b96,927 < minimum \u20b912,000 (42.3% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-01-01",
+    "symbol": "BEL",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 184.95,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b94,931 < minimum \u20b912,000 (58.9% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-01-01",
+    "symbol": "TATASTEEL",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 139.85,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b9426 < minimum \u20b912,000 (96.4% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-01-01",
+    "symbol": "POWERGRID",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 238.25,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b93,339 < minimum \u20b912,000 (72.2% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-01-01",
+    "symbol": "WIPRO",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 477.15,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b99,841 < minimum \u20b912,000 (18.0% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-01-01",
+    "symbol": "NTPC",
+    "strike": 330.0,
+    "expiry": "2024-01-25",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 3.40636324381134,
+    "value": 13625.45297524536,
+    "spot_price": 309.75,
+    "lot_size": 4000,
+    "commission": 26.81272648762268,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Delta-based entry: ~30% delta options - Sell call@330",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-01-01",
+    "symbol": "NTPC",
+    "strike": 290.0,
+    "expiry": "2024-01-25",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 2.5367303089363795,
+    "value": 10146.921235745518,
+    "spot_price": 309.75,
+    "lot_size": 4000,
+    "commission": 25.073460617872758,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Delta-based entry: ~30% delta options - Sell put@290",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-01-01",
+    "symbol": "NIFTY",
+    "strike": 22600.0,
+    "expiry": "2024-01-25",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 38.87580838309671,
+    "value": 1943.7904191548355,
+    "spot_price": 21741.9,
+    "lot_size": 50,
+    "commission": 20.97189520957742,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "NIFTY hedge entry: Buy 4.0% OTM call@22600 at \u20b921741.9",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-01-01",
+    "symbol": "NIFTY",
+    "strike": 20850.0,
+    "expiry": "2024-01-25",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 16.597564935529785,
+    "value": 829.8782467764893,
+    "spot_price": 21741.9,
+    "lot_size": 50,
+    "commission": 20.414939123388244,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "NIFTY hedge entry: Buy 4.0% OTM put@20850 at \u20b921741.9",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-01-09",
+    "symbol": "NTPC",
+    "strike": 290.0,
+    "expiry": "2024-01-25",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.4599003827640578,
+    "value": 1839.6015310562314,
+    "spot_price": 319.75,
+    "lot_size": 4000,
+    "commission": 20.919800765528116,
+    "leg_pnl": "\u20b98,307 (82% target)",
+    "position_pnl": "\u20b98,307",
+    "reason": "Put leg profit 82% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-01-11",
+    "symbol": "NIFTY",
+    "strike": 22600.0,
+    "expiry": "2024-01-25",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 4.636023158411509,
+    "value": 231.80115792057543,
+    "spot_price": 21647.2,
+    "lot_size": 50,
+    "commission": 20.11590057896029,
+    "leg_pnl": "\u20b9-1,712",
+    "position_pnl": "\u20b9-1,712",
+    "reason": "NIFTY hedge exit: Close call@22600",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-01-11",
+    "symbol": "NIFTY",
+    "strike": 20850.0,
+    "expiry": "2024-01-25",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 5.01171323832039,
+    "value": 250.58566191601952,
+    "spot_price": 21647.2,
+    "lot_size": 50,
+    "commission": 20.12529283095801,
+    "leg_pnl": "\u20b9-579",
+    "position_pnl": "\u20b9-2,291",
+    "reason": "NIFTY hedge exit: Close put@20850",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-01-16",
+    "symbol": "NTPC",
+    "strike": 330.0,
+    "expiry": "2024-01-25",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.6175987243369392,
+    "value": 2470.394897347757,
+    "spot_price": 311.5,
+    "lot_size": 4000,
+    "commission": 21.23519744867388,
+    "leg_pnl": "\u20b911,155 (82% target)",
+    "position_pnl": "\u20b911,155",
+    "reason": "Call leg profit 82% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-02-01",
+    "symbol": "ICICIBANK",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 1025.15,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b97,221 < minimum \u20b912,000 (39.8% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-02-01",
+    "symbol": "RELIANCE",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 2853.3,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b910,153 < minimum \u20b912,000 (15.4% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-02-01",
+    "symbol": "INFY",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 1657.05,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b910,668 < minimum \u20b912,000 (11.1% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-02-01",
+    "symbol": "LT",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 3398.0,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b910,051 < minimum \u20b912,000 (16.2% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-02-01",
+    "symbol": "ITC",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 442.9,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b92,170 < minimum \u20b912,000 (81.9% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-02-01",
+    "symbol": "TCS",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 3854.15,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b96,777 < minimum \u20b912,000 (43.5% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-02-01",
+    "symbol": "SBIN",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 647.65,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b911,747 < minimum \u20b912,000 (2.1% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-02-01",
+    "symbol": "KOTAKBANK",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 1822.75,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b95,580 < minimum \u20b912,000 (53.5% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-02-01",
+    "symbol": "HINDUNILVR",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 2473.6,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b97,764 < minimum \u20b912,000 (35.3% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-02-01",
+    "symbol": "ZOMATO",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 140.55,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b98,470 < minimum \u20b912,000 (29.4% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-02-01",
+    "symbol": "MARUTI",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 10637.95,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b98,133 < minimum \u20b912,000 (32.2% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-02-01",
+    "symbol": "SUNPHARMA",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 1407.95,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b96,737 < minimum \u20b912,000 (43.9% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-02-01",
+    "symbol": "HCLTECH",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 1577.4,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b96,379 < minimum \u20b912,000 (46.8% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-02-01",
+    "symbol": "TITAN",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 3627.45,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b98,258 < minimum \u20b912,000 (31.2% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-02-01",
+    "symbol": "TATAMOTORS",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 878.5,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b99,955 < minimum \u20b912,000 (17.0% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-02-01",
+    "symbol": "BEL",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 183.4,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b93,075 < minimum \u20b912,000 (74.4% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-02-01",
+    "symbol": "TATASTEEL",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 134.8,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b9984 < minimum \u20b912,000 (91.8% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-02-01",
+    "symbol": "POWERGRID",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 265.8,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b92,478 < minimum \u20b912,000 (79.3% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-02-01",
+    "symbol": "HDFCBANK",
+    "strike": 1575.0,
+    "expiry": "2024-02-29",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 25.616456125978303,
+    "value": 14089.050869288067,
+    "spot_price": 1466.35,
+    "lot_size": 550,
+    "commission": 27.044525434644033,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Delta-based entry: ~30% delta options - Sell call@1575",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-02-01",
+    "symbol": "HDFCBANK",
+    "strike": 1375.0,
+    "expiry": "2024-02-29",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 23.181807535818834,
+    "value": 12749.994144700358,
+    "spot_price": 1466.35,
+    "lot_size": 550,
+    "commission": 26.37499707235018,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Delta-based entry: ~30% delta options - Sell put@1375",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-02-01",
+    "symbol": "BHARTIARTL",
+    "strike": 1225.0,
+    "expiry": "2024-02-29",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 8.74856324847046,
+    "value": 15747.413847246826,
+    "spot_price": 1151.2,
+    "lot_size": 1800,
+    "commission": 27.873706923623413,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Delta-based entry: ~30% delta options - Sell call@1225",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-02-01",
+    "symbol": "BHARTIARTL",
+    "strike": 1075.0,
+    "expiry": "2024-02-29",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 5.312966059538621,
+    "value": 9563.338907169518,
+    "spot_price": 1151.2,
+    "lot_size": 1800,
+    "commission": 24.781669453584758,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Delta-based entry: ~30% delta options - Sell put@1075",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-02-01",
+    "symbol": "AXISBANK",
+    "strike": 1150.0,
+    "expiry": "2024-02-29",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 9.576237589753985,
+    "value": 11491.485107704782,
+    "spot_price": 1084.25,
+    "lot_size": 1200,
+    "commission": 25.74574255385239,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Delta-based entry: ~30% delta options - Sell call@1150",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-02-01",
+    "symbol": "AXISBANK",
+    "strike": 1000.0,
+    "expiry": "2024-02-29",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 3.779539492739775,
+    "value": 4535.44739128773,
+    "spot_price": 1084.25,
+    "lot_size": 1200,
+    "commission": 22.267723695643866,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Delta-based entry: ~30% delta options - Sell put@1000",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-02-01",
+    "symbol": "BAJFINANCE",
+    "strike": 7200.0,
+    "expiry": "2024-02-29",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 48.892683058538026,
+    "value": 12223.170764634506,
+    "spot_price": 6743.3,
+    "lot_size": 250,
+    "commission": 26.11158538231725,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Delta-based entry: ~30% delta options - Sell call@7200",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-02-01",
+    "symbol": "BAJFINANCE",
+    "strike": 6300.0,
+    "expiry": "2024-02-29",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 33.18683525289364,
+    "value": 8296.70881322341,
+    "spot_price": 6743.3,
+    "lot_size": 250,
+    "commission": 24.148354406611706,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Delta-based entry: ~30% delta options - Sell put@6300",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-02-01",
+    "symbol": "NTPC",
+    "strike": 345.0,
+    "expiry": "2024-02-29",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 3.1193083351480593,
+    "value": 12477.233340592236,
+    "spot_price": 322.0,
+    "lot_size": 4000,
+    "commission": 26.238616670296118,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Delta-based entry: ~30% delta options - Sell call@345",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-02-01",
+    "symbol": "NTPC",
+    "strike": 300.0,
+    "expiry": "2024-02-29",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 2.262989316935831,
+    "value": 9051.957267743324,
+    "spot_price": 322.0,
+    "lot_size": 4000,
+    "commission": 24.525978633871663,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Delta-based entry: ~30% delta options - Sell put@300",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-02-01",
+    "symbol": "ULTRACEMCO",
+    "strike": 10600.0,
+    "expiry": "2024-02-29",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 75.25373434339996,
+    "value": 11288.060151509993,
+    "spot_price": 9922.3,
+    "lot_size": 150,
+    "commission": 25.644030075754998,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Delta-based entry: ~30% delta options - Sell call@10600",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-02-01",
+    "symbol": "ULTRACEMCO",
+    "strike": 9200.0,
+    "expiry": "2024-02-29",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 42.106229860559125,
+    "value": 6315.934479083869,
+    "spot_price": 9922.3,
+    "lot_size": 150,
+    "commission": 23.157967239541936,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Delta-based entry: ~30% delta options - Sell put@9200",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-02-01",
+    "symbol": "WIPRO",
+    "strike": 500.0,
+    "expiry": "2024-02-29",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 6.7315000427972915,
+    "value": 8077.8000513567495,
+    "spot_price": 471.35,
+    "lot_size": 1200,
+    "commission": 24.038900025678373,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Delta-based entry: ~30% delta options - Sell call@500",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-02-01",
+    "symbol": "WIPRO",
+    "strike": 440.0,
+    "expiry": "2024-02-29",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 4.325193005720762,
+    "value": 5190.231606864914,
+    "spot_price": 471.35,
+    "lot_size": 1200,
+    "commission": 22.595115803432456,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Delta-based entry: ~30% delta options - Sell put@440",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-02-01",
+    "symbol": "NIFTY",
+    "strike": 22550.0,
+    "expiry": "2024-02-29",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 3,
+    "price": 112.91863534972059,
+    "value": 16937.79530245809,
+    "spot_price": 21697.45,
+    "lot_size": 50,
+    "commission": 28.468897651229042,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "NIFTY hedge entry: Buy 4.0% OTM call@22550 at \u20b921697.5",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-02-01",
+    "symbol": "NIFTY",
+    "strike": 20850.0,
+    "expiry": "2024-02-29",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 3,
+    "price": 68.74985882087061,
+    "value": 10312.478823130592,
+    "spot_price": 21697.45,
+    "lot_size": 50,
+    "commission": 25.156239411565295,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "NIFTY hedge entry: Buy 4.0% OTM put@20850 at \u20b921697.5",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-02-02",
+    "symbol": "NIFTY",
+    "strike": 22550.0,
+    "expiry": "2024-02-29",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 5,
+    "price": 145.36578193351036,
+    "value": 36341.44548337759,
+    "spot_price": 21853.8,
+    "lot_size": 50,
+    "commission": 38.17072274168879,
+    "leg_pnl": "\u20b9-8,112",
+    "position_pnl": "\u20b9-8,112",
+    "reason": "Hedge rebalance: Increase call hedge by 5 lots (current: 3 \u2192 target: 8)",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-02-02",
+    "symbol": "NIFTY",
+    "strike": 20850.0,
+    "expiry": "2024-02-29",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 5,
+    "price": 46.90757780214497,
+    "value": 11726.894450536243,
+    "spot_price": 21853.8,
+    "lot_size": 50,
+    "commission": 25.86344722526812,
+    "leg_pnl": "\u20b95,461",
+    "position_pnl": "\u20b9-2,651",
+    "reason": "Hedge rebalance: Increase put hedge by 5 lots (current: 3 \u2192 target: 8)",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-02-09",
+    "symbol": "HDFCBANK",
+    "strike": 1575.0,
+    "expiry": "2024-02-29",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 3.2827967295940788,
+    "value": 1805.5382012767434,
+    "spot_price": 1403.6,
+    "lot_size": 550,
+    "commission": 20.902769100638373,
+    "leg_pnl": "\u20b912,284 (87% target)",
+    "position_pnl": "\u20b912,284",
+    "reason": "Call leg profit 87% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-02-09",
+    "symbol": "WIPRO",
+    "strike": 440.0,
+    "expiry": "2024-02-29",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.8388163409636586,
+    "value": 1006.5796091563903,
+    "spot_price": 490.45,
+    "lot_size": 1200,
+    "commission": 20.503289804578195,
+    "leg_pnl": "\u20b94,184 (81% target)",
+    "position_pnl": "\u20b94,184",
+    "reason": "Put leg profit 81% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-02-13",
+    "symbol": "BHARTIARTL",
+    "strike": 1225.0,
+    "expiry": "2024-02-29",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 1.7395486131728861,
+    "value": 3131.187503711195,
+    "spot_price": 1117.85,
+    "lot_size": 1800,
+    "commission": 21.565593751855598,
+    "leg_pnl": "\u20b912,616 (80% target)",
+    "position_pnl": "\u20b912,616",
+    "reason": "Call leg profit 80% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-02-15",
+    "symbol": "NTPC",
+    "strike": 300.0,
+    "expiry": "2024-02-29",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.11348234164818705,
+    "value": 453.9293665927482,
+    "spot_price": 339.25,
+    "lot_size": 4000,
+    "commission": 20.226964683296373,
+    "leg_pnl": "\u20b98,598 (95% target)",
+    "position_pnl": "\u20b98,598",
+    "reason": "Put leg profit 95% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-02-16",
+    "symbol": "BAJFINANCE",
+    "strike": 7200.0,
+    "expiry": "2024-02-29",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 5.6313298591422365,
+    "value": 1407.832464785559,
+    "spot_price": 6619.2,
+    "lot_size": 250,
+    "commission": 20.70391623239278,
+    "leg_pnl": "\u20b910,815 (88% target)",
+    "position_pnl": "\u20b910,815",
+    "reason": "Call leg profit 88% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-02-16",
+    "symbol": "ULTRACEMCO",
+    "strike": 9200.0,
+    "expiry": "2024-02-29",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 8.156334826652625,
+    "value": 1223.4502239978938,
+    "spot_price": 9916.2,
+    "lot_size": 150,
+    "commission": 20.611725111998947,
+    "leg_pnl": "\u20b95,092 (81% target)",
+    "position_pnl": "\u20b95,092",
+    "reason": "Put leg profit 81% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-02-16",
+    "symbol": "WIPRO",
+    "strike": 500.0,
+    "expiry": "2024-02-29",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 45.123246425400346,
+    "value": 54147.895710480414,
+    "spot_price": 543.0,
+    "lot_size": 1200,
+    "commission": 47.073947855240206,
+    "leg_pnl": "\u20b9-46,070",
+    "position_pnl": "\u20b9-46,070",
+    "reason": "Call leg stop loss 570% hit limit 300%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-02-19",
+    "symbol": "AXISBANK",
+    "strike": 1150.0,
+    "expiry": "2024-02-29",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 1.1112482395806824,
+    "value": 1333.497887496819,
+    "spot_price": 1062.95,
+    "lot_size": 1200,
+    "commission": 20.66674894374841,
+    "leg_pnl": "\u20b910,158 (88% target)",
+    "position_pnl": "\u20b910,158",
+    "reason": "Call leg profit 88% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-02-19",
+    "symbol": "ULTRACEMCO",
+    "strike": 10600.0,
+    "expiry": "2024-02-29",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 12.975117014556783,
+    "value": 1946.2675521835174,
+    "spot_price": 9902.2,
+    "lot_size": 150,
+    "commission": 20.97313377609176,
+    "leg_pnl": "\u20b99,342 (83% target)",
+    "position_pnl": "\u20b99,342",
+    "reason": "Call leg profit 83% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-02-20",
+    "symbol": "HDFCBANK",
+    "strike": 1375.0,
+    "expiry": "2024-02-29",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.548345081300601,
+    "value": 301.5897947153305,
+    "spot_price": 1454.3,
+    "lot_size": 550,
+    "commission": 20.150794897357667,
+    "leg_pnl": "\u20b912,448 (98% target)",
+    "position_pnl": "\u20b912,448",
+    "reason": "Put leg profit 98% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-02-20",
+    "symbol": "BHARTIARTL",
+    "strike": 1075.0,
+    "expiry": "2024-02-29",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.6359131073251356,
+    "value": 1144.643593185244,
+    "spot_price": 1143.95,
+    "lot_size": 1800,
+    "commission": 20.57232179659262,
+    "leg_pnl": "\u20b98,419 (88% target)",
+    "position_pnl": "\u20b98,419",
+    "reason": "Put leg profit 88% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-02-20",
+    "symbol": "AXISBANK",
+    "strike": 1000.0,
+    "expiry": "2024-02-29",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.44662026176186476,
+    "value": 535.9443141142377,
+    "spot_price": 1088.6,
+    "lot_size": 1200,
+    "commission": 20.26797215705712,
+    "leg_pnl": "\u20b94,000 (88% target)",
+    "position_pnl": "\u20b94,000",
+    "reason": "Put leg profit 88% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-02-21",
+    "symbol": "NIFTY",
+    "strike": 22550.0,
+    "expiry": "2024-02-29",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 8,
+    "price": 20.517036752426353,
+    "value": 8206.81470097054,
+    "spot_price": 22055.05,
+    "lot_size": 50,
+    "commission": 24.10340735048527,
+    "leg_pnl": "No Entry",
+    "position_pnl": "\u20b90",
+    "reason": "NIFTY hedge exit: Close call@22550",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-02-21",
+    "symbol": "NIFTY",
+    "strike": 20850.0,
+    "expiry": "2024-02-29",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 8,
+    "price": 0.03701369086249722,
+    "value": 14.805476344998889,
+    "spot_price": 22055.05,
+    "lot_size": 50,
+    "commission": 20.007402738172498,
+    "leg_pnl": "No Entry",
+    "position_pnl": "\u20b90",
+    "reason": "NIFTY hedge exit: Close put@20850",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-02-23",
+    "symbol": "BAJFINANCE",
+    "strike": 6300.0,
+    "expiry": "2024-02-29",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 2.313958490865027,
+    "value": 578.4896227162567,
+    "spot_price": 6697.85,
+    "lot_size": 250,
+    "commission": 20.289244811358127,
+    "leg_pnl": "\u20b97,718 (93% target)",
+    "position_pnl": "\u20b97,718",
+    "reason": "Put leg profit 93% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-02-27",
+    "symbol": "NTPC",
+    "strike": 345.0,
+    "expiry": "2024-02-29",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.3278304645824258,
+    "value": 1311.3218583297032,
+    "spot_price": 336.1,
+    "lot_size": 4000,
+    "commission": 20.655660929164853,
+    "leg_pnl": "\u20b911,166 (89% target)",
+    "position_pnl": "\u20b911,166",
+    "reason": "Call leg profit 89% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-03-01",
+    "symbol": "HDFCBANK",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 1430.75,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b93,085 < minimum \u20b912,000 (74.3% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-03-01",
+    "symbol": "ICICIBANK",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 1086.9,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b99,400 < minimum \u20b912,000 (21.7% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-03-01",
+    "symbol": "RELIANCE",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 2984.25,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b91,625 < minimum \u20b912,000 (86.5% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-03-01",
+    "symbol": "INFY",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 1654.7,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b92,010 < minimum \u20b912,000 (83.2% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-03-01",
+    "symbol": "BHARTIARTL",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 1128.7,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b911,148 < minimum \u20b912,000 (7.1% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-03-01",
+    "symbol": "LT",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 3633.5,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b910,910 < minimum \u20b912,000 (9.1% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-03-01",
+    "symbol": "ITC",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 409.5,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b94,599 < minimum \u20b912,000 (61.7% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-03-01",
+    "symbol": "TCS",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 4094.35,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b99,587 < minimum \u20b912,000 (20.1% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-03-01",
+    "symbol": "KOTAKBANK",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 1727.7,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b94,318 < minimum \u20b912,000 (64.0% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-03-01",
+    "symbol": "HINDUNILVR",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 2409.7,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b9195 < minimum \u20b912,000 (98.4% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-03-01",
+    "symbol": "BAJFINANCE",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 6571.45,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b99,919 < minimum \u20b912,000 (17.3% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-03-01",
+    "symbol": "ZOMATO",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 166.5,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b95,832 < minimum \u20b912,000 (51.4% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-03-01",
+    "symbol": "SUNPHARMA",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 1559.25,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b91,983 < minimum \u20b912,000 (83.5% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-03-01",
+    "symbol": "HCLTECH",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 1644.1,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b95,394 < minimum \u20b912,000 (55.0% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-03-01",
+    "symbol": "ULTRACEMCO",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 10135.5,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b96,803 < minimum \u20b912,000 (43.3% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-03-01",
+    "symbol": "TITAN",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 3765.9,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b96,039 < minimum \u20b912,000 (49.7% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-03-01",
+    "symbol": "BEL",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 205.6,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b97,783 < minimum \u20b912,000 (35.1% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-03-01",
+    "symbol": "TATASTEEL",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 149.95,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b91,898 < minimum \u20b912,000 (84.2% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-03-01",
+    "symbol": "WIPRO",
+    "strike": "-",
+    "expiry": "-",
+    "option_type": "REJECTION",
+    "action": "REJECTED",
+    "quantity": 0,
+    "price": 0.0,
+    "value": 0.0,
+    "spot_price": 519.1,
+    "lot_size": 0,
+    "commission": 0.0,
+    "leg_pnl": "-",
+    "position_pnl": "-",
+    "reason": "Premium filter: Total \u20b99,273 < minimum \u20b912,000 (22.7% below threshold)",
+    "row_class": "rejection-row"
+  },
+  {
+    "date": "2024-03-01",
+    "symbol": "SBIN",
+    "strike": 820.0,
+    "expiry": "2024-03-28",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 9.444307053418097,
+    "value": 14166.460580127145,
+    "spot_price": 769.15,
+    "lot_size": 1500,
+    "commission": 27.08323029006357,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Delta-based entry: ~30% delta options - Sell call@820",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-03-01",
+    "symbol": "SBIN",
+    "strike": 720.0,
+    "expiry": "2024-03-28",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 7.067644053118478,
+    "value": 10601.466079677717,
+    "spot_price": 769.15,
+    "lot_size": 1500,
+    "commission": 25.30073303983886,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Delta-based entry: ~30% delta options - Sell put@720",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-03-01",
+    "symbol": "AXISBANK",
+    "strike": 1175.0,
+    "expiry": "2024-03-28",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 7.7223127888572085,
+    "value": 9266.77534662865,
+    "spot_price": 1099.25,
+    "lot_size": 1200,
+    "commission": 24.633387673314324,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Delta-based entry: ~30% delta options - Sell call@1175",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-03-01",
+    "symbol": "AXISBANK",
+    "strike": 1025.0,
+    "expiry": "2024-03-28",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 5.1493772072732,
+    "value": 6179.25264872784,
+    "spot_price": 1099.25,
+    "lot_size": 1200,
+    "commission": 23.08962632436392,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Delta-based entry: ~30% delta options - Sell put@1025",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-03-01",
+    "symbol": "MARUTI",
+    "strike": 12400.0,
+    "expiry": "2024-03-28",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 105.5772916165874,
+    "value": 10557.72916165874,
+    "spot_price": 11620.95,
+    "lot_size": 100,
+    "commission": 25.27886458082937,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Delta-based entry: ~30% delta options - Sell call@12400",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-03-01",
+    "symbol": "MARUTI",
+    "strike": 10800.0,
+    "expiry": "2024-03-28",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 64.24452701043181,
+    "value": 6424.452701043181,
+    "spot_price": 11620.95,
+    "lot_size": 100,
+    "commission": 23.21222635052159,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Delta-based entry: ~30% delta options - Sell put@10800",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-03-01",
+    "symbol": "NTPC",
+    "strike": 370.0,
+    "expiry": "2024-03-28",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 2.172071225409549,
+    "value": 8688.284901638197,
+    "spot_price": 343.5,
+    "lot_size": 4000,
+    "commission": 24.3441424508191,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Delta-based entry: ~30% delta options - Sell call@370",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-03-01",
+    "symbol": "NTPC",
+    "strike": 320.0,
+    "expiry": "2024-03-28",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 1.7447659537352234,
+    "value": 6979.063814940893,
+    "spot_price": 343.5,
+    "lot_size": 4000,
+    "commission": 23.489531907470447,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Delta-based entry: ~30% delta options - Sell put@320",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-03-01",
+    "symbol": "TATAMOTORS",
+    "strike": 1050.0,
+    "expiry": "2024-03-28",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 5.840675475045142,
+    "value": 11681.350950090284,
+    "spot_price": 977.4,
+    "lot_size": 2000,
+    "commission": 25.840675475045142,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Delta-based entry: ~30% delta options - Sell call@1050",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-03-01",
+    "symbol": "TATAMOTORS",
+    "strike": 910.0,
+    "expiry": "2024-03-28",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 4.243435683493699,
+    "value": 8486.871366987398,
+    "spot_price": 977.4,
+    "lot_size": 2000,
+    "commission": 24.2434356834937,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Delta-based entry: ~30% delta options - Sell put@910",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-03-01",
+    "symbol": "POWERGRID",
+    "strike": 310.0,
+    "expiry": "2024-03-28",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 3.359584887329229,
+    "value": 6719.169774658459,
+    "spot_price": 287.7,
+    "lot_size": 2000,
+    "commission": 23.35958488732923,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Delta-based entry: ~30% delta options - Sell call@310",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-03-01",
+    "symbol": "POWERGRID",
+    "strike": 270.0,
+    "expiry": "2024-03-28",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 1,
+    "price": 3.2765255449088406,
+    "value": 6553.051089817681,
+    "spot_price": 287.7,
+    "lot_size": 2000,
+    "commission": 23.27652554490884,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "Delta-based entry: ~30% delta options - Sell put@270",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-03-01",
+    "symbol": "NIFTY",
+    "strike": 23250.0,
+    "expiry": "2024-03-28",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 3,
+    "price": 33.68363994654736,
+    "value": 5052.545991982104,
+    "spot_price": 22338.75,
+    "lot_size": 50,
+    "commission": 22.52627299599105,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "NIFTY hedge entry: Buy 4.0% OTM call@23250 at \u20b922338.8",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-03-01",
+    "symbol": "NIFTY",
+    "strike": 21450.0,
+    "expiry": "2024-03-28",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 3,
+    "price": 15.587052357759637,
+    "value": 2338.0578536639455,
+    "spot_price": 22338.75,
+    "lot_size": 50,
+    "commission": 21.169028926831974,
+    "leg_pnl": "Open",
+    "position_pnl": "\u20b90",
+    "reason": "NIFTY hedge entry: Buy 4.0% OTM put@21450 at \u20b922338.8",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-03-04",
+    "symbol": "NIFTY",
+    "strike": 23250.0,
+    "expiry": "2024-03-28",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 3,
+    "price": 28.79732148265335,
+    "value": 4319.598222398003,
+    "spot_price": 22405.6,
+    "lot_size": 50,
+    "commission": 22.159799111199,
+    "leg_pnl": "\u20b9733",
+    "position_pnl": "\u20b9733",
+    "reason": "Hedge rebalance: Increase call hedge by 3 lots (current: 3 \u2192 target: 6)",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-03-04",
+    "symbol": "NIFTY",
+    "strike": 21450.0,
+    "expiry": "2024-03-28",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 3,
+    "price": 7.621760836483268,
+    "value": 1143.2641254724902,
+    "spot_price": 22405.6,
+    "lot_size": 50,
+    "commission": 20.571632062736246,
+    "leg_pnl": "\u20b91,195",
+    "position_pnl": "\u20b91,928",
+    "reason": "Hedge rebalance: Increase put hedge by 3 lots (current: 3 \u2192 target: 6)",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-03-05",
+    "symbol": "TATAMOTORS",
+    "strike": 910.0,
+    "expiry": "2024-03-28",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.6399873317999818,
+    "value": 1279.9746635999636,
+    "spot_price": 1021.9,
+    "lot_size": 2000,
+    "commission": 20.639987331799983,
+    "leg_pnl": "\u20b97,207 (85% target)",
+    "position_pnl": "\u20b97,207",
+    "reason": "Put leg profit 85% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-03-06",
+    "symbol": "AXISBANK",
+    "strike": 1025.0,
+    "expiry": "2024-03-28",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.8364539025046186,
+    "value": 1003.7446830055424,
+    "spot_price": 1125.0,
+    "lot_size": 1200,
+    "commission": 20.50187234150277,
+    "leg_pnl": "\u20b95,176 (84% target)",
+    "position_pnl": "\u20b95,176",
+    "reason": "Put leg profit 84% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-03-07",
+    "symbol": "SBIN",
+    "strike": 720.0,
+    "expiry": "2024-03-28",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.9812496252242723,
+    "value": 1471.8744378364083,
+    "spot_price": 788.05,
+    "lot_size": 1500,
+    "commission": 20.735937218918203,
+    "leg_pnl": "\u20b99,130 (86% target)",
+    "position_pnl": "\u20b99,130",
+    "reason": "Put leg profit 86% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-03-11",
+    "symbol": "MARUTI",
+    "strike": 12400.0,
+    "expiry": "2024-03-28",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 10.441213390909917,
+    "value": 1044.1213390909918,
+    "spot_price": 11395.55,
+    "lot_size": 100,
+    "commission": 20.522060669545496,
+    "leg_pnl": "\u20b99,514 (90% target)",
+    "position_pnl": "\u20b99,514",
+    "reason": "Call leg profit 90% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-03-11",
+    "symbol": "NIFTY",
+    "strike": 23250.0,
+    "expiry": "2024-03-28",
+    "option_type": "CALL",
+    "action": "SELL",
+    "quantity": 6,
+    "price": 5.931835593285904,
+    "value": 1779.5506779857712,
+    "spot_price": 22332.65,
+    "lot_size": 50,
+    "commission": 20.889775338992887,
+    "leg_pnl": "No Entry",
+    "position_pnl": "\u20b90",
+    "reason": "NIFTY hedge exit: Close call@23250",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-03-11",
+    "symbol": "NIFTY",
+    "strike": 21450.0,
+    "expiry": "2024-03-28",
+    "option_type": "PUT",
+    "action": "SELL",
+    "quantity": 6,
+    "price": 2.715767594143429,
+    "value": 814.7302782430288,
+    "spot_price": 22332.65,
+    "lot_size": 50,
+    "commission": 20.407365139121513,
+    "leg_pnl": "No Entry",
+    "position_pnl": "\u20b90",
+    "reason": "NIFTY hedge exit: Close put@21450",
+    "row_class": "entry-row"
+  },
+  {
+    "date": "2024-03-12",
+    "symbol": "SBIN",
+    "strike": 820.0,
+    "expiry": "2024-03-28",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.5471509194936405,
+    "value": 820.7263792404607,
+    "spot_price": 759.7,
+    "lot_size": 1500,
+    "commission": 20.41036318962023,
+    "leg_pnl": "\u20b913,346 (94% target)",
+    "position_pnl": "\u20b913,346",
+    "reason": "Call leg profit 94% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-03-12",
+    "symbol": "AXISBANK",
+    "strike": 1175.0,
+    "expiry": "2024-03-28",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 1.034797111301546,
+    "value": 1241.7565335618551,
+    "spot_price": 1097.0,
+    "lot_size": 1200,
+    "commission": 20.620878266780927,
+    "leg_pnl": "\u20b98,025 (87% target)",
+    "position_pnl": "\u20b98,025",
+    "reason": "Call leg profit 87% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-03-12",
+    "symbol": "POWERGRID",
+    "strike": 310.0,
+    "expiry": "2024-03-28",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.6267608271156341,
+    "value": 1253.5216542312683,
+    "spot_price": 285.15,
+    "lot_size": 2000,
+    "commission": 20.626760827115636,
+    "leg_pnl": "\u20b95,466 (81% target)",
+    "position_pnl": "\u20b95,466",
+    "reason": "Call leg profit 81% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-03-13",
+    "symbol": "NTPC",
+    "strike": 370.0,
+    "expiry": "2024-03-28",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.19374206873500083,
+    "value": 774.9682749400033,
+    "spot_price": 322.5,
+    "lot_size": 4000,
+    "commission": 20.38748413747,
+    "leg_pnl": "\u20b97,913 (91% target)",
+    "position_pnl": "\u20b97,913",
+    "reason": "Call leg profit 91% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-03-13",
+    "symbol": "NTPC",
+    "strike": 320.0,
+    "expiry": "2024-03-28",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 7.065162492105176,
+    "value": 28260.649968420705,
+    "spot_price": 322.5,
+    "lot_size": 4000,
+    "commission": 34.130324984210354,
+    "leg_pnl": "\u20b9-21,282",
+    "position_pnl": "\u20b9-13,368",
+    "reason": "Put leg stop loss 305% hit limit 300%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-03-14",
+    "symbol": "TATAMOTORS",
+    "strike": 1050.0,
+    "expiry": "2024-03-28",
+    "option_type": "CALL",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 0.8433670197426663,
+    "value": 1686.7340394853325,
+    "spot_price": 967.75,
+    "lot_size": 2000,
+    "commission": 20.843367019742665,
+    "leg_pnl": "\u20b99,995 (86% target)",
+    "position_pnl": "\u20b99,995",
+    "reason": "Call leg profit 86% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-03-18",
+    "symbol": "MARUTI",
+    "strike": 10800.0,
+    "expiry": "2024-03-28",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 1.4351544960287905,
+    "value": 143.51544960287904,
+    "spot_price": 11636.3,
+    "lot_size": 100,
+    "commission": 20.07175772480144,
+    "leg_pnl": "\u20b96,281 (98% target)",
+    "position_pnl": "\u20b96,281",
+    "reason": "Put leg profit 98% hit target 80%",
+    "row_class": "exit-row"
+  },
+  {
+    "date": "2024-03-27",
+    "symbol": "POWERGRID",
+    "strike": 270.0,
+    "expiry": "2024-03-28",
+    "option_type": "PUT",
+    "action": "BUY",
+    "quantity": 1,
+    "price": 1.745740241971237,
+    "value": 3491.4804839424737,
+    "spot_price": 270.25,
+    "lot_size": 2000,
+    "commission": 21.745740241971237,
+    "leg_pnl": "\u20b93,062",
+    "position_pnl": "\u20b93,062",
+    "reason": "Expiry exit T-1",
+    "row_class": "exit-row"
+  }
+];
+        
+        
+        // Initialize charts when document is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize Plotly charts
+            if (chartData.portfolio_performance) {
+                Plotly.newPlot('portfolioChart', 
+                    chartData.portfolio_performance.data, 
+                    chartData.portfolio_performance.layout,
+                    chartData.portfolio_performance.config
+                );
+            }
+            
+            if (chartData.win_rate_pie) {
+                Plotly.newPlot('winRateChart', 
+                    chartData.win_rate_pie.data, 
+                    chartData.win_rate_pie.layout,
+                    chartData.win_rate_pie.config
+                );
+            }
+            
+            if (chartData.daily_returns) {
+                Plotly.newPlot('returnsChart', 
+                    chartData.daily_returns.data, 
+                    chartData.daily_returns.layout,
+                    chartData.daily_returns.config
+                );
+            }
+            
+            if (chartData.drawdown) {
+                Plotly.newPlot('drawdownChart', 
+                    chartData.drawdown.data, 
+                    chartData.drawdown.layout,
+                    chartData.drawdown.config
+                );
+            }
+            
+            if (chartData.monthly_heatmap) {
+                Plotly.newPlot('monthlyHeatmap', 
+                    chartData.monthly_heatmap.data, 
+                    chartData.monthly_heatmap.layout,
+                    chartData.monthly_heatmap.config
+                );
+            }
+            
+            if (chartData.stock_performance_heatmap) {
+                Plotly.newPlot('stockPerformanceHeatmap', 
+                    chartData.stock_performance_heatmap.data, 
+                    chartData.stock_performance_heatmap.layout,
+                    chartData.stock_performance_heatmap.config
+                );
+            }
+            
+            if (chartData.api_performance) {
+                Plotly.newPlot('apiChart', 
+                    chartData.api_performance.data, 
+                    chartData.api_performance.layout,
+                    chartData.api_performance.config
+                );
+            }
+            
+            // Initialize DataTable
+            if (typeof $ !== 'undefined' && tradeData && tradeData.length > 0) {
+                var table = $('#tradeTable').DataTable({
+                    data: tradeData,
+                    columns: [
+                        { data: 'date', title: 'Date' },
+                        { data: 'symbol', title: 'Symbol' },
+                        { data: 'strike', title: 'Strike' },
+                        { data: 'expiry', title: 'Expiry' },
+                        { data: 'option_type', title: 'Type' },
+                        { data: 'action', title: 'Action' },
+                        { data: 'quantity', title: 'Qty' },
+                        { data: 'price', title: 'Premium', render: function(data) { return '₹' + data.toFixed(2); } },
+                        { data: 'spot_price', title: 'Price', render: function(data) { return '₹' + data.toFixed(2); } },
+                        { data: 'value', title: 'Value', render: function(data) { return '₹' + data.toLocaleString(); } },
+                        { data: 'lot_size', title: 'Lot Size' },
+                        { data: 'commission', title: 'Commission', render: function(data) { return '₹' + data.toFixed(0); } },
+                        { data: 'leg_pnl', title: 'Leg P&L', render: function(data, type, row) {
+                            if (row.option_type === 'REJECTION') return '<span class="text-muted">-</span>';
+                            if (data === 'Open') return '<span class="text-muted">Open</span>';
+                            if (data === 'No Entry') return '<span class="text-warning">No Entry</span>';
+                            if (typeof data === 'string' && data.startsWith('₹-')) return '<span class="text-danger">' + data + '</span>';
+                            if (typeof data === 'string' && data.startsWith('₹')) return '<span class="text-success">' + data + '</span>';
+                            return data;
+                        }},
+                        { data: 'position_pnl', title: 'Position P&L', render: function(data, type, row) {
+                            if (row.option_type === 'REJECTION') return '<span class="text-muted">-</span>';
+                            if (data === '₹0') return '<span class="text-muted">₹0</span>';
+                            if (typeof data === 'string' && data.startsWith('₹-')) return '<span class="text-danger">' + data + '</span>';
+                            return '<span class="text-success">' + data + '</span>';
+                        }},
+                        { data: 'reason', title: 'Reason', width: '200px' }
+                    ],
+                    pageLength: 25,
+                    responsive: true,
+                    order: [[0, 'desc']],
+                    rowCallback: function(row, data) {
+                        $(row).addClass(data.row_class);
+                    },
+                    dom: "<'row'<'col-sm-12 col-md-6'l><'col-sm-12 col-md-6'f>>" +
+                         "<'row'<'col-sm-12'tr>>" +
+                         "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+                    language: {
+                        search: "Search trades:",
+                        lengthMenu: "Show _MENU_ trades per page",
+                        info: "Showing _START_ to _END_ of _TOTAL_ trades",
+                        paginate: {
+                            first: "First",
+                            last: "Last",
+                            next: "Next",
+                            previous: "Previous"
+                        }
+                    },
+                    initComplete: function () {
+                        // Add column filters
+                        this.api().columns([1, 4, 5]).every(function () {
+                            var column = this;
+                            var title = column.header().textContent;
+
+                            // Create filter dropdown for Symbol, Type, and Action columns
+                            if (title === 'Symbol' || title === 'Type' || title === 'Action') {
+                                var select = $('<select class="form-control form-control-sm"><option value="">All ' + title + 's</option></select>')
+                                    .appendTo($(column.header()))
+                                    .on('change', function () {
+                                        var val = $.fn.dataTable.util.escapeRegex($(this).val());
+                                        column.search(val ? '^' + val + '$' : '', true, false).draw();
+                                    });
+                                
+                                column.data().unique().sort().each(function (d, j) {
+                                    if (d) {
+                                        select.append('<option value="' + d + '">' + d + '</option>');
+                                    }
+                                });
+                            }
+                        });
+                        
+                        // Add month filter
+                        var monthColumn = this.api().column(0);  // Date column
+                        var monthSelect = $('<select class="form-control form-control-sm ml-2"><option value="">All Months</option></select>')
+                            .appendTo($('#tradeTable_wrapper .dataTables_filter'))
+                            .on('change', function () {
+                                var val = $(this).val();
+                                if (val) {
+                                    monthColumn.search(val).draw();
+                                } else {
+                                    monthColumn.search('').draw();
+                                }
+                            });
+                        
+                        // Extract unique months from date data
+                        var months = {};
+                        monthColumn.data().each(function (d) {
+                            if (d) {
+                                var month = d.substring(0, 7); // YYYY-MM format
+                                months[month] = true;
+                            }
+                        });
+                        
+                        Object.keys(months).sort().forEach(function(month) {
+                            monthSelect.append('<option value="' + month + '">' + month + '</option>');
+                        });
+                        
+                        // Style the filters
+                        $('#tradeTable thead select').css({
+                            'width': '100%',
+                            'margin-top': '5px'
+                        });
+                    }
+                });
+            }
+            
+            // Make charts responsive
+            window.addEventListener('resize', function() {
+                const chartIds = ['portfolioChart', 'winRateChart', 'returnsChart', 'drawdownChart', 'monthlyHeatmap', 'stockPerformanceHeatmap', 'apiChart'];
+                chartIds.forEach(id => {
+                    const element = document.getElementById(id);
+                    if (element && element._fullLayout) {
+                        Plotly.Plots.resize(element);
+                    }
+                });
+            });
+        });
+        
+    </script>
+</body>
+</html>

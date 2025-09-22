@@ -1,5 +1,22 @@
 # Middle Way Strategy Configuration
 # This file contains all configurable parameters for the Middle Way options trading strategy
+#
+# NEW MULTI-STRATEGY FRAMEWORK:
+# - Switch between 5 different entry strategies via 'entry_strategy' parameter
+# - Phase 1 premium quality filters prevent low-quality trades
+# - 10% adjustment buffer provides better risk management
+#
+# STRATEGY OPTIONS:
+# 1. "prev_month_range" - Original strategy using previous month high/low (conservative)
+# 2. "delta_based"      - Target ~30-delta options for consistent premium (recommended for trending markets)
+# 3. "fixed_otm"        - Simple percentage-based OTM strikes (good for ranging markets)
+# 4. "hybrid"           - Delta preferred with fallback to prev_month (adaptive)
+# 5. "atr_based"        - Volatility-adjusted strikes (future implementation)
+#
+# QUICK START:
+# - For consistent premium collection: Set entry_strategy: "delta_based"
+# - For conservative approach: Keep entry_strategy: "prev_month_range"
+# - For adaptive strategy: Use entry_strategy: "hybrid"
 
 strategy:
   name: "MiddleWayStrategy"
@@ -58,7 +75,7 @@ strategy:
   leg_profit_target_pct: 0.80  # 80% profit target for individual legs
 
   # Adjustment trigger configuration
-  adjustment_trigger_buffer_pct: 0.00  # 1% buffer for early adjustment triggers
+  adjustment_trigger_buffer_pct: 0.10  # 10% buffer for early adjustment triggers (Phase 1 improvement)
 
   # Premium threshold configuration
   min_leg_premium_pct: 0.05  # Skip leg if premium < 5% of total
@@ -83,6 +100,31 @@ strategy:
   hedge_rebalance_frequency: "monthly"  # Frequency of hedge rebalancing
   hedge_exit_days_before_expiry: 1  # Exit hedge T-1 before expiry
   hedge_stop_loss_pct: 0.80  # Exit hedge at 80% loss to prevent excessive drag
+
+  # ENTRY STRATEGY: Configurable strike selection methods
+  # Available options: "prev_month_range", "delta_based", "fixed_otm", "hybrid", "atr_based"
+  entry_strategy: "delta_based"  # Default: use previous month high/low (original strategy)
+
+  # Delta-based strategy parameters (targets ~30-delta options for consistent premium)
+  target_call_delta: 0.30  # 30-delta for call options
+  target_put_delta: 0.30   # 30-delta for put options
+
+  # Fixed OTM strategy parameters (simple percentage-based strike selection)
+  call_otm_pct: 0.05  # 5% OTM for call options
+  put_otm_pct: 0.05   # 5% OTM for put options
+
+  # ATR-based strategy parameters (volatility-adjusted strike placement)
+  atr_periods: 14        # Number of periods for ATR calculation
+  atr_multiplier: 1.5    # ATR multiplier for strike placement distance
+
+  # Hybrid strategy parameters (best of both worlds)
+  prefer_delta: true           # Prefer delta-based when greeks are available
+  fallback_to_prev_month: true # Fallback to prev month range if delta fails
+
+  # PHASE 1 IMPROVEMENTS: Premium quality controls
+  enable_premium_filters: true      # Enable premium quality filtering
+  min_premium_per_lot: 12000        # Minimum ₹12K total premium per lot (prevents low-quality setups)
+  min_premium_per_leg: 4000         # Minimum ₹4K premium per individual leg
 
 # Backtest configuration
 backtest:

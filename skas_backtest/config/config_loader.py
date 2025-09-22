@@ -231,7 +231,31 @@ class ConfigLoader:
             enable_hedge=strategy_data.get('enable_hedge', True),
             hedge_rebalance_frequency=strategy_data.get('hedge_rebalance_frequency', 'monthly'),
             hedge_exit_days_before_expiry=strategy_data.get('hedge_exit_days_before_expiry', 1),
-            hedge_stop_loss_pct=strategy_data.get('hedge_stop_loss_pct', 0.80)
+            hedge_stop_loss_pct=strategy_data.get('hedge_stop_loss_pct', 0.80),
+
+            # ENTRY STRATEGY: Configurable strike selection methods
+            entry_strategy=strategy_data.get('entry_strategy', 'prev_month_range'),
+
+            # Delta-based strategy parameters
+            target_call_delta=strategy_data.get('target_call_delta', 0.30),
+            target_put_delta=strategy_data.get('target_put_delta', 0.30),
+
+            # Fixed OTM strategy parameters
+            call_otm_pct=strategy_data.get('call_otm_pct', 0.05),
+            put_otm_pct=strategy_data.get('put_otm_pct', 0.05),
+
+            # ATR-based strategy parameters
+            atr_periods=strategy_data.get('atr_periods', 14),
+            atr_multiplier=strategy_data.get('atr_multiplier', 1.5),
+
+            # Hybrid strategy parameters
+            prefer_delta=strategy_data.get('prefer_delta', True),
+            fallback_to_prev_month=strategy_data.get('fallback_to_prev_month', True),
+
+            # PHASE 1 IMPROVEMENTS: Premium quality controls
+            enable_premium_filters=strategy_data.get('enable_premium_filters', True),
+            min_premium_per_lot=strategy_data.get('min_premium_per_lot', 12000),
+            min_premium_per_leg=strategy_data.get('min_premium_per_leg', 4000)
         )
         
         self.logger.info(f"Created strategy config for {config.test_stock}")

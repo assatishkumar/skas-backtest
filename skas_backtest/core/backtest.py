@@ -85,6 +85,7 @@ class Backtest:
         self.current_date: Optional[date] = None
         self.trade_log: List[Dict] = []
         self.daily_portfolio_values: List[Dict] = []
+        self.strategy_analytics: Dict[str, Dict] = {}  # Store daily strategy analytics
         self.is_running = False
         
     def run(
@@ -144,9 +145,13 @@ class Backtest:
                         strategy_result, self.portfolio, current_date
                     )
                 
+                # Capture strategy analytics
+                if strategy_result.analytics:
+                    self.strategy_analytics[current_date.isoformat()] = strategy_result.analytics
+
                 # Execute trades
                 self._execute_trades(strategy_result, current_date)
-                
+
                 # Record daily portfolio state
                 self._record_daily_state(current_date)
                 
@@ -348,6 +353,7 @@ class Backtest:
             trades=trades_df,
             portfolio=self.portfolio,
             metrics=metrics,
+            analytics=self.strategy_analytics,  # Pass captured analytics data
         )
     
     def _parse_date(self, date_input: Union[str, date, datetime]) -> date:

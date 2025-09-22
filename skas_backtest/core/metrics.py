@@ -27,6 +27,7 @@ class BacktestResults:
     trades: pd.DataFrame
     portfolio: Any
     metrics: Dict[str, Any]
+    analytics: Dict[str, Dict] = None  # Daily strategy analytics including rejections
     
     def summary(self) -> str:
         """Generate a comprehensive, formatted summary of backtest results."""
