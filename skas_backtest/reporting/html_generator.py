@@ -247,39 +247,76 @@ class HTMLReportGenerator:
             
             leg_pnl = ""
             leg_pnl_value = 0.0
-            
+
+            # Check if this is a NIFTY hedge trade
+            is_hedge_trade = 'NIFTY hedge' in reason
+
             if action_str == 'SELL':
-                # Opening position - store for future P&L calculation
-                position_tracker[position_key] = {
-                    'entry_price': price,
-                    'quantity': quantity,
-                    'action': 'SELL'
-                }
-                leg_pnl = "Open"
-            elif action_str == 'BUY':
-                # Closing position - calculate P&L
-                if position_key in position_tracker:
-                    entry_data = position_tracker[position_key]
-                    entry_price = entry_data['entry_price']
-                    entry_quantity = entry_data['quantity']
-                    
-                    # For options: SELL high, BUY low = profit
-                    # P&L = (Entry Price - Exit Price) * Quantity * Lot Size
-                    leg_pnl_value = (entry_price - price) * quantity * lot_size
-                    leg_pnl = f"₹{leg_pnl_value:,.0f}"
-                    
-                    # Update cumulative position P&L
-                    cumulative_position_pnl += leg_pnl_value
-                    
-                    # Remove from tracker as position is closed
-                    del position_tracker[position_key]
-                    
-                    # Check if this closes the entire position
-                    # Only mark as closed if it's not an adjustment (adjustments continue the position)
-                    if not position_tracker and not is_adjustment_trade:
-                        position_closed = True
+                if is_hedge_trade:
+                    # NIFTY hedge: SELL is closing a long position
+                    if position_key in position_tracker:
+                        entry_data = position_tracker[position_key]
+                        entry_price = entry_data['entry_price']
+                        entry_quantity = entry_data['quantity']
+
+                        # For long positions: BUY low, SELL high = profit
+                        # P&L = (Exit Price - Entry Price) * Quantity * Lot Size
+                        leg_pnl_value = (price - entry_price) * quantity * lot_size
+                        leg_pnl = f"₹{leg_pnl_value:,.0f}"
+
+                        # Update cumulative position P&L
+                        cumulative_position_pnl += leg_pnl_value
+
+                        # Remove from tracker as position is closed
+                        del position_tracker[position_key]
+
+                        # Check if this closes the entire position
+                        if not position_tracker and not is_adjustment_trade:
+                            position_closed = True
+                    else:
+                        leg_pnl = "No Entry"
                 else:
-                    leg_pnl = "No Entry"
+                    # Regular options: SELL opens short position
+                    position_tracker[position_key] = {
+                        'entry_price': price,
+                        'quantity': quantity,
+                        'action': 'SELL'
+                    }
+                    leg_pnl = "Open"
+
+            elif action_str == 'BUY':
+                if is_hedge_trade:
+                    # NIFTY hedge: BUY opens long position
+                    position_tracker[position_key] = {
+                        'entry_price': price,
+                        'quantity': quantity,
+                        'action': 'BUY'
+                    }
+                    leg_pnl = "Open"
+                else:
+                    # Regular options: BUY closes short position
+                    if position_key in position_tracker:
+                        entry_data = position_tracker[position_key]
+                        entry_price = entry_data['entry_price']
+                        entry_quantity = entry_data['quantity']
+
+                        # For short positions: SELL high, BUY low = profit
+                        # P&L = (Entry Price - Exit Price) * Quantity * Lot Size
+                        leg_pnl_value = (entry_price - price) * quantity * lot_size
+                        leg_pnl = f"₹{leg_pnl_value:,.0f}"
+
+                        # Update cumulative position P&L
+                        cumulative_position_pnl += leg_pnl_value
+
+                        # Remove from tracker as position is closed
+                        del position_tracker[position_key]
+
+                        # Check if this closes the entire position
+                        # Only mark as closed if it's not an adjustment (adjustments continue the position)
+                        if not position_tracker and not is_adjustment_trade:
+                            position_closed = True
+                    else:
+                        leg_pnl = "No Entry"
             
             # Check if this is a profit booking or adjustment exit from strategy reason
             if 'profit' in reason.lower() and 'hit target' in reason.lower():
@@ -740,9 +777,9 @@ class HTMLReportGenerator:
             
             # Construct the full table
             table_html = f"""
-            <div class="table-responsive" style="max-height: 500px; overflow-y: auto;">
+            <div class="table-responsive" style="max-height: 500px; overflow-y: auto; position: relative;">
                 <table class="table table-sm table-bordered table-hover">
-                    <thead class="table-dark sticky-top">
+                    <thead class="table-dark" style="position: sticky; top: 0; z-index: 1020; background-color: #212529;">
                         <tr>
                             {"".join(header_cols)}
                         </tr>
@@ -776,9 +813,24 @@ class HTMLReportGenerator:
                 border-right: 2px solid #dee2e6;
             }}
             .sticky-top {{
+                position: sticky !important;
+                top: 0 !important;
+                z-index: 1020 !important;
+                background-color: #212529 !important;
+            }}
+            
+            /* Enhanced sticky header support */
+            .table-responsive {{
+                position: relative;
+            }}
+            
+            .table thead th {{
                 position: sticky;
                 top: 0;
-                z-index: 11;
+                z-index: 1010;
+                background-color: #212529 !important;
+                border-bottom: 2px solid #454d55;
+                color: #ffffff !important;
             }}
             .bg-light-success {{
                 background-color: rgba(40, 167, 69, 0.1) !important;

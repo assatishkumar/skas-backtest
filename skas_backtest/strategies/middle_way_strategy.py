@@ -47,7 +47,7 @@ class MiddleWayConfig:
         "LT", "ITC", "TCS", "SBIN", "AXISBANK", "KOTAKBANK", "M&M",
         "HINDUNILVR", "BAJFINANCE", "ZOMATO", "MARUTI", "SUNPHARMA",
         "NTPC", "HCLTECH", "ULTRACEMCO", "TITAN", "TATAMOTORS",
-        "BEL", "TATASTEEL", "POWERGRID"
+        "BEL", "TATASTEEL", "POWERGRID", "WIPRO"
     ])
     
     # Capital allocation
@@ -200,6 +200,29 @@ class MiddleWayStrategy(Strategy):
         """Return symbols this strategy trades."""
         # Return full stock list for multi-stock trading
         return self.strategy_config.stock_list
+
+    def get_current_positions(self, symbol: str = None) -> List[Any]:
+        """
+        Get current positions for the strategy, including hedge positions.
+
+        Args:
+            symbol: Optional symbol filter
+
+        Returns:
+            List of current positions including hedge positions
+        """
+        all_positions = []
+
+        # Add regular stock positions
+        for position in self.positions.values():
+            if symbol is None or position.symbol == symbol:
+                all_positions.append(position)
+
+        # Add hedge position if it exists
+        if self.hedge_position and (symbol is None or self.hedge_position.symbol == symbol):
+            all_positions.append(self.hedge_position)
+
+        return all_positions
     
     def on_initialize(self) -> None:
         """Strategy-specific initialization."""
@@ -1388,9 +1411,34 @@ class MiddleWayStrategy(Strategy):
                 self.logger.warning(f"Cannot get hedge option prices for {symbol}")
                 return signals
                 
-            # Create hedge position state
+            # Calculate dynamic hedge lot sizing based on total portfolio exposure
             lot_size = self.data_manager.get_lot_size(symbol, current_date)
-            lots = self.strategy_config.lots_per_hedge_position
+            
+            # Calculate total portfolio exposure from all active stock positions
+            total_exposure = 0
+            for position in self.positions.values():
+                total_exposure += position.exposure
+
+            # If no current positions, estimate based on strategy configuration
+            if total_exposure == 0:
+                # Estimate exposure: number of stocks * actual exposure per stock (₹700,000)
+                # Each stock position has exposure of approximately ₹700,000 (not just capital allocation)
+                exposure_per_stock = 700000  # ₹7 lakhs exposure per stock position
+                estimated_exposure = len(self.strategy_config.stock_list) * exposure_per_stock
+                total_exposure = estimated_exposure
+                self.logger.info(f"No current positions - estimating exposure based on {len(self.strategy_config.stock_list)} stocks × ₹{exposure_per_stock:,.0f}: ₹{total_exposure:,.0f}")
+
+            # Calculate hedge lots to cover 100% of total exposure for proper portfolio protection
+            hedge_coverage_ratio = 1.0  # 100% coverage as hedge
+            nifty_exposure_per_lot = spot_price * lot_size
+
+            # Calculate required lots with minimum of 1 lot
+            calculated_lots = max(1, int((total_exposure * hedge_coverage_ratio) / nifty_exposure_per_lot))
+
+            # Cap at reasonable maximum to prevent over-hedging (max 20 lots)
+            lots = min(calculated_lots, 20)
+
+            self.logger.info(f"Dynamic hedge sizing: Total exposure ₹{total_exposure:,.0f}, Coverage {hedge_coverage_ratio:.0%}, NIFTY exposure per lot ₹{nifty_exposure_per_lot:,.0f}, Required lots: {lots}")
             
             self.hedge_position = PositionState(
                 symbol=symbol,
@@ -1531,9 +1579,13 @@ class MiddleWayStrategy(Strategy):
                     position.symbol, position.call_strike, position.expiry, "call", current_date
                 )
                 if current_call_price:
-                    # P&L = (Entry Premium - Current Premium) * Quantity * Lot Size
-                    # For short positions, we profit when option price decreases
-                    call_pnl = (position.call_premium - current_call_price) * abs(position.call_quantity)
+                    # Handle both LONG and SHORT positions correctly
+                    if position.position_type == PositionType.HEDGE or position.call_quantity > 0:
+                        # LONG position: profit when option price increases
+                        call_pnl = (current_call_price - position.call_premium) * abs(position.call_quantity)
+                    else:
+                        # SHORT position: profit when option price decreases
+                        call_pnl = (position.call_premium - current_call_price) * abs(position.call_quantity)
                     call_pnl *= position.lot_size
                     total_pnl += call_pnl
             
@@ -1543,7 +1595,13 @@ class MiddleWayStrategy(Strategy):
                     position.symbol, position.put_strike, position.expiry, "put", current_date
                 )
                 if current_put_price:
-                    put_pnl = (position.put_premium - current_put_price) * abs(position.put_quantity)
+                    # Handle both LONG and SHORT positions correctly
+                    if position.position_type == PositionType.HEDGE or position.put_quantity > 0:
+                        # LONG position: profit when option price increases
+                        put_pnl = (current_put_price - position.put_premium) * abs(position.put_quantity)
+                    else:
+                        # SHORT position: profit when option price decreases
+                        put_pnl = (position.put_premium - current_put_price) * abs(position.put_quantity)
                     put_pnl *= position.lot_size
                     total_pnl += put_pnl
             
@@ -1564,8 +1622,14 @@ class MiddleWayStrategy(Strategy):
                 position.symbol, position.call_strike, position.expiry, "call", current_date
             )
             if current_price and position.call_premium:
-                # For short positions, profit when current price < entry price
-                pnl_per_unit = position.call_premium - current_price
+                # Handle both LONG and SHORT positions correctly
+                if position.position_type == PositionType.HEDGE or position.call_quantity > 0:
+                    # LONG position: profit when current price > entry price
+                    pnl_per_unit = current_price - position.call_premium
+                else:
+                    # SHORT position: profit when current price < entry price
+                    pnl_per_unit = position.call_premium - current_price
+                
                 pnl = pnl_per_unit * abs(position.call_quantity)
                 pnl *= position.lot_size
                 profit_pct = pnl_per_unit / position.call_premium
@@ -1576,8 +1640,14 @@ class MiddleWayStrategy(Strategy):
                 position.symbol, position.put_strike, position.expiry, "put", current_date
             )
             if current_price and position.put_premium:
-                # For short positions, profit when current price < entry price
-                pnl_per_unit = position.put_premium - current_price
+                # Handle both LONG and SHORT positions correctly
+                if position.position_type == PositionType.HEDGE or position.put_quantity > 0:
+                    # LONG position: profit when current price > entry price
+                    pnl_per_unit = current_price - position.put_premium
+                else:
+                    # SHORT position: profit when current price < entry price
+                    pnl_per_unit = position.put_premium - current_price
+                
                 pnl = pnl_per_unit * abs(position.put_quantity)
                 pnl *= position.lot_size
                 profit_pct = pnl_per_unit / position.put_premium
