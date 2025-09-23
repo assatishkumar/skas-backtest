@@ -755,29 +755,74 @@ class MiddleWayStrategy(Strategy):
                 self.logger.error(f"Cannot get spot price for {symbol}")
                 return signals
 
-            # Try to find strikes based on target deltas
+            # Try to find strikes based on target deltas using actual delta calculation
             target_call_delta = self.strategy_config.target_call_delta
-            target_put_delta = -self.strategy_config.target_put_delta  # Put deltas are negative
+            target_put_delta = self.strategy_config.target_put_delta  # Keep positive, we'll handle sign in calculation
 
             call_strike = None
             put_strike = None
+            call_price = None
+            put_price = None
+            delta_calculation_successful = False
 
-            # For now, use approximation: delta ≈ distance from ATM
-            # This is a simplified approach - in production you'd use actual delta calculations
-            # Delta ~30 typically corresponds to ~5-10% OTM depending on volatility and time to expiry
+            # Method 1: Use actual delta calculation from NSE options library
+            try:
+                self.logger.info(f"Attempting delta-based strike calculation for {symbol}: {target_call_delta:.0%} delta")
 
-            # Approximate OTM percentage for 30-delta options (simplified)
-            approx_otm_pct = 0.07  # ~7% OTM for 30-delta options
+                # Calculate call option delta strikes
+                call_result = self.data_manager.get_delta_strikes(
+                    symbol=symbol,
+                    as_of_date=current_date,
+                    target_delta=target_call_delta,
+                    expiry=expiry
+                )
 
-            call_target_price = spot_price * (1 + approx_otm_pct)
-            put_target_price = spot_price * (1 - approx_otm_pct)
+                # Calculate put option delta strikes (put deltas are negative)
+                put_result = self.data_manager.get_delta_strikes(
+                    symbol=symbol,
+                    as_of_date=current_date,
+                    target_delta=-target_put_delta,  # Negative for put delta
+                    expiry=expiry
+                )
 
-            call_strike = self.data_manager.find_closest_strike(symbol, call_target_price, expiry, current_date)
-            put_strike = self.data_manager.find_closest_strike(symbol, put_target_price, expiry, current_date)
+                if call_result and put_result:
+                    # Extract strikes and premiums from delta calculation
+                    call_strike = call_result['call_option']['strike']
+                    call_price = call_result['call_option']['premium']
+                    put_strike = put_result['put_option']['strike']
+                    put_price = put_result['put_option']['premium']
 
+                    # Log successful delta calculation
+                    actual_call_delta = call_result['call_option'].get('delta', target_call_delta)
+                    actual_put_delta = put_result['put_option'].get('delta', -target_put_delta)
+
+                    self.logger.info(f"✅ Delta calculation successful for {symbol}:")
+                    self.logger.info(f"  ├─ Call: {call_strike} @ ₹{call_price:.2f} (Target: {target_call_delta:.0%}, Actual: {actual_call_delta:.0%})")
+                    self.logger.info(f"  └─ Put: {put_strike} @ ₹{put_price:.2f} (Target: {-target_put_delta:.0%}, Actual: {actual_put_delta:.0%})")
+
+                    delta_calculation_successful = True
+                else:
+                    self.logger.warning(f"Delta calculation returned incomplete results for {symbol}")
+
+            except Exception as e:
+                self.logger.warning(f"Delta calculation failed for {symbol}: {e}")
+
+            # Method 2: Fallback to approximation if delta calculation failed
+            if not delta_calculation_successful:
+                self.logger.info(f"Using approximation method for {symbol}")
+
+                # Approximate OTM percentage for target delta options
+                approx_otm_pct = 0.07  # ~7% OTM for 30-delta options
+
+                call_target_price = spot_price * (1 + approx_otm_pct)
+                put_target_price = spot_price * (1 - approx_otm_pct)
+
+                call_strike = self.data_manager.find_closest_strike(symbol, call_target_price, expiry, current_date)
+                put_strike = self.data_manager.find_closest_strike(symbol, put_target_price, expiry, current_date)
+
+            # Method 3: Final fallback to ATM strikes if both methods failed
             if not call_strike or not put_strike:
-                self.logger.warning(f"Cannot find delta-based strikes for {symbol}, falling back to ATM")
-                # Fallback to ATM strikes
+                self.logger.warning(f"Both delta calculation and approximation failed for {symbol}, falling back to ATM")
                 atm_strike = self.data_manager.get_atm_strike(symbol, expiry, current_date)
                 if atm_strike:
                     # Find nearest OTM strikes
@@ -792,20 +837,28 @@ class MiddleWayStrategy(Strategy):
                     except:
                         call_strike = put_strike = atm_strike
 
-            # Get option prices
-            call_price = self.data_manager.get_option_price(symbol, call_strike, expiry, "call", current_date)
-            put_price = self.data_manager.get_option_price(symbol, put_strike, expiry, "put", current_date)
+            # Get option prices (only if not already retrieved from delta calculation)
+            if not call_price:
+                call_price = self.data_manager.get_option_price(symbol, call_strike, expiry, "call", current_date)
+            if not put_price:
+                put_price = self.data_manager.get_option_price(symbol, put_strike, expiry, "put", current_date)
 
             if not call_price or not put_price:
                 self.logger.warning(f"Cannot get option prices for {symbol}, using estimated prices")
                 call_price = call_price or max(10, (call_strike - spot_price) * 0.05)
                 put_price = put_price or max(10, (spot_price - put_strike) * 0.05)
 
+            # Determine entry reason based on method used
+            if delta_calculation_successful:
+                entry_reason = f"Delta-based entry: {target_call_delta:.0%} delta options (actual delta calc)"
+            else:
+                entry_reason = f"Delta-based entry: ~{target_call_delta:.0%} delta options (fallback method)"
+
             # Use the common position creation logic
             signals = self._create_strangle_position(
                 symbol, current_date, expiry, spot_price,
                 call_strike, put_strike, call_price, put_price,
-                entry_reason=f"Delta-based entry: ~{target_call_delta:.0%} delta options"
+                entry_reason=entry_reason
             )
 
         except Exception as e:
@@ -3542,14 +3595,27 @@ class MiddleWayStrategy(Strategy):
             if leg_type == "call" and position.call_entries:
                 strike = position.call_entries[-1]['strike']  # Most recent entry
                 option_type = OptionType.CALL
+                most_recent_entry = position.call_entries[-1]
             elif leg_type == "put" and position.put_entries:
                 strike = position.put_entries[-1]['strike']  # Most recent entry
                 option_type = OptionType.PUT
+                most_recent_entry = position.put_entries[-1]
             else:
                 self.logger.warning(f"No {leg_type} entries to sell for hedge rebalancing")
                 return signals
 
-            # Create SELL signal
+            # Calculate leg P&L for the rebalancing transaction
+            entry_price = most_recent_entry['price']
+            current_price = self.data_manager.get_option_price(symbol, strike, position.expiry, leg_type, current_date)
+
+            leg_pnl = 0.0
+            if current_price:
+                # For LONG hedge positions: P&L = (Current Price - Entry Price) × Quantity × Lot Size
+                leg_pnl = (current_price - entry_price) * quantity * position.lot_size
+            else:
+                self.logger.warning(f"Cannot get current {leg_type} price for P&L calculation")
+
+            # Create SELL signal with P&L information
             signal = TradingSignal(
                 symbol=symbol,
                 strike=strike,
@@ -3558,17 +3624,30 @@ class MiddleWayStrategy(Strategy):
                 action=SignalAction.SELL,
                 quantity=quantity,
                 reason=f"Directional hedge rebalance: Sell {leg_type}@{strike} (-{quantity} lots)",
-                metadata={"position_type": "directional_hedge_rebalance", "hedge_leg": leg_type, "action": "decrease"}
+                metadata={
+                    "position_type": "directional_hedge_rebalance",
+                    "hedge_leg": leg_type,
+                    "action": "decrease",
+                    "entry_price": entry_price,
+                    "exit_price": current_price,
+                    "leg_pnl": leg_pnl
+                }
             )
             signals.append(signal)
 
             # Update position quantities (simplified - in practice would need to track which specific entries are closed)
             if leg_type == "call":
                 position.call_quantity = max(0, position.call_quantity - quantity)
-                self.logger.info(f"    └─ SELL {quantity} Call@{strike}")
+                if current_price:
+                    self.logger.info(f"    └─ SELL {quantity} Call@{strike} | Entry: ₹{entry_price:.2f} → Exit: ₹{current_price:.2f} | Leg P&L: ₹{leg_pnl:,.0f}")
+                else:
+                    self.logger.info(f"    └─ SELL {quantity} Call@{strike}")
             else:
                 position.put_quantity = max(0, position.put_quantity - quantity)
-                self.logger.info(f"    └─ SELL {quantity} Put@{strike}")
+                if current_price:
+                    self.logger.info(f"    └─ SELL {quantity} Put@{strike} | Entry: ₹{entry_price:.2f} → Exit: ₹{current_price:.2f} | Leg P&L: ₹{leg_pnl:,.0f}")
+                else:
+                    self.logger.info(f"    └─ SELL {quantity} Put@{strike}")
 
         except Exception as e:
             self.logger.error(f"Error creating hedge sell signals for {leg_type}: {e}")
@@ -3582,8 +3661,18 @@ class MiddleWayStrategy(Strategy):
 
         try:
             if leg_type == "call" and position.call_quantity > 0:
-                # Exit all call positions
+                # Exit all call positions with P&L calculation
+                total_exit_pnl = 0.0
                 for entry in position.call_entries:
+                    # Calculate P&L for this specific entry
+                    entry_price = entry['price']
+                    current_price = self.data_manager.get_option_price(symbol, entry['strike'], position.expiry, "call", current_date)
+
+                    leg_pnl = 0.0
+                    if current_price:
+                        leg_pnl = (current_price - entry_price) * entry['quantity'] * entry['lot_size']
+                        total_exit_pnl += leg_pnl
+
                     signal = TradingSignal(
                         symbol=symbol,
                         strike=entry['strike'],
@@ -3592,7 +3681,13 @@ class MiddleWayStrategy(Strategy):
                         action=SignalAction.SELL,
                         quantity=entry['quantity'],
                         reason=f"Exit CALL hedge: No remaining CALL exposure in portfolio",
-                        metadata={"position_type": "directional_hedge_exit", "hedge_leg": "call"}
+                        metadata={
+                            "position_type": "directional_hedge_exit",
+                            "hedge_leg": "call",
+                            "entry_price": entry_price,
+                            "exit_price": current_price,
+                            "leg_pnl": leg_pnl
+                        }
                     )
                     signals.append(signal)
 
@@ -3601,11 +3696,21 @@ class MiddleWayStrategy(Strategy):
                 position.call_entries.clear()
                 position.call_total_cost_basis = 0.0
                 position.call_weighted_avg_price = None
-                self.logger.info(f"    └─ EXIT all CALL hedge positions (no CALL exposure)")
+                self.logger.info(f"    └─ EXIT all CALL hedge positions (no CALL exposure) | Total P&L: ₹{total_exit_pnl:,.0f}")
 
             elif leg_type == "put" and position.put_quantity > 0:
-                # Exit all put positions
+                # Exit all put positions with P&L calculation
+                total_exit_pnl = 0.0
                 for entry in position.put_entries:
+                    # Calculate P&L for this specific entry
+                    entry_price = entry['price']
+                    current_price = self.data_manager.get_option_price(symbol, entry['strike'], position.expiry, "put", current_date)
+
+                    leg_pnl = 0.0
+                    if current_price:
+                        leg_pnl = (current_price - entry_price) * entry['quantity'] * entry['lot_size']
+                        total_exit_pnl += leg_pnl
+
                     signal = TradingSignal(
                         symbol=symbol,
                         strike=entry['strike'],
@@ -3614,7 +3719,13 @@ class MiddleWayStrategy(Strategy):
                         action=SignalAction.SELL,
                         quantity=entry['quantity'],
                         reason=f"Exit PUT hedge: No remaining PUT exposure in portfolio",
-                        metadata={"position_type": "directional_hedge_exit", "hedge_leg": "put"}
+                        metadata={
+                            "position_type": "directional_hedge_exit",
+                            "hedge_leg": "put",
+                            "entry_price": entry_price,
+                            "exit_price": current_price,
+                            "leg_pnl": leg_pnl
+                        }
                     )
                     signals.append(signal)
 
@@ -3623,7 +3734,7 @@ class MiddleWayStrategy(Strategy):
                 position.put_entries.clear()
                 position.put_total_cost_basis = 0.0
                 position.put_weighted_avg_price = None
-                self.logger.info(f"    └─ EXIT all PUT hedge positions (no PUT exposure)")
+                self.logger.info(f"    └─ EXIT all PUT hedge positions (no PUT exposure) | Total P&L: ₹{total_exit_pnl:,.0f}")
 
         except Exception as e:
             self.logger.error(f"Error creating hedge exit signals for {leg_type}: {e}")
