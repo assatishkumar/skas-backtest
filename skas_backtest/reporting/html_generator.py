@@ -157,10 +157,45 @@ class HTMLReportGenerator:
             'period': {
                 'start_date': self.results.start_date.strftime("%Y-%m-%d"),
                 'end_date': self.results.end_date.strftime("%Y-%m-%d"),
-                'duration_days': duration_days
+                'duration_days': duration_days,
+                'actual_execution_range': self._get_actual_execution_range()
             }
         }
     
+    def _get_actual_execution_range(self) -> Dict[str, str]:
+        """Get the actual date range of trade execution (may extend beyond user-requested range for expiry handling)"""
+        if self.results.trades.empty:
+            return {
+                'start_date': self.results.start_date.strftime("%Y-%m-%d"),
+                'end_date': self.results.end_date.strftime("%Y-%m-%d")
+            }
+
+        actual_start = pd.to_datetime(self.results.trades['date']).min().date()
+        actual_end = pd.to_datetime(self.results.trades['date']).max().date()
+
+        return {
+            'start_date': actual_start.strftime("%Y-%m-%d"),
+            'end_date': actual_end.strftime("%Y-%m-%d")
+        }
+
+    def _render_date_extension_note(self, period_data: Dict[str, Any]) -> str:
+        """Render a note explaining date range extensions if applicable"""
+        if 'actual_execution_range' not in period_data:
+            return ""
+
+        actual = period_data['actual_execution_range']
+        requested_start = period_data['start_date']
+        requested_end = period_data['end_date']
+
+        # Check if execution extended beyond requested range
+        if actual['start_date'] != requested_start or actual['end_date'] != requested_end:
+            return f"""
+                    <br><small class="text-info">
+                        <i class="fas fa-info-circle"></i> Actual execution: {actual['start_date']} to {actual['end_date']}
+                        <br>(Extended for options expiry handling and T-1 exits)
+                    </small>"""
+        return ""
+
     def _calculate_avg_trade_duration(self) -> float:
         """Calculate average trade duration in days"""
         if self.results.trades.empty:
@@ -434,45 +469,68 @@ class HTMLReportGenerator:
         return rejection_entries
 
     def _prepare_monthly_breakdown(self) -> List[Dict[str, Any]]:
-        """Prepare monthly performance breakdown"""
+        """Prepare monthly performance breakdown with trade-level validation"""
         if self.results.daily_values.empty:
             return []
-        
+
         monthly_data = self.results.daily_values.copy()
         monthly_data['month'] = pd.to_datetime(monthly_data.index).to_period('M')
-        
+
         monthly_summary = monthly_data.groupby('month').agg({
             'total_value': ['first', 'last'],
             'realized_pnl': 'last'
         }).round(2)
-        
+
+        # Calculate monthly P&L from actual trades for validation
+        trade_monthly_pnl = {}
+        for _, trade in self.results.trades.iterrows():
+            trade_date = pd.to_datetime(trade['date'])
+            month_key = str(trade_date.to_period('M'))
+            net_cash_flow = float(trade.get('net_cash_flow', 0))
+
+            if month_key not in trade_monthly_pnl:
+                trade_monthly_pnl[month_key] = 0
+            trade_monthly_pnl[month_key] += net_cash_flow
+
         monthly_breakdown = []
         prev_realized_pnl = 0
-        
+
         for month, data in monthly_summary.iterrows():
+            month_str = str(month)
             start_val = data[('total_value', 'first')]
             end_val = data[('total_value', 'last')]
             realized_pnl = data[('realized_pnl', 'last')]
-            
+
             monthly_return = ((end_val - start_val) / start_val * 100) if start_val > 0 else 0
-            monthly_pnl = realized_pnl - prev_realized_pnl
+            monthly_pnl_from_daily = realized_pnl - prev_realized_pnl
+
+            # Use trade-level P&L for consistency with stock-wise breakdown
+            monthly_pnl_from_trades = trade_monthly_pnl.get(month_str, 0)
+
+            # Log discrepancy if significant
+            pnl_diff = abs(monthly_pnl_from_daily - monthly_pnl_from_trades)
+            if pnl_diff > 1000:  # More than ₹1000 difference
+                print(f"WARNING: P&L discrepancy for {month_str}: Daily=₹{monthly_pnl_from_daily:,.0f}, Trades=₹{monthly_pnl_from_trades:,.0f}, Diff=₹{pnl_diff:,.0f}")
+
             cumulative_return = ((end_val - self.results.initial_capital) / self.results.initial_capital * 100) if self.results.initial_capital > 0 else 0
-            
+
+            # Use trade-level P&L for consistency
             monthly_breakdown.append({
-                'month': str(month),
+                'month': month_str,
                 'start_value': start_val,
                 'end_value': end_val,
                 'monthly_return_pct': monthly_return,
-                'monthly_pnl': monthly_pnl,
+                'monthly_pnl': monthly_pnl_from_trades,  # Use trade-level calculation
                 'cumulative_return_pct': cumulative_return,
-                'cumulative_pnl': realized_pnl
+                'cumulative_pnl': realized_pnl,
+                'daily_based_pnl': monthly_pnl_from_daily  # Keep for debugging
             })
-            
+
             prev_realized_pnl = realized_pnl
-        
+
         # Add validation information for debugging P&L discrepancies
         self._add_pnl_validation_info(monthly_breakdown)
-        
+
         return monthly_breakdown
     
     def _add_pnl_validation_info(self, monthly_breakdown: List[Dict[str, Any]]) -> None:
@@ -1198,8 +1256,9 @@ class HTMLReportGenerator:
             <div class="col-12">
                 <h1 class="display-6 text-center">{data['title']}</h1>
                 <p class="text-center text-muted">
-                    Period: {data['period']['start_date']} to {data['period']['end_date']} 
+                    Period: {data['period']['start_date']} to {data['period']['end_date']}
                     ({data['period']['duration_days']} days)
+                    {self._render_date_extension_note(data['period'])}
                 </p>
             </div>
         </div>
