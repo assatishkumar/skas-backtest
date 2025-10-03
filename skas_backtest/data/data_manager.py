@@ -744,3 +744,60 @@ class DataManager:
                 continue
         
         return option_prices
+
+    def get_delta_strikes(self, symbol: str, as_of_date: date, target_delta: float, expiry: date) -> Optional[Dict]:
+        """
+        Calculate option strikes for target delta using NSE options library.
+
+        Uses the OptionCalculator.calculate_delta_strikes() method with only mandatory parameters
+        to find option strikes that match the target delta.
+
+        Args:
+            symbol: Underlying stock symbol (e.g., 'RELIANCE')
+            as_of_date: Date for calculation
+            target_delta: Target delta value (e.g., 0.30 for 30-delta)
+            expiry: Option expiry date
+
+        Returns:
+            Dict with structure:
+            {
+                'eod_stock_price': float,
+                'call_option': {'strike': float, 'premium': float, 'delta': float},
+                'put_option': {'strike': float, 'premium': float, 'delta': float}
+            }
+            Returns None if calculation fails.
+        """
+        cache_key = f"delta_strikes_{symbol}_{as_of_date}_{target_delta}_{expiry}"
+
+        if self.cache_enabled and cache_key in self._option_cache:
+            return self._option_cache[cache_key]
+
+        try:
+            # Use NSE options library with only mandatory parameters
+            context = f"{symbol} {target_delta}-delta {expiry}"
+            if self.perf_monitor:
+                with self.perf_monitor.track_api_call('calculate_delta_strikes', context=context):
+                    result = self.option_calculator.calculate_delta_strikes(
+                        symbol=symbol,
+                        as_of_date=as_of_date.strftime('%Y-%m-%d'),
+                        target_delta=target_delta,
+                        expiry=expiry.strftime('%Y-%m-%d')
+                    )
+            else:
+                result = self.option_calculator.calculate_delta_strikes(
+                    symbol=symbol,
+                    as_of_date=as_of_date.strftime('%Y-%m-%d'),
+                    target_delta=target_delta,
+                    expiry=expiry.strftime('%Y-%m-%d')
+                )
+
+            # Cache the result
+            if self.cache_enabled and result:
+                self._option_cache[cache_key] = result
+
+            self.logger.debug(f"Delta calculation successful for {symbol}: {target_delta}-delta on {as_of_date}")
+            return result
+
+        except Exception as e:
+            self.logger.error(f"Delta calculation failed for {symbol} {target_delta}-delta on {as_of_date}: {e}")
+            return None

@@ -93,13 +93,18 @@ strategy:
 
   # NEW: Leg-level stop loss configuration
   enable_leg_stop_loss: true  # Enable leg-level stop loss
-  leg_stop_loss_pct: 3.00  # 200% of premium = stop loss trigger
+  leg_stop_loss_pct: 2.00  # 200% of premium = stop loss trigger
 
   # HEDGE: NIFTY hedge configuration
   enable_hedge: true  # Enable NIFTY hedge strategy
   hedge_rebalance_frequency: "monthly"  # Frequency of hedge rebalancing
   hedge_exit_days_before_expiry: 1  # Exit hedge T-1 before expiry
   hedge_stop_loss_pct: 0.80  # Exit hedge at 80% loss to prevent excessive drag
+
+  # NEW: Full Day-1 hedge coverage strategy
+  expected_stock_count: 25  # Expected number of stocks for full hedge sizing
+  hedge_day1_full_coverage: true  # Enable full coverage on Day 1 (vs 50% conservative)
+  hedge_coverage_ratio: 1.0  # 100% hedge coverage ratio
 
   # ENTRY STRATEGY: Configurable strike selection methods
   # Available options: "prev_month_range", "delta_based", "fixed_otm", "hybrid", "atr_based"

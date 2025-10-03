@@ -2240,7 +2240,85 @@ class MiddleWayStrategy(Strategy):
         except Exception as e:
             self.logger.error(f"Error checking hedge exit condition: {e}")
             return False
-            
+
+    def _calculate_dynamic_market_based_portfolio_exposure(self, current_date: date) -> float:
+        """
+        Calculate expected portfolio exposure based on ACTUAL MARKET PRICES and lot sizes.
+
+        CRITICAL: This must NEVER use fixed capital amounts (like ₹200,000 per stock).
+        Instead, it calculates: SUM(stock_price × lot_size × lots_per_position) for all stocks.
+
+        This ensures hedge sizing reflects real market exposure, not artificial capital allocation.
+
+        Args:
+            current_date: Date for which to calculate exposure
+
+        Returns:
+            float: Expected total portfolio exposure based on current market prices
+        """
+        try:
+            total_exposure = 0.0
+            exposure_breakdown = []
+
+            # WARNING: NEVER use fixed capital amounts for exposure calculation!
+            # Must always use: stock_price * lot_size * quantity
+
+            for stock_symbol in self.strategy_config.stock_list:
+                stock_spot_price = self.data_manager.get_stock_price(stock_symbol, current_date)
+                stock_lot_size = self.data_manager.get_lot_size(stock_symbol, current_date)
+
+                if stock_spot_price and stock_lot_size:
+                    # Exposure per stock = spot_price × lot_size × expected_lots_per_position
+                    expected_lots_per_position = self.strategy_config.lots_per_stock_position
+                    stock_exposure = stock_spot_price * stock_lot_size * expected_lots_per_position
+                    total_exposure += stock_exposure
+
+                    # Store breakdown for validation logging
+                    exposure_breakdown.append({
+                        'symbol': stock_symbol,
+                        'spot_price': stock_spot_price,
+                        'lot_size': stock_lot_size,
+                        'lots': expected_lots_per_position,
+                        'exposure': stock_exposure
+                    })
+                else:
+                    self.logger.warning(f"Missing price/lot data for {stock_symbol} on {current_date}")
+
+            # Validation logging to ensure market-based calculation
+            self.logger.info(f"📊 DYNAMIC MARKET-BASED PORTFOLIO EXPOSURE CALCULATION:")
+            self.logger.info(f"  ├─ Date: {current_date}")
+            self.logger.info(f"  ├─ Stocks Analyzed: {len(exposure_breakdown)}/{len(self.strategy_config.stock_list)}")
+
+            for i, breakdown in enumerate(exposure_breakdown[:5], 1):  # Show first 5 for brevity
+                self.logger.info(f"  ├─ {breakdown['symbol']}: ₹{breakdown['spot_price']:.2f} × {breakdown['lot_size']} × {breakdown['lots']} = ₹{breakdown['exposure']:,.0f}")
+
+            if len(exposure_breakdown) > 5:
+                remaining_exposure = sum(b['exposure'] for b in exposure_breakdown[5:])
+                self.logger.info(f"  ├─ +{len(exposure_breakdown)-5} more stocks: ₹{remaining_exposure:,.0f}")
+
+            self.logger.info(f"  └─ Total Market-Based Exposure: ₹{total_exposure:,.0f}")
+
+            # Validation: Ensure exposure is reasonable (not suspiciously round numbers)
+            if total_exposure > 0:
+                # Check if exposure looks like it's based on market prices (should have some decimal variation)
+                if total_exposure % 100000 == 0:  # Suspiciously round
+                    self.logger.warning(f"⚠️  Exposure suspiciously round: ₹{total_exposure:,.0f} - verify market-based calculation")
+
+            return total_exposure
+
+        except Exception as e:
+            self.logger.error(f"Error calculating dynamic market-based portfolio exposure: {e}")
+            # Fallback: Try to calculate from current positions if any exist
+            if self.positions:
+                fallback_exposure = sum(p.exposure for p in self.positions.values())
+                self.logger.info(f"Using fallback exposure from current positions: ₹{fallback_exposure:,.0f}")
+                return fallback_exposure
+            else:
+                # Last resort: Use configuration total capital
+                fallback = getattr(self.strategy_config, 'total_capital', 5000000)
+                self.logger.warning(f"Using last resort fallback exposure: ₹{fallback:,.0f}")
+                return fallback
+
     def _create_hedge_entry_signals(self, current_date: date) -> List[TradingSignal]:
         """Create signals to enter NIFTY hedge position."""
         signals = []
@@ -2300,52 +2378,46 @@ class MiddleWayStrategy(Strategy):
 
             self.logger.info(f"  ├─ Total Exposure from Active Positions: ₹{total_exposure:,.0f}")
 
-            # If no current positions, estimate based on dynamic calculation
-            if total_exposure == 0:
-                # Calculate dynamic exposure: spot_price × lot_size for each stock
-                estimated_exposure = 0
-                for stock_symbol in self.strategy_config.stock_list:
-                    stock_spot_price = self.data_manager.get_stock_price(stock_symbol, current_date)
-                    stock_lot_size = self.data_manager.get_lot_size(stock_symbol, current_date)
-
-                    if stock_spot_price and stock_lot_size:
-                        # Exposure per stock = spot_price × lot_size × expected_lots_per_position
-                        expected_lots_per_position = self.strategy_config.lots_per_stock_position
-                        stock_exposure = stock_spot_price * stock_lot_size * expected_lots_per_position
-                        estimated_exposure += stock_exposure
-
-                total_exposure = estimated_exposure
-                avg_exposure_per_stock = estimated_exposure / len(self.strategy_config.stock_list) if len(self.strategy_config.stock_list) > 0 else 0
-                self.logger.info(f"No current positions - calculated dynamic exposure: {len(self.strategy_config.stock_list)} stocks, avg ₹{avg_exposure_per_stock:,.0f} per stock, total ₹{total_exposure:,.0f}")
-
-            # 🔄 CONSERVATIVE INITIAL HEDGE SIZING (will be rebalanced dynamically)
-            # Start with minimum conservative sizing since we'll rebalance on Days 2-3
+            # 🛡️ MARKET-BASED HEDGE COVERAGE STRATEGY
             nifty_exposure_per_lot = spot_price * lot_size
+            hedge_coverage_ratio = getattr(self.strategy_config, 'hedge_coverage_ratio', 1.0)
+            enable_day1_full_coverage = getattr(self.strategy_config, 'hedge_day1_full_coverage', True)
 
             self.logger.info(f"  ├─ HEDGE CALCULATION BREAKDOWN:")
-            self.logger.info(f"  │   ├─ Strategy: Conservative initial sizing + dynamic rebalancing")
             self.logger.info(f"  │   ├─ NIFTY Exposure Per Lot: ₹{spot_price:,.2f} × {lot_size} = ₹{nifty_exposure_per_lot:,.0f}")
+            self.logger.info(f"  │   ├─ Coverage Ratio: {hedge_coverage_ratio:.0%}")
             self.logger.info(f"  │   └─ Current Active Positions: {len(self.positions)} (for reference)")
 
-            # Conservative initial sizing: Start with 1-2 lots regardless of current exposure
-            # This solves the timing issue where hedge is sized before most stock positions exist
-            if len(self.positions) == 0:
-                # No active positions yet - start with minimal hedge
+            if enable_day1_full_coverage and len(self.positions) == 0:
+                # NEW: Full coverage on Day 1 based on expected portfolio exposure using MARKET PRICES
+                expected_exposure = self._calculate_dynamic_market_based_portfolio_exposure(current_date)
+                calculated_lots = max(1, int((expected_exposure * hedge_coverage_ratio) / nifty_exposure_per_lot))
+                lots = calculated_lots  # No artificial cap - size for full expected portfolio
+
+                self.logger.info(f"  ├─ Strategy: Full Day-1 coverage based on market prices + dynamic rebalancing")
+                self.logger.info(f"  ├─ Market-Based Portfolio Exposure: ₹{expected_exposure:,.0f} ({len(self.strategy_config.stock_list)} stocks)")
+                self.logger.info(f"  ├─ Required Coverage: {expected_exposure / nifty_exposure_per_lot:.1f} lots → {lots} lots")
+                self.logger.info(f"  └─ 🎯 FULL DAY-1 MARKET-BASED HEDGE COVERAGE: {lots} lot{'s' if lots != 1 else ''}")
+
+            elif len(self.positions) == 0:
+                # Fallback: Conservative sizing if Day-1 full coverage is disabled
                 lots = 1
+                self.logger.info(f"  ├─ Strategy: Conservative initial sizing (Day-1 full coverage disabled)")
                 self.logger.info(f"  ├─ Initial Hedge: 1 lot (no active positions yet)")
-                self.logger.info(f"  ├─ Rebalancing Plan: Will adjust on Days 2-3 based on actual portfolio exposure")
+                self.logger.info(f"  └─ Rebalancing Plan: Will adjust on Days 2-3 based on actual portfolio exposure")
+
             else:
-                # Some positions exist - conservative sizing based on current exposure
-                calculated_lots = max(1, int((total_exposure * 0.5) / nifty_exposure_per_lot))  # 50% initial coverage
-                lots = min(calculated_lots, 3)  # Cap initial hedge at 3 lots
-                self.logger.info(f"  ├─ Initial Hedge: {lots} lot(s) (50% conservative coverage)")
-                self.logger.info(f"  ├─ Full Coverage Would Be: {max(1, int(total_exposure / nifty_exposure_per_lot))} lots")
-                self.logger.info(f"  ├─ Rebalancing Plan: Will adjust to full coverage on Days 2-3")
+                # Dynamic sizing based on actual portfolio exposure (Day 2+)
+                calculated_lots = max(1, int((total_exposure * hedge_coverage_ratio) / nifty_exposure_per_lot))
+                lots = calculated_lots
+                self.logger.info(f"  ├─ Strategy: Dynamic rebalancing based on actual exposure")
+                self.logger.info(f"  ├─ Hedge Sizing: {lots} lot(s) ({hedge_coverage_ratio:.0%} coverage)")
+                self.logger.info(f"  └─ Based on actual portfolio exposure: ₹{total_exposure:,.0f}")
 
-            self.logger.info(f"  └─ 🎯 CONSERVATIVE INITIAL HEDGE: {lots} lot{'s' if lots != 1 else ''}")
+            self.logger.info(f"  └─ 🎯 FINAL HEDGE SIZING: {lots} lot{'s' if lots != 1 else ''}")
 
-            # This is intentionally conservative - rebalancing will fix any under-hedging
-            self.logger.info(f"  ⚡ DYNAMIC REBALANCING: Hedge will auto-adjust on trading days 2-3 of month")
+            # Dynamic rebalancing will adjust based on actual portfolio composition
+            self.logger.info(f"  ⚡ DYNAMIC REBALANCING: Hedge will auto-adjust on trading days 2-3 based on actual exposure")
             
             # Create hedge position with enhanced cost basis tracking
             self.hedge_position = PositionState(
